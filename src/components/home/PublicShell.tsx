@@ -7,7 +7,6 @@ import type { Locale } from "@/lib/i18n/types";
 
 type SettingsLike = {
   siteName: string;
-  notice?: string;
   phone?: string;
   facebookUrl?: string;
   instagramUrl?: string;
@@ -35,14 +34,11 @@ export function PublicShell({
     <>
       <SiteHeader
         siteName={settings.siteName}
-        phone={settings.phone}
         activePath={activePath}
         locale={locale}
-        notice={settings.notice}
         navItems={navItems}
         labels={{
           sitemap: t(locale, "nav.sitemap"),
-          consult24: t(locale, "nav.consult24"),
         }}
       />
       {children}
