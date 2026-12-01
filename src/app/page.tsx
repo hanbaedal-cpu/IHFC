@@ -22,8 +22,6 @@ import {
   localizePlain,
   localizeSettings,
 } from "@/lib/i18n/content";
-import loc from "./location/location.module.css";
-
 export const dynamic = "force-dynamic";
 
 const GUIDE_ICONS = ["☎", "🏥", "♥", "🚗", "⚱"];
@@ -280,62 +278,62 @@ export default async function HomePage() {
           </div>
         </section>
 
-        <section id="location" className={loc.page}>
-          <div className={loc.wrap}>
-            <div className={loc.head}>
+        <section id="location" className="loc-page">
+          <div className="loc-wrap">
+            <div className="loc-head">
               <div>
-                <p className={loc.label}>{t(locale, "location.label")}</p>
-                <h2 className={loc.title}>{t(locale, "location.title")}</h2>
-                <p className={loc.lead}>{t(locale, "location.lead")}</p>
+                <p className="loc-label">{t(locale, "location.label")}</p>
+                <h2 className="loc-title">{t(locale, "location.title")}</h2>
+                <p className="loc-lead">{t(locale, "location.lead")}</p>
               </div>
-              <a className={loc.consult} href={`tel:${tel}`}>
+              <a className="loc-consult" href={`tel:${tel}`}>
                 ☎ {t(locale, "nav.consult24")} {phone}
               </a>
             </div>
 
-            <div className={loc.main}>
-              <div className={loc.address}>
+            <div className="loc-main">
+              <div className="loc-address">
                 <div>
-                  <p className={loc.addressLabel}>ADDRESS</p>
-                  <h3 className={loc.addressTitle}>{settings.siteName}</h3>
-                  <div className={loc.rows}>
-                    <div className={loc.row}>
-                      <span className={loc.rowIcon}>📍</span>
-                      <p className={loc.rowText}>
+                  <p className="loc-address-label">ADDRESS</p>
+                  <h3 className="loc-address-title">{settings.siteName}</h3>
+                  <div className="loc-rows">
+                    <div className="loc-row">
+                      <span className="loc-row-icon">📍</span>
+                      <p className="loc-row-text">
                         인천광역시 부평구 무네미로 446
                         <br />
                         근로복지공단 인천병원 (구산동 47-3)
-                        <span className={loc.rowMuted}>
+                        <span className="loc-row-muted">
                           {t(locale, "location.zip")} 21417
                         </span>
                       </p>
                     </div>
-                    <div className={loc.row}>
-                      <span className={loc.rowIcon}>☎</span>
-                      <p className={loc.rowText}>
+                    <div className="loc-row">
+                      <span className="loc-row-icon">☎</span>
+                      <p className="loc-row-text">
                         {t(locale, "location.hallPhone")} {phone}
-                        <span className={loc.rowMuted}>
+                        <span className="loc-row-muted">
                           {t(locale, "location.hospitalPhone")} {hospitalPhone}
                         </span>
                       </p>
                     </div>
                   </div>
                 </div>
-                <div className={loc.actions}>
+                <div className="loc-actions">
                   <CopyAddressButton
                     address={address}
                     label={t(locale, "location.copy")}
                     doneLabel={t(locale, "location.copied")}
-                    className={loc.copyBtn}
+                    className="loc-copy-btn"
                   />
-                  <a className={loc.callBtn} href={`tel:${tel}`}>
+                  <a className="loc-call-btn" href={`tel:${tel}`}>
                     ☎ {t(locale, "location.call")}
                   </a>
                 </div>
               </div>
-              <div className={loc.map}>
+              <div className="loc-map">
                 <a
-                  className={loc.mapOpen}
+                  className="loc-map-open"
                   href={googleMap}
                   target="_blank"
                   rel="noreferrer"
@@ -352,15 +350,15 @@ export default async function HomePage() {
               </div>
             </div>
 
-            <div className={loc.transport}>
+            <div className="loc-transport">
               {transport.map((item) => (
-                <article key={item.key} className={loc.card}>
-                  <div className={loc.cardIcon}>{item.icon}</div>
-                  <h3 className={loc.cardTitle}>{item.title}</h3>
-                  <ul className={loc.cardList}>
+                <article key={item.key} className="loc-card">
+                  <div className="loc-card-icon">{item.icon}</div>
+                  <h3 className="loc-card-title">{item.title}</h3>
+                  <ul className="loc-card-list">
                     {item.lines.map((line) => (
                       <li key={line}>
-                        <span className={loc.dot} />
+                        <span className="loc-dot" />
                         <span>{line}</span>
                       </li>
                     ))}
@@ -369,12 +367,12 @@ export default async function HomePage() {
               ))}
             </div>
 
-            <div className={loc.foot}>
-              <p className={loc.note}>
+            <div className="loc-foot">
+              <p className="loc-note">
                 <span aria-hidden>ⓘ</span>
                 {t(locale, "location.note")}
               </p>
-              <a href={`tel:${tel}`} className={loc.inquiry}>
+              <a href={`tel:${tel}`} className="loc-inquiry">
                 → {t(locale, "location.inquiry")}
               </a>
             </div>

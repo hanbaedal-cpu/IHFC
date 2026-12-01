@@ -8,7 +8,6 @@ import { CopyAddressButton } from "@/components/home/CopyAddressButton";
 import { getLocale } from "@/lib/i18n/locale";
 import { t } from "@/lib/i18n/dictionaries";
 import { localizePageContent, localizeSettings } from "@/lib/i18n/content";
-import styles from "./location.module.css";
 
 export const dynamic = "force-dynamic";
 
@@ -143,71 +142,71 @@ export default async function LocationPage() {
   return (
     <main>
       <PublicShell settings={settings} activePath="/location" locale={locale}>
-        <section className={styles.page}>
-          <div className={styles.wrap}>
-            <div className={styles.head}>
+        <section className="loc-page">
+          <div className="loc-wrap">
+            <div className="loc-head">
               <div>
-                <p className={styles.label}>{t(locale, "location.label")}</p>
-                <h1 className={styles.title}>
+                <p className="loc-label">{t(locale, "location.label")}</p>
+                <h1 className="loc-title">
                   {page.title || t(locale, "location.title")}
                 </h1>
-                <p className={styles.lead}>{lead}</p>
+                <p className="loc-lead">{lead}</p>
               </div>
-              <a className={styles.consult} href={`tel:${tel}`}>
+              <a className="loc-consult" href={`tel:${tel}`}>
                 <PhoneIcon />
                 {t(locale, "nav.consult24")} {phone}
               </a>
             </div>
 
-            <div className={styles.main}>
-              <div className={styles.address}>
+            <div className="loc-main">
+              <div className="loc-address">
                 <div>
-                  <p className={styles.addressLabel}>ADDRESS</p>
-                  <h2 className={styles.addressTitle}>{settings.siteName}</h2>
-                  <div className={styles.rows}>
-                    <div className={styles.row}>
-                      <span className={styles.rowIcon}>
+                  <p className="loc-address-label">ADDRESS</p>
+                  <h2 className="loc-address-title">{settings.siteName}</h2>
+                  <div className="loc-rows">
+                    <div className="loc-row">
+                      <span className="loc-row-icon">
                         <PinIcon />
                       </span>
-                      <p className={styles.rowText}>
+                      <p className="loc-row-text">
                         {addressLine1}
                         <br />
                         {addressLine2}
-                        <span className={styles.rowMuted}>
+                        <span className="loc-row-muted">
                           {t(locale, "location.zip")} 21417
                         </span>
                       </p>
                     </div>
-                    <div className={styles.row}>
-                      <span className={styles.rowIcon}>
+                    <div className="loc-row">
+                      <span className="loc-row-icon">
                         <ServiceIcon />
                       </span>
-                      <p className={styles.rowText}>
+                      <p className="loc-row-text">
                         {t(locale, "location.hallPhone")} {phone}
-                        <span className={styles.rowMuted}>
+                        <span className="loc-row-muted">
                           {t(locale, "location.hospitalPhone")} {hospitalPhone}
                         </span>
                       </p>
                     </div>
                   </div>
                 </div>
-                <div className={styles.actions}>
+                <div className="loc-actions">
                   <CopyAddressButton
                     address={fullAddress}
                     label={t(locale, "location.copy")}
                     doneLabel={t(locale, "location.copied")}
-                    className={styles.copyBtn}
+                    className="loc-copy-btn"
                   />
-                  <a className={styles.callBtn} href={`tel:${tel}`}>
+                  <a className="loc-call-btn" href={`tel:${tel}`}>
                     <PhoneIcon />
                     {t(locale, "location.call")}
                   </a>
                 </div>
               </div>
 
-              <div className={styles.map}>
+              <div className="loc-map">
                 <a
-                  className={styles.mapOpen}
+                  className="loc-map-open"
                   href={googleMap}
                   target="_blank"
                   rel="noreferrer"
@@ -224,17 +223,17 @@ export default async function LocationPage() {
               </div>
             </div>
 
-            <div className={styles.transport}>
+            <div className="loc-transport">
               {TRANSPORT.map((item) => (
-                <article key={item.key} className={styles.card}>
-                  <div className={styles.cardIcon}>
+                <article key={item.key} className="loc-card">
+                  <div className="loc-card-icon">
                     <item.Icon />
                   </div>
-                  <h3 className={styles.cardTitle}>{t(locale, item.titleKey)}</h3>
-                  <ul className={styles.cardList}>
+                  <h3 className="loc-card-title">{t(locale, item.titleKey)}</h3>
+                  <ul className="loc-card-list">
                     {item.lines.map((line) => (
                       <li key={line}>
-                        <span className={styles.dot} />
+                        <span className="loc-dot" />
                         <span>{t(locale, line)}</span>
                       </li>
                     ))}
@@ -243,12 +242,12 @@ export default async function LocationPage() {
               ))}
             </div>
 
-            <div className={styles.foot}>
-              <p className={styles.note}>
+            <div className="loc-foot">
+              <p className="loc-note">
                 <span aria-hidden>ⓘ</span>
                 {t(locale, "location.note")}
               </p>
-              <Link href={`tel:${tel}`} className={styles.inquiry}>
+              <Link href={`tel:${tel}`} className="loc-inquiry">
                 → {t(locale, "location.inquiry")}
               </Link>
             </div>

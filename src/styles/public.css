@@ -1129,3 +1129,340 @@
   cursor: pointer;
   font-size: 1.2rem;
 }
+
+/* Location (Readdy-aligned) — CSS Modules broken under Tailwind turbopack */
+.loc-page {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 1136px;
+  margin-inline: auto;
+  padding: 4rem 0 5rem;
+  background: #f3f5f3;
+}
+
+.loc-wrap {
+  box-sizing: border-box;
+  width: 100%;
+  padding-inline: var(--rd-gutter);
+}
+
+.loc-head {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.loc-label {
+  margin: 0;
+  font-size: 0.75rem;
+  letter-spacing: 0.2em;
+  font-weight: 800;
+  color: var(--rd-accent);
+}
+
+.loc-title {
+  margin: 0.75rem 0 0;
+  font-size: clamp(1.5rem, 3.5vw, 2.25rem);
+  font-weight: 800;
+  color: var(--rd-text);
+  line-height: 1.25;
+}
+
+.loc-lead {
+  margin: 1rem 0 0;
+  color: var(--rd-text-soft);
+  font-size: 1rem;
+  line-height: 1.7;
+  max-width: 40rem;
+}
+
+.loc-consult {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  align-self: flex-start;
+  background: var(--rd-primary);
+  color: #fff;
+  padding: 0.75rem 1.25rem;
+  font-size: 0.9rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.loc-consult:hover {
+  background: var(--rd-primary-hover);
+}
+
+.loc-main {
+  margin-top: 2.5rem;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.25rem;
+}
+
+.loc-address {
+  background: #1a3026;
+  color: #fff;
+  padding: 1.75rem 1.5rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 320px;
+}
+
+.loc-address-label {
+  margin: 0;
+  font-size: 0.7rem;
+  letter-spacing: 0.2em;
+  font-weight: 800;
+  color: #d4b48a;
+}
+
+.loc-address-title {
+  margin: 0.75rem 0 0;
+  font-size: 1.125rem;
+  font-weight: 800;
+  line-height: 1.4;
+  color: #fff;
+}
+
+.loc-rows {
+  margin: 1.25rem 0 0;
+  display: grid;
+  gap: 1rem;
+}
+
+.loc-row {
+  display: flex;
+  gap: 0.75rem;
+  align-items: flex-start;
+}
+
+.loc-row-icon {
+  width: 1.25rem;
+  height: 1.25rem;
+  flex-shrink: 0;
+  color: #d4b48a;
+  margin-top: 0.1rem;
+}
+
+.loc-row-text {
+  margin: 0;
+  color: rgba(255, 255, 255, 0.88);
+  font-size: 0.9rem;
+  line-height: 1.65;
+}
+
+.loc-row-muted {
+  display: block;
+  margin-top: 0.25rem;
+  color: rgba(255, 255, 255, 0.55);
+  font-size: 0.8rem;
+}
+
+.loc-actions {
+  margin-top: 1.5rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.loc-copy-btn,
+.loc-call-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.55rem 1rem;
+  font-size: 0.78rem;
+  font-weight: 800;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.loc-copy-btn {
+  background: transparent;
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+}
+
+.loc-copy-btn:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.loc-call-btn {
+  background: var(--rd-accent);
+  color: #1a1a1a;
+  border: 0;
+  text-decoration: none;
+}
+
+.loc-call-btn:hover {
+  background: var(--rd-accent-strong);
+  color: #fff;
+}
+
+.loc-map {
+  width: 100%;
+  height: 320px;
+  background: #e4e8e5;
+  position: relative;
+  overflow: hidden;
+}
+
+.loc-map iframe {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  display: block;
+}
+
+.loc-map-open {
+  position: absolute;
+  top: 0.75rem;
+  left: 0.75rem;
+  z-index: 2;
+  background: #fff;
+  color: #1a3026;
+  padding: 0.45rem 0.75rem;
+  font-size: 0.8rem;
+  font-weight: 800;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12);
+}
+
+.loc-transport {
+  margin-top: 1.25rem;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.25rem;
+}
+
+.loc-card {
+  background: #eceeea;
+  padding: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  min-height: 220px;
+}
+
+.loc-card-icon {
+  width: 2.75rem;
+  height: 2.75rem;
+  display: grid;
+  place-items: center;
+  background: var(--rd-accent-soft);
+  color: var(--rd-primary);
+  font-size: 0.85rem;
+  font-weight: 800;
+}
+
+.loc-card-title {
+  margin: 1rem 0 0;
+  font-size: 1rem;
+  font-weight: 800;
+  color: var(--rd-text);
+}
+
+.loc-card-list {
+  list-style: none;
+  margin: 0.75rem 0 0;
+  padding: 0;
+  display: grid;
+  gap: 0.5rem;
+}
+
+.loc-card-list li {
+  display: flex;
+  gap: 0.5rem;
+  color: var(--rd-text-soft);
+  font-size: 0.875rem;
+  line-height: 1.65;
+}
+
+.loc-dot {
+  width: 0.25rem;
+  height: 0.25rem;
+  border-radius: 999px;
+  background: var(--rd-accent);
+  flex-shrink: 0;
+  margin-top: 0.55rem;
+}
+
+.loc-foot {
+  margin-top: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  background: #eceeea;
+  padding: 1rem 1.25rem;
+}
+
+.loc-note {
+  margin: 0;
+  color: var(--rd-text-soft);
+  font-size: 0.875rem;
+  line-height: 1.65;
+  display: flex;
+  gap: 0.35rem;
+  align-items: flex-start;
+}
+
+.loc-inquiry {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  color: var(--rd-primary);
+  font-size: 0.9rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.loc-inquiry:hover {
+  color: var(--rd-primary-hover);
+}
+
+@media (max-width: 767px) {
+  .loc-page {
+    padding: 2.4rem 0 2.8rem;
+  }
+}
+
+@media (min-width: 640px) {
+  .loc-transport {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .loc-foot {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+}
+
+@media (min-width: 1024px) {
+  .loc-head {
+    flex-direction: row;
+    align-items: flex-end;
+    justify-content: space-between;
+  }
+
+  .loc-consult {
+    align-self: auto;
+  }
+
+  .loc-main {
+    grid-template-columns: 4fr 8fr;
+  }
+
+  .loc-address {
+    min-height: 420px;
+  }
+
+  .loc-map {
+    height: 420px;
+  }
+
+  .loc-transport {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
