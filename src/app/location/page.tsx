@@ -1,13 +1,15 @@
 import Link from "next/link";
 import { connectDB } from "@/lib/mongodb";
-import { getSiteSettings } from "@/models/SiteSettings";
-import { getPageContent } from "@/models/PageContent";
+import {
+  docToPlain,
+  loadPageContentForLocale,
+  loadSiteSettingsForLocale,
+} from "@/lib/i18n/load-content";
 import { PublicShell } from "@/components/home/PublicShell";
 import { SiteFooter } from "@/components/home/SiteFooter";
 import { CopyAddressButton } from "@/components/home/CopyAddressButton";
 import { getLocale } from "@/lib/i18n/locale";
 import { t } from "@/lib/i18n/dictionaries";
-import { localizePageContent, localizeSettings } from "@/lib/i18n/content";
 import { pageSlotInlineStyle, pageTextBlockStyle } from "@/lib/page-visual";
 
 export const dynamic = "force-dynamic";
@@ -119,14 +121,11 @@ const TRANSPORT = [
 export default async function LocationPage() {
   await connectDB();
   const locale = await getLocale();
-  const [settingsRaw, pageRaw] = await Promise.all([
-    getSiteSettings(),
-    getPageContent("location"),
-  ]);
   const [settings, page] = await Promise.all([
-    localizeSettings(settingsRaw, locale),
-    localizePageContent(pageRaw, locale),
+    loadSiteSettingsForLocale(locale),
+    loadPageContentForLocale("location", locale),
   ]);
+  const pageRaw = docToPlain(page);
 
   const phone = settings.phone || "032-500-0444";
   const hospitalPhone = settings.hospitalPhone || "032-500-0114";

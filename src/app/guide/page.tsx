@@ -1,12 +1,14 @@
 import { connectDB } from "@/lib/mongodb";
-import { getSiteSettings } from "@/models/SiteSettings";
-import { getPageContent } from "@/models/PageContent";
+import {
+  docToPlain,
+  loadPageContentForLocale,
+  loadSiteSettingsForLocale,
+} from "@/lib/i18n/load-content";
 import { getGuideStepsForLocale } from "@/models/StaticBundle";
 import { PublicShell } from "@/components/home/PublicShell";
 import { SiteFooter } from "@/components/home/SiteFooter";
 import { getLocale } from "@/lib/i18n/locale";
 import { t } from "@/lib/i18n/dictionaries";
-import { localizePageContent, localizeSettings } from "@/lib/i18n/content";
 import { pageSlotInlineStyle, pageTextBlockStyle } from "@/lib/page-visual";
 
 export const dynamic = "force-dynamic";
@@ -16,13 +18,12 @@ const GUIDE_ICONS = ["☎", "🏥", "♥", "🚗", "⚱"];
 export default async function GuidePage() {
   await connectDB();
   const locale = await getLocale();
-  const [settingsRaw, pageRaw] = await Promise.all([
-    getSiteSettings(),
-    getPageContent("guide"),
+  const [settings, page] = await Promise.all([
+    loadSiteSettingsForLocale(locale),
+    loadPageContentForLocale("guide", locale),
   ]);
   const guideSteps = await getGuideStepsForLocale(locale);
-  const settings = localizeSettings(settingsRaw, locale);
-  const page = localizePageContent(pageRaw, locale);
+  const pageRaw = docToPlain(page);
   const phone = settings.phone || "032-500-0444";
   const tel = phone.replace(/\D/g, "");
   const pageRecord = pageRaw as unknown as Record<string, unknown>;

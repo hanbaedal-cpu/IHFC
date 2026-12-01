@@ -41,13 +41,14 @@ export function localizePageContent(
     body?: string;
     translations?: { en?: Record<string, string>; zh?: Record<string, string> };
   },
-  locale: Locale
+  locale: Locale,
+  dict?: { title?: string; subtitle?: string; body?: string }
 ) {
   const doc = page as Record<string, unknown>;
   return {
     ...page,
-    title: pickLocalizedField(doc, "title", locale),
-    subtitle: pickLocalizedField(doc, "subtitle", locale),
-    body: pickLocalizedField(doc, "body", locale),
+    title: pickLocalizedField(doc, "title", locale, dict?.title),
+    subtitle: pickLocalizedField(doc, "subtitle", locale, dict?.subtitle),
+    body: pickLocalizedField(doc, "body", locale, dict?.body),
   };
 }

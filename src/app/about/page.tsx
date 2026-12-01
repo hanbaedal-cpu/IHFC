@@ -1,6 +1,9 @@
 import { connectDB } from "@/lib/mongodb";
-import { getSiteSettings } from "@/models/SiteSettings";
-import { getPageContent } from "@/models/PageContent";
+import {
+  docToPlain,
+  loadPageContentForLocale,
+  loadSiteSettingsForLocale,
+} from "@/lib/i18n/load-content";
 import {
   pageSlotInlineStyle,
   pageTextBlockStyle,
@@ -10,21 +13,17 @@ import { PublicShell } from "@/components/home/PublicShell";
 import { SiteFooter } from "@/components/home/SiteFooter";
 import { getLocale } from "@/lib/i18n/locale";
 import { t } from "@/lib/i18n/dictionaries";
-import { localizePageContent, localizeSettings } from "@/lib/i18n/content";
 
 export const dynamic = "force-dynamic";
 
 export default async function AboutPage() {
   await connectDB();
   const locale = await getLocale();
-  const [settingsRaw, pageRaw] = await Promise.all([
-    getSiteSettings(),
-    getPageContent("about"),
-  ]);
   const [settings, page] = await Promise.all([
-    localizeSettings(settingsRaw, locale),
-    localizePageContent(pageRaw, locale),
+    loadSiteSettingsForLocale(locale),
+    loadPageContentForLocale("about", locale),
   ]);
+  const pageRaw = docToPlain(page);
 
   const title =
     page.title ||

@@ -1,4 +1,5 @@
 import type { Locale } from "./types";
+import { t } from "./dictionaries";
 
 export type TargetLocale = "en" | "zh";
 
@@ -20,16 +21,38 @@ export const SETTINGS_TRANSLATABLE_KEYS = [
 
 export const PAGE_TRANSLATABLE_KEYS = ["title", "subtitle", "body"] as const;
 
+/** DB 번역 없을 때 사전 폴백 (기본 홈·소개 문구) */
+export const SETTINGS_DICTIONARY_FALLBACK: Partial<
+  Record<(typeof SETTINGS_TRANSLATABLE_KEYS)[number], string>
+> = {
+  heroEyebrow: "defaults.heroEyebrow",
+  heroTitle: "defaults.heroTitle",
+  heroSubtitle: "defaults.heroSubtitle",
+  aboutTitle: "defaults.aboutTitle",
+  aboutBody: "defaults.aboutBody",
+};
+
 export function pickLocalizedField(
   doc: Record<string, unknown>,
   field: string,
-  locale: Locale
+  locale: Locale,
+  fallbackDictKey?: string
 ): string {
-  const ko = String(doc[field] ?? "");
-  if (locale === "ko") return ko;
+  const ko = String(doc[field] ?? "").trim();
+  const dictKey =
+    fallbackDictKey ||
+    SETTINGS_DICTIONARY_FALLBACK[field as keyof typeof SETTINGS_DICTIONARY_FALLBACK];
+
+  if (locale === "ko") {
+    return ko || (dictKey ? t("ko", dictKey) : "");
+  }
+
   const translations = doc.translations as LocaleTranslations | undefined;
-  const translated = translations?.[locale as TargetLocale]?.[field];
-  return translated?.trim() ? translated : ko;
+  const translated = translations?.[locale as TargetLocale]?.[field]?.trim();
+  if (translated && translated !== ko) return translated;
+
+  if (dictKey) return t(locale, dictKey);
+  return ko;
 }
 
 export function applyLocalizedFields<T extends Record<string, unknown>>(

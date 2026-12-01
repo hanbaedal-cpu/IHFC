@@ -1,6 +1,9 @@
 import { connectDB } from "@/lib/mongodb";
-import { getSiteSettings } from "@/models/SiteSettings";
-import { getPageContent } from "@/models/PageContent";
+import {
+  docToPlain,
+  loadPageContentForLocale,
+  loadSiteSettingsForLocale,
+} from "@/lib/i18n/load-content";
 import { Room } from "@/models/Room";
 import { maskName } from "@/lib/utils";
 import { formatKstDate, formatKstMonthDayTime } from "@/lib/time";
@@ -9,9 +12,7 @@ import { SiteFooter } from "@/components/home/SiteFooter";
 import { getLocale } from "@/lib/i18n/locale";
 import { t } from "@/lib/i18n/dictionaries";
 import {
-  localizePageContent,
   localizePlain,
-  localizeSettings,
 } from "@/lib/i18n/content";
 import { pageSlotInlineStyle, pageTextBlockStyle } from "@/lib/page-visual";
 
@@ -20,15 +21,12 @@ export const dynamic = "force-dynamic";
 export default async function StatusPage() {
   await connectDB();
   const locale = await getLocale();
-  const [settingsRaw, pageRaw, rooms] = await Promise.all([
-    getSiteSettings(),
-    getPageContent("status"),
+  const [settings, page, rooms] = await Promise.all([
+    loadSiteSettingsForLocale(locale),
+    loadPageContentForLocale("status", locale),
     Room.find({ status: { $in: ["preparing", "active"] } }).sort({ startAt: 1 }).lean(),
   ]);
-  const [settings, page] = await Promise.all([
-    localizeSettings(settingsRaw, locale),
-    localizePageContent(pageRaw, locale),
-  ]);
+  const pageRaw = docToPlain(page);
   const burialPlaces = await Promise.all(
     rooms.map((room) => localizePlain(room.burialPlace || "", locale))
   );

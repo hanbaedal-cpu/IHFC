@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { connectDB } from "@/lib/mongodb";
 import { getSiteSettings } from "@/models/SiteSettings";
+import { docToPlain, loadSiteSettingsForLocale } from "@/lib/i18n/load-content";
 import { Room } from "@/models/Room";
 import { maskName } from "@/lib/utils";
 import { formatKstDate, formatKstMonthDayTime } from "@/lib/time";
@@ -16,7 +17,8 @@ import { SiteFooter } from "@/components/home/SiteFooter";
 import { CopyAddressButton } from "@/components/home/CopyAddressButton";
 import { getLocale } from "@/lib/i18n/locale";
 import { t } from "@/lib/i18n/dictionaries";
-import { localizePlain, localizeSettings } from "@/lib/i18n/content";
+import { localizePlain } from "@/lib/i18n/content";
+import { pickLocalizedField } from "@/lib/i18n/locale-fields";
 import { publicUiLabels } from "@/lib/i18n/public-labels";
 import {
   settingsHeroCopyStyle,
@@ -30,7 +32,8 @@ export default async function HomePage() {
   await connectDB();
   const locale = await getLocale();
   const settingsRaw = await getSiteSettings();
-  const settings = localizeSettings(settingsRaw, locale);
+  const settings = await loadSiteSettingsForLocale(locale);
+  const settingsPlain = docToPlain(settingsRaw);
   const rooms = await Room.find({ status: { $in: ["preparing", "active"] } })
     .sort({ startAt: 1 })
     .lean();
@@ -56,7 +59,7 @@ export default async function HomePage() {
   const heroImg =
     (typeof settingsRaw.heroImageUrl === "string" && settingsRaw.heroImageUrl) ||
     HERO_IMAGE;
-  const settingsRecord = settingsRaw as unknown as Record<string, unknown>;
+  const settingsRecord = settingsPlain;
   const heroCopyStyle = settingsHeroCopyStyle(settingsRecord);
   const heroEyebrowStyle = settingsSlotInlineStyle(settingsRecord, "heroEyebrow");
   const heroTitleStyle = settingsSlotInlineStyle(settingsRecord, "heroTitle");
@@ -64,8 +67,7 @@ export default async function HomePage() {
     settingsRecord,
     "heroSubtitle"
   );
-  const heroTitle =
-    settings.heroTitle || t(locale, "defaults.heroTitle");
+  const heroTitle = pickLocalizedField(settingsPlain, "heroTitle", locale);
   const ui = publicUiLabels(locale);
 
   const transport = [
@@ -113,7 +115,7 @@ export default async function HomePage() {
           <div className="site-container rd-hero-inner">
             <div className="rd-hero-copy" style={heroCopyStyle}>
               <p className="rd-eyebrow" style={heroEyebrowStyle}>
-                {settings.heroEyebrow || t(locale, "defaults.heroEyebrow")}
+                {pickLocalizedField(settingsPlain, "heroEyebrow", locale)}
               </p>
               <h1
                 className="rd-hero-title"
@@ -122,7 +124,7 @@ export default async function HomePage() {
                 {heroTitle}
               </h1>
               <p className="rd-hero-text" style={heroSubtitleStyle}>
-                {settings.heroSubtitle || t(locale, "defaults.heroSubtitle")}
+                {pickLocalizedField(settingsPlain, "heroSubtitle", locale)}
               </p>
               <div className="rd-hero-cta">
                 <Link className="rd-btn-primary" href="/status">
@@ -168,13 +170,13 @@ export default async function HomePage() {
                 className="rd-title"
                 style={settingsSlotInlineStyle(settingsRecord, "aboutTitle")}
               >
-                {settings.aboutTitle || t(locale, "defaults.aboutTitle")}
+                {pickLocalizedField(settingsPlain, "aboutTitle", locale)}
               </h2>
               <p
                 className="rd-lead"
                 style={settingsSlotInlineStyle(settingsRecord, "aboutBody")}
               >
-                {settings.aboutBody || t(locale, "defaults.aboutBody")}
+                {pickLocalizedField(settingsPlain, "aboutBody", locale)}
               </p>
               <div className="rd-about-stats">
                 <div className="rd-about-stat">

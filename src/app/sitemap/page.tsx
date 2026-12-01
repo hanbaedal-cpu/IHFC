@@ -4,7 +4,7 @@ import { PublicShell } from "@/components/home/PublicShell";
 import { PublicSitemap } from "@/components/home/PublicSitemap";
 import { buildPublicSitemapSections } from "@/lib/public-sitemap";
 import { getLocale } from "@/lib/i18n/locale";
-import { localizeSettings } from "@/lib/i18n/content";
+import { loadSiteSettingsForLocale } from "@/lib/i18n/load-content";
 import { t } from "@/lib/i18n/dictionaries";
 import { getSession } from "@/lib/auth";
 
@@ -14,7 +14,7 @@ export default async function SitemapPage() {
   await connectDB();
   const locale = await getLocale();
   const [settings, session] = await Promise.all([
-    localizeSettings(await getSiteSettings(), locale),
+    loadSiteSettingsForLocale(locale),
     getSession().catch(() => null),
   ]);
   const staff =
