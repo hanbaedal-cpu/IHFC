@@ -24,7 +24,6 @@ export async function localizeSettings<T extends SettingsLike>(settings: T, loca
   const keys = [
     "siteName",
     "notice",
-    "address",
     "heroEyebrow",
     "heroTitle",
     "heroSubtitle",
@@ -44,15 +43,15 @@ export async function localizeSettings<T extends SettingsLike>(settings: T, loca
 }
 
 export async function localizePageContent(
-  page: { title?: string; body?: string },
+  page: { title?: string; subtitle?: string; body?: string },
   locale: Locale
 ) {
   if (locale === "ko") return page;
-  const [title, body] = await translateMany(
-    [page.title || "", page.body || ""],
+  const [title, subtitle, body] = await translateMany(
+    [page.title || "", page.subtitle || "", page.body || ""],
     locale
   );
-  return { ...page, title, body };
+  return { ...page, title, subtitle, body };
 }
 
 export async function localizeList<T extends Record<string, unknown>>(

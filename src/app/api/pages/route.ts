@@ -5,6 +5,7 @@ import { PageContent, getPageContent } from "@/models/PageContent";
 import { jsonError } from "@/lib/utils";
 import { cmsSlotStylesZod } from "@/lib/cms-slot-style";
 import { visualStyleZodShape } from "@/lib/visual-style";
+import { warmPageStrings } from "@/lib/i18n/warm";
 
 const keys = ["about", "facilities", "guide", "status", "location"] as const;
 
@@ -65,6 +66,11 @@ export async function PUT(request: Request) {
       },
       { upsert: true, new: true }
     );
+    void warmPageStrings({
+      title: item.title,
+      subtitle: item.subtitle,
+      body: item.body,
+    }).catch((err) => console.error("warmPageStrings failed", err));
     return Response.json({ ok: true, item });
   } catch (error) {
     if (error instanceof z.ZodError) return jsonError("입력값을 확인해 주세요.");

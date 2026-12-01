@@ -5,6 +5,7 @@ import { getSiteSettings, SiteSettings } from "@/models/SiteSettings";
 import { jsonError } from "@/lib/utils";
 import { cmsSlotStylesZod } from "@/lib/cms-slot-style";
 import { heroImageUrlZod, visualStyleZodShape } from "@/lib/visual-style";
+import { warmSettingsStrings } from "@/lib/i18n/warm";
 
 export async function GET() {
   await connectDB();
@@ -45,6 +46,10 @@ export async function PUT(request: Request) {
       { key: "main" },
       { $set: body },
       { upsert: true, new: true }
+    );
+    const plain = settings.toObject() as Record<string, unknown>;
+    void warmSettingsStrings(plain).catch((err) =>
+      console.error("warmSettingsStrings failed", err)
     );
     return Response.json({ ok: true, settings });
   } catch (error) {
