@@ -629,6 +629,26 @@
   line-height: 1.55;
 }
 
+.rd-consult-msg.ok {
+  animation: rd-consult-pulse 1.6s ease-in-out 3;
+}
+
+@keyframes rd-consult-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.45;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rd-consult-msg.ok {
+    animation: none;
+  }
+}
+
 @media (min-width: 640px) {
   .rd-hero-cta {
     flex-direction: row;
