@@ -64,19 +64,16 @@ export function buildPublicSitemapSections(opts?: {
           key: "cms",
           title: t(locale, "sitemap.section.menus"),
           href: cmsAdminHref("home"),
-          children: SITE_PAGE_MENU.map((item) => ({
-            href: item.adminHref,
-            label: pageLabel(locale, item.key, item.label),
-          })),
-        },
-        {
-          key: "extra",
-          title: t(locale, "sitemap.section.admin"),
-          href: SITE_MANAGE_EXTRA_LINKS[0]?.href || "/admin/sns",
-          children: SITE_MANAGE_EXTRA_LINKS.map((item) => ({
-            href: item.href,
-            label: item.label,
-          })),
+          children: [
+            ...SITE_PAGE_MENU.map((item) => ({
+              href: item.adminHref,
+              label: pageLabel(locale, item.key, item.label),
+            })),
+            ...SITE_MANAGE_EXTRA_LINKS.map((item) => ({
+              href: item.href,
+              label: item.label,
+            })),
+          ],
         },
       ],
     },
