@@ -1,7 +1,6 @@
 import { config } from "dotenv";
 import { resolve } from "path";
 
-config({ path: resolve(process.cwd(), ".env.local") });
 config();
 
 import { ensureAdminSeed } from "../src/lib/auth";
@@ -14,7 +13,9 @@ async function main() {
   await getSiteSettings();
   console.log("Seed complete");
   console.log(`Admin username: ${admin.username}`);
-  console.log(`Admin password: ${process.env.ADMIN_PASSWORD || "admin1234"}`);
+  console.log(
+    `Admin password: ${process.env.ADMIN_PASSWORD ? "(from ADMIN_PASSWORD)" : "(not set)"}`
+  );
   process.exit(0);
 }
 

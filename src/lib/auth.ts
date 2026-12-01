@@ -100,7 +100,10 @@ export async function loginAdmin(username: string, password: string) {
 export async function ensureAdminSeed() {
   await connectDB();
   const username = process.env.ADMIN_USERNAME || "admin";
-  const password = process.env.ADMIN_PASSWORD || "admin1234";
+  const password = process.env.ADMIN_PASSWORD;
+  if (!password) {
+    throw new Error("ADMIN_PASSWORD 환경변수가 필요합니다.");
+  }
   let existing = await User.findOne({ username });
   if (!existing) {
     existing = await User.create({
