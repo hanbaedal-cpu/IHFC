@@ -78,6 +78,18 @@ export async function translateText(text: string, locale: Locale) {
 
   const cached = await getCachedTranslation(source, locale);
   if (cached) return cached;
+
+  try {
+    const { shielded, terms } = shieldProperNouns(source);
+    const raw = await fetchLiveTranslation(shielded, locale);
+    const translated = unshieldProperNouns(raw, terms);
+    if (translated && translated !== source) {
+      await upsertCache(source, locale as "en" | "zh", translated);
+      return translated;
+    }
+  } catch (error) {
+    console.error("translateText live fallback failed", error);
+  }
   return source;
 }
 

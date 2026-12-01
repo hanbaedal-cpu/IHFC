@@ -12,6 +12,7 @@ type Labels = {
   submit: string;
   submitting: string;
   success: string;
+  fail: string;
 };
 
 export function ConsultationForm({
@@ -52,7 +53,7 @@ export function ConsultationForm({
         body: JSON.stringify({ name, phone: phoneValue, privacyAgreed: agreed }),
       });
       const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "신청에 실패했습니다.");
+      if (!res.ok) throw new Error(data.error || labels.fail);
       setMessage({ type: "ok", text: labels.success });
       setName("");
       setPhoneValue("");
@@ -60,7 +61,7 @@ export function ConsultationForm({
     } catch (error) {
       setMessage({
         type: "err",
-        text: error instanceof Error ? error.message : "신청에 실패했습니다.",
+        text: error instanceof Error ? error.message : labels.fail,
       });
     } finally {
       setLoading(false);

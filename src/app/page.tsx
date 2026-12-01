@@ -22,6 +22,7 @@ import {
   localizePlain,
   localizeSettings,
 } from "@/lib/i18n/content";
+import { publicUiLabels } from "@/lib/i18n/public-labels";
 import {
   settingsHeroCopyStyle,
   settingsSlotInlineStyle,
@@ -69,15 +70,15 @@ export default async function HomePage() {
     "heroSubtitle"
   );
   const heroTitle =
-    settings.heroTitle ||
-    "깊은 슬픔 곁에\n따뜻한 위로가 되겠습니다";
+    settings.heroTitle || t(locale, "defaults.heroTitle");
+  const ui = publicUiLabels(locale);
 
   const transport = [
     {
       key: "subway",
       title: t(locale, "location.subway.use"),
       lines: [t(locale, "location.subway.l1"), t(locale, "location.subway.l2")],
-      icon: "지하철",
+      icon: t(locale, "transport.icon.subway"),
     },
     {
       key: "bus",
@@ -87,13 +88,13 @@ export default async function HomePage() {
         t(locale, "location.bus.l2"),
         t(locale, "location.bus.l3"),
       ],
-      icon: "버스",
+      icon: t(locale, "transport.icon.bus"),
     },
     {
       key: "car",
       title: t(locale, "location.car.use"),
       lines: [t(locale, "location.car.l1"), t(locale, "location.car.l2")],
-      icon: "자가용",
+      icon: t(locale, "transport.icon.car"),
     },
     {
       key: "parking",
@@ -117,7 +118,7 @@ export default async function HomePage() {
           <div className="site-container rd-hero-inner">
             <div className="rd-hero-copy" style={heroCopyStyle}>
               <p className="rd-eyebrow" style={heroEyebrowStyle}>
-                {settings.heroEyebrow || "마지막 순간까지 정성을 다합니다"}
+                {settings.heroEyebrow || t(locale, "defaults.heroEyebrow")}
               </p>
               <h1
                 className="rd-hero-title"
@@ -126,8 +127,7 @@ export default async function HomePage() {
                 {heroTitle}
               </h1>
               <p className="rd-hero-text" style={heroSubtitleStyle}>
-                {settings.heroSubtitle ||
-                  "유가족의 마음을 먼저 헤아리며, 장례의 모든 절차를 품격 있고 정성스럽게 함께하겠습니다."}
+                {settings.heroSubtitle || t(locale, "defaults.heroSubtitle")}
               </p>
               <div className="rd-hero-cta">
                 <Link className="rd-btn-primary" href="/status">
@@ -155,6 +155,7 @@ export default async function HomePage() {
                 submit: t(locale, "consult.submit"),
                 submitting: t(locale, "consult.submitting"),
                 success: t(locale, "consult.success"),
+                fail: ui.consultFail,
               }}
             />
           </div>
@@ -172,15 +173,13 @@ export default async function HomePage() {
                 className="rd-title"
                 style={settingsSlotInlineStyle(settingsRecord, "aboutTitle")}
               >
-                {settings.aboutTitle ||
-                  "공공의료기관의 신뢰로 정직하고 투명하게 모십니다"}
+                {settings.aboutTitle || t(locale, "defaults.aboutTitle")}
               </h2>
               <p
                 className="rd-lead"
                 style={settingsSlotInlineStyle(settingsRecord, "aboutBody")}
               >
-                {settings.aboutBody ||
-                  "근로복지공단 인천병원 장례식장은 합리적인 요금과 투명한 운영을 원칙으로 합니다. 유가족께서 오직 고인을 추모하는 일에만 마음을 쓰실 수 있도록 모든 절차를 세심하게 돕겠습니다."}
+                {settings.aboutBody || t(locale, "defaults.aboutBody")}
               </p>
               <div className="rd-about-stats">
                 <div className="rd-about-stat">
@@ -210,7 +209,13 @@ export default async function HomePage() {
             <p style={{ marginTop: "0.5rem", color: "var(--rd-text-muted)", fontSize: "0.86rem" }}>
               {t(locale, "facilities.click")}
             </p>
-            <FacilityGallery facilities={facilities} />
+            <FacilityGallery
+              facilities={facilities}
+              labels={{
+                enlargeSuffix: ui.facilityEnlargeSuffix,
+                close: ui.facilityClose,
+              }}
+            />
           </div>
         </section>
 
@@ -324,9 +329,9 @@ export default async function HomePage() {
                     <div className="loc-row">
                       <span className="loc-row-icon">📍</span>
                       <p className="loc-row-text">
-                        인천광역시 부평구 무네미로 446
+                        {t(locale, "location.addressLine1")}
                         <br />
-                        근로복지공단 인천병원 (구산동 47-3)
+                        {t(locale, "location.addressLine2")}
                         <span className="loc-row-muted">
                           {t(locale, "location.zip")} 21417
                         </span>

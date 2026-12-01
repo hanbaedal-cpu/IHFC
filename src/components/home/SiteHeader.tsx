@@ -48,6 +48,11 @@ export function SiteHeader({
     sitemap: string;
     siteManage: string;
     workManage: string;
+    login: string;
+    logout: string;
+    menu: string;
+    brandHome: string;
+    mainNav: string;
   };
 }) {
   const router = useRouter();
@@ -142,7 +147,11 @@ export function SiteHeader({
       >
         <div className="site-container site-container--header">
         <div className="rd-nav">
-          <Link href={brandHref} className="rd-brand" aria-label={`${siteName} 홈으로 이동`}>
+          <Link
+            href={brandHref}
+            className="rd-brand"
+            aria-label={`${siteName} ${labels.brandHome}`}
+          >
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src="/images/header-logo.png"
@@ -154,7 +163,7 @@ export function SiteHeader({
             />
           </Link>
 
-          <nav className="rd-links" aria-label="주요 메뉴">
+          <nav className="rd-links" aria-label={labels.mainNav}>
             {navItems.map((item) => (
               <Link
                 key={item.href}
@@ -221,8 +230,8 @@ export function SiteHeader({
                   type="button"
                   className="rd-auth-icon"
                   onClick={logout}
-                  aria-label="로그아웃"
-                  title="로그아웃"
+                  aria-label={labels.logout}
+                  title={labels.logout}
                 >
                   <LogoutIcon />
                 </button>
@@ -230,8 +239,8 @@ export function SiteHeader({
                 <Link
                   href="/admin/login"
                   className="rd-auth-icon"
-                  aria-label="로그인"
-                  title="로그인"
+                  aria-label={labels.login}
+                  title={labels.login}
                 >
                   <LoginIcon />
                 </Link>
@@ -240,7 +249,7 @@ export function SiteHeader({
             <button
               className="rd-menu-btn"
               type="button"
-              aria-label="메뉴"
+              aria-label={labels.menu}
               onClick={() => setOpen((v) => !v)}
             >
               ☰
@@ -293,7 +302,7 @@ export function SiteHeader({
             {staff ? (
               <button type="button" className="rd-auth-icon" onClick={logout}>
                 <LogoutIcon />
-                <span>로그아웃</span>
+                <span>{labels.logout}</span>
               </button>
             ) : (
               <Link
@@ -302,7 +311,7 @@ export function SiteHeader({
                 onClick={() => setOpen(false)}
               >
                 <LoginIcon />
-                <span>로그인</span>
+                <span>{labels.login}</span>
               </Link>
             )}
             <div className="mobile-lang">

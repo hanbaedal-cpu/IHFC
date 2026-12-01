@@ -13,6 +13,7 @@ import {
   localizeSettings,
 } from "@/lib/i18n/content";
 import { pageSlotInlineStyle, pageTextBlockStyle } from "@/lib/page-visual";
+import { publicUiLabels } from "@/lib/i18n/public-labels";
 
 export const dynamic = "force-dynamic";
 
@@ -29,6 +30,7 @@ export default async function FacilitiesPage() {
     localizeList([...FACILITIES], ["name", "size", "desc"], locale),
   ]);
 
+  const ui = publicUiLabels(locale);
   const pageRecord = pageRaw as unknown as Record<string, unknown>;
   const textStyle = pageTextBlockStyle(pageRecord);
   const titleStyle = pageSlotInlineStyle(pageRecord, "title");
@@ -54,7 +56,13 @@ export default async function FacilitiesPage() {
             <p style={{ marginTop: "0.5rem", color: "var(--rd-text-muted)", fontSize: "0.86rem" }}>
               {t(locale, "facilities.click")}
             </p>
-            <FacilityGallery facilities={facilities} />
+            <FacilityGallery
+              facilities={facilities}
+              labels={{
+                enlargeSuffix: ui.facilityEnlargeSuffix,
+                close: ui.facilityClose,
+              }}
+            />
           </div>
         </section>
         <SiteFooter

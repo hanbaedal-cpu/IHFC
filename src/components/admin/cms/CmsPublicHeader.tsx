@@ -44,6 +44,11 @@ export function CmsPublicHeader() {
           sitemap: "사이트맵",
           siteManage: "홈페이지관리",
           workManage: "업무관리",
+          login: "로그인",
+          logout: "로그아웃",
+          menu: "메뉴",
+          brandHome: "홈으로 이동",
+          mainNav: "주요 메뉴",
         }}
       />
     </div>

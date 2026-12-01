@@ -1,9 +1,11 @@
+import { t } from "@/lib/i18n/dictionaries";
 import type { Locale } from "@/lib/i18n/types";
 
 export function SiteFooter({
   siteName,
   address,
   phone,
+  locale = "ko",
 }: {
   siteName: string;
   address: string;
@@ -16,7 +18,7 @@ export function SiteFooter({
         <div>
           <strong>{siteName}</strong>
           <p>
-            {address} · 대표전화 {phone}
+            {address} · {t(locale, "footer.mainPhone")} {phone}
           </p>
         </div>
         <p className="rd-footer-copy">

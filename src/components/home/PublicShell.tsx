@@ -3,6 +3,7 @@ import { SnsBar } from "@/components/home/SnsBar";
 import { SitePopup } from "@/components/home/SitePopup";
 import { NAV_ITEMS } from "@/lib/site-content";
 import { t } from "@/lib/i18n/dictionaries";
+import { publicUiLabels } from "@/lib/i18n/public-labels";
 import type { Locale } from "@/lib/i18n/types";
 
 type SettingsLike = {
@@ -29,6 +30,7 @@ export function PublicShell({
     href: item.href,
     label: t(locale, `nav.${item.key}`),
   }));
+  const ui = publicUiLabels(locale);
 
   return (
     <>
@@ -41,6 +43,11 @@ export function PublicShell({
           sitemap: t(locale, "nav.sitemap"),
           siteManage: t(locale, "nav.siteManage"),
           workManage: t(locale, "nav.workManage"),
+          login: ui.login,
+          logout: ui.logout,
+          menu: ui.menu,
+          brandHome: ui.brandHome,
+          mainNav: ui.mainNav,
         }}
       />
       {children}
@@ -50,7 +57,13 @@ export function PublicShell({
         youtubeUrl={settings.youtubeUrl}
         naverBlogUrl={settings.naverBlogUrl}
       />
-      <SitePopup />
+      <SitePopup
+        labels={{
+          detail: ui.popupDetail,
+          hideToday: ui.popupHideToday,
+          close: ui.popupClose,
+        }}
+      />
     </>
   );
 }

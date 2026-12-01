@@ -9,7 +9,13 @@ type Facility = {
   image: string;
 };
 
-export function FacilityGallery({ facilities }: { facilities: Facility[] }) {
+export function FacilityGallery({
+  facilities,
+  labels = { enlargeSuffix: "이미지 크게 보기", close: "닫기" },
+}: {
+  facilities: Facility[];
+  labels?: { enlargeSuffix: string; close: string };
+}) {
   const [active, setActive] = useState<Facility | null>(null);
 
   return (
@@ -20,7 +26,7 @@ export function FacilityGallery({ facilities }: { facilities: Facility[] }) {
             <button
               type="button"
               className="rd-fac-media"
-              aria-label={`${item.name} 이미지 크게 보기`}
+              aria-label={`${item.name} ${labels.enlargeSuffix}`}
               onClick={() => setActive(item)}
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -37,7 +43,11 @@ export function FacilityGallery({ facilities }: { facilities: Facility[] }) {
 
       {active && (
         <div className="rd-lightbox" role="dialog" aria-modal="true">
-          <button type="button" aria-label="닫기" onClick={() => setActive(null)}>
+          <button
+            type="button"
+            aria-label={labels.close}
+            onClick={() => setActive(null)}
+          >
             ×
           </button>
           {/* eslint-disable-next-line @next/next/no-img-element */}

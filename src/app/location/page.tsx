@@ -131,8 +131,8 @@ export default async function LocationPage() {
   const phone = settings.phone || "032-500-0444";
   const hospitalPhone = settings.hospitalPhone || "032-500-0114";
   const tel = phone.replace(/\D/g, "");
-  const addressLine1 = "인천광역시 부평구 무네미로 446";
-  const addressLine2 = "근로복지공단 인천병원 (구산동 47-3)";
+  const addressLine1 = t(locale, "location.addressLine1");
+  const addressLine2 = t(locale, "location.addressLine2");
   const fullAddress =
     settings.address || `${addressLine1} ${addressLine2}`;
   const mapQuery = encodeURIComponent("근로복지공단 인천병원");

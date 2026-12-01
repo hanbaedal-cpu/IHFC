@@ -11,7 +11,21 @@ type PopupItem = {
   linkUrl?: string;
 };
 
-export function SitePopup() {
+type PopupLabels = {
+  detail: string;
+  hideToday: string;
+  close: string;
+};
+
+export function SitePopup({
+  labels = {
+    detail: "자세히 보기",
+    hideToday: "오늘 하루 보지 않기",
+    close: "닫기",
+  },
+}: {
+  labels?: PopupLabels;
+}) {
   const [items, setItems] = useState<PopupItem[]>([]);
   const [hidden, setHidden] = useState<Record<string, boolean>>({});
 
@@ -55,18 +69,18 @@ export function SitePopup() {
         <div className="inline-actions">
           {current.linkUrl && (
             <a className="btn btn-primary" href={current.linkUrl} target="_blank" rel="noreferrer">
-              자세히 보기
+              {labels.detail}
             </a>
           )}
           <button className="btn btn-ghost" type="button" onClick={closeToday}>
-            오늘 하루 보지 않기
+            {labels.hideToday}
           </button>
           <button
             className="btn btn-ghost"
             type="button"
             onClick={() => setHidden((h) => ({ ...h, [current._id]: true }))}
           >
-            닫기
+            {labels.close}
           </button>
         </div>
       </div>
