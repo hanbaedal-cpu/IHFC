@@ -605,17 +605,18 @@
   .rd-hero-inner {
     flex-direction: row;
     align-items: center;
-    justify-content: space-between;
-    gap: 2.25rem;
+    justify-content: flex-start;
+    gap: 2.5rem;
     height: 100%;
     padding-block: 3.5rem;
   }
   .rd-hero-copy {
-    flex: 1 1 auto;
-    max-width: min(36rem, calc(100% - 390px - 2.25rem));
+    flex: 1 1 0;
+    min-width: 0;
+    max-width: 34rem;
   }
   .rd-consult {
-    width: 390px;
+    width: 360px;
     max-width: 100%;
     flex-shrink: 0;
     padding: 2rem 2.1rem;
@@ -971,7 +972,7 @@
   }
 }
 
-/* Footer */
+/* Footer — 본문(빈소현황 등)과 같은 1136 좌측 라인으로 정렬 */
 .rd-footer {
   background: #121a17;
   color: rgba(255, 255, 255, 0.7);
@@ -981,13 +982,15 @@
 .rd-footer-inner {
   display: flex;
   flex-direction: column;
-  gap: 1rem;
+  align-items: flex-start;
+  gap: 0.75rem;
   font-size: 0.9rem;
 }
 
 .rd-footer-inner > div {
   min-width: 0;
-  max-width: 42rem;
+  width: 100%;
+  max-width: 48rem;
 }
 
 .rd-footer strong {
@@ -997,24 +1000,13 @@
 
 .rd-footer p {
   margin: 0.4rem 0 0;
+  line-height: 1.6;
 }
 
 .rd-footer-copy {
   margin: 0;
-  flex-shrink: 0;
-}
-
-@media (min-width: 640px) {
-  .rd-footer-inner {
-    flex-direction: row;
-    justify-content: space-between;
-    align-items: flex-end;
-    gap: 2rem;
-  }
-
-  .rd-footer-copy {
-    text-align: right;
-  }
+  color: rgba(255, 255, 255, 0.45);
+  font-size: 0.82rem;
 }
 
 /* Lightbox */
