@@ -27,12 +27,18 @@ export const HOME_CMS_SLOTS: CmsSlotDef[] = [
 ];
 
 export const PAGE_CMS_SLOTS: CmsSlotDef[] = [
-  { id: "pageImage", label: "배경·대표 이미지", kind: "image", field: "imageUrl" },
+  { id: "pageImage", label: "대표 이미지", kind: "image", field: "imageUrl" },
   { id: "title", label: "제목", kind: "text", field: "title" },
   { id: "subtitle", label: "부제", kind: "text", field: "subtitle" },
   { id: "body", label: "본문", kind: "text", field: "body", multiline: true },
   { id: "textBlock", label: "본문 영역 스타일", kind: "style", styleKey: "textBlock" },
 ];
+
+/** 시설·이용·빈소·오시는길은 히어로 이미지 슬롯 없음 (장례식장안내만 이미지) */
+export function pageCmsSlotsFor(pageKey: string): CmsSlotDef[] {
+  if (pageKey === "about") return PAGE_CMS_SLOTS;
+  return PAGE_CMS_SLOTS.filter((slot) => slot.id !== "pageImage");
+}
 
 export function slotPath(pageKey: string, slotId: string) {
   return `${pageKey}.${slotId}`;

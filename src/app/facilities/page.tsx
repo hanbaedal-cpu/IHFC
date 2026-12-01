@@ -12,11 +12,7 @@ import {
   localizePageContent,
   localizeSettings,
 } from "@/lib/i18n/content";
-import {
-  pageSlotInlineStyle,
-  pageTextBlockStyle,
-  resolvePageImageUrl,
-} from "@/lib/page-visual";
+import { pageSlotInlineStyle, pageTextBlockStyle } from "@/lib/page-visual";
 
 export const dynamic = "force-dynamic";
 
@@ -33,10 +29,6 @@ export default async function FacilitiesPage() {
     localizeList([...FACILITIES], ["name", "size", "desc"], locale),
   ]);
 
-  const bannerSrc = resolvePageImageUrl(
-    pageRaw as unknown as Record<string, unknown>,
-    "facilities"
-  );
   const pageRecord = pageRaw as unknown as Record<string, unknown>;
   const textStyle = pageTextBlockStyle(pageRecord);
   const titleStyle = pageSlotInlineStyle(pageRecord, "title");
@@ -47,10 +39,6 @@ export default async function FacilitiesPage() {
       <PublicShell settings={settings} activePath="/facilities" locale={locale}>
         <section className="rd-section rd-facilities">
           <div className="rd-wrap">
-            <div className="page-visual-banner">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={bannerSrc} alt="" />
-            </div>
             <div style={textStyle}>
             <p className="rd-label">{t(locale, "facilities.label")}</p>
             <h1 className="rd-title" style={titleStyle}>

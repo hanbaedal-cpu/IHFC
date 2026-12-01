@@ -13,11 +13,7 @@ import {
   localizePlain,
   localizeSettings,
 } from "@/lib/i18n/content";
-import {
-  pageSlotInlineStyle,
-  pageTextBlockStyle,
-  resolvePageImageUrl,
-} from "@/lib/page-visual";
+import { pageSlotInlineStyle, pageTextBlockStyle } from "@/lib/page-visual";
 
 export const dynamic = "force-dynamic";
 
@@ -36,10 +32,6 @@ export default async function StatusPage() {
   const burialPlaces = await Promise.all(
     rooms.map((room) => localizePlain(room.burialPlace || "", locale))
   );
-  const bannerSrc = resolvePageImageUrl(
-    pageRaw as unknown as Record<string, unknown>,
-    "status"
-  );
   const pageRecord = pageRaw as unknown as Record<string, unknown>;
   const textStyle = pageTextBlockStyle(pageRecord);
   const titleStyle = pageSlotInlineStyle(pageRecord, "title");
@@ -50,10 +42,6 @@ export default async function StatusPage() {
       <PublicShell settings={settings} activePath="/status" locale={locale}>
         <section className="rd-section rd-status">
           <div className="rd-status-inner">
-            <div className="page-visual-banner">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={bannerSrc} alt="" />
-            </div>
             <div className="rd-status-head">
               <div style={textStyle}>
                 <p className="rd-label">{t(locale, "status.label")}</p>

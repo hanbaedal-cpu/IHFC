@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { CmsEditorStage } from "@/components/admin/cms/CmsEditorStage";
 import { CmsEditableSlot } from "@/components/admin/cms/CmsEditableSlot";
 import { CmsSlotPanel } from "@/components/admin/cms/CmsSlotPanel";
-import { PAGE_CMS_SLOTS, slotPath } from "@/lib/cms-slots";
+import { pageCmsSlotsFor, slotPath } from "@/lib/cms-slots";
 import {
   buildCmsSlotStyle,
   getSlotStyle,
@@ -55,6 +55,7 @@ export function CmsPageEditor({ pageKey }: { pageKey: PageKey }) {
   const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(false);
 
+  const slots = pageCmsSlotsFor(pageKey);
   const previewImage = visual.imageUrl || getManagePreviewImage(pageKey);
 
   const textBlockStyle = useMemo(() => {
@@ -105,13 +106,13 @@ export function CmsPageEditor({ pageKey }: { pageKey: PageKey }) {
   }, [pageKey]);
 
   function fieldText(slotId: string): string {
-    const def = PAGE_CMS_SLOTS.find((s) => s.id === slotId);
+    const def = slots.find((s) => s.id === slotId);
     if (!def?.field) return "";
     return form[def.field as keyof FormState] as string;
   }
 
   function setFieldText(slotId: string, value: string) {
-    const def = PAGE_CMS_SLOTS.find((s) => s.id === slotId);
+    const def = slots.find((s) => s.id === slotId);
     if (!def?.field) return;
     setForm((f) => ({ ...f, [def.field!]: value }));
   }
@@ -220,15 +221,6 @@ export function CmsPageEditor({ pageKey }: { pageKey: PageKey }) {
               ) : (
                 <>
                   <CmsEditableSlot
-                    slotId="pageImage"
-                    selected={activeSlotId === "pageImage"}
-                    onSelect={setActiveSlotId}
-                    className="admin-visual-banner"
-                  >
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={previewImage} alt={current.label} />
-                  </CmsEditableSlot>
-                  <CmsEditableSlot
                     slotId="textBlock"
                     selected={activeSlotId === "textBlock"}
                     onSelect={setActiveSlotId}
@@ -290,7 +282,7 @@ export function CmsPageEditor({ pageKey }: { pageKey: PageKey }) {
       panel={
         <CmsSlotPanel
           pathLabel={slotPath(pageKey, activeSlotId)}
-          slots={PAGE_CMS_SLOTS}
+          slots={slots}
           activeSlotId={activeSlotId}
           onSelectSlot={setActiveSlotId}
           slotStyles={form.slotStyles}
