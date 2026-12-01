@@ -13,13 +13,19 @@ export type FacilityBundleItem = {
   translations: LocaleTranslations;
 };
 
+export type GuideLocaleBlock = {
+  meta?: string;
+  title?: string;
+  items?: string[];
+};
+
 export type GuideBundleItem = {
   meta: string;
   title: string;
   items: string[];
-  translations: LocaleTranslations & {
-    en?: Record<string, string> & { items?: string[] };
-    zh?: Record<string, string> & { items?: string[] };
+  translations: {
+    en?: GuideLocaleBlock;
+    zh?: GuideLocaleBlock;
   };
 };
 
@@ -67,8 +73,8 @@ async function buildGuideBundle(): Promise<GuideBundleItem[]> {
       title: row.title,
       items: row.items,
       translations: {
-        en: { ...base.en, items: enItems },
-        zh: { ...base.zh, items: zhItems },
+        en: { meta: base.en?.meta, title: base.en?.title, items: enItems },
+        zh: { meta: base.zh?.meta, title: base.zh?.title, items: zhItems },
       },
     });
   }
@@ -137,11 +143,10 @@ export async function getGuideStepsForLocale(locale: "ko" | "en" | "zh") {
   }
   return items.map((step) => {
     const tr = step.translations?.[locale];
-    const enZhItems = tr && "items" in tr ? (tr.items as string[] | undefined) : undefined;
     return {
       meta: tr?.meta || step.meta,
       title: tr?.title || step.title,
-      items: enZhItems?.length ? enZhItems : step.items,
+      items: tr?.items?.length ? tr.items : step.items,
     };
   });
 }
