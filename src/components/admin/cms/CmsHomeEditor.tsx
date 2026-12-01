@@ -19,16 +19,10 @@ import {
 } from "@/lib/visual-style";
 
 type Settings = {
-  siteName: string;
   phone: string;
-  hospitalPhone: string;
-  address: string;
   heroEyebrow: string;
   heroTitle: string;
   heroSubtitle: string;
-  notice: string;
-  aboutTitle: string;
-  aboutBody: string;
   heroImageUrl: string;
   fontFamily: FontFamily;
   fontSize: string;
@@ -39,16 +33,10 @@ type Settings = {
 };
 
 const empty: Settings = {
-  siteName: "",
   phone: "",
-  hospitalPhone: "",
-  address: "",
   heroEyebrow: "",
   heroTitle: "",
   heroSubtitle: "",
-  notice: "",
-  aboutTitle: "",
-  aboutBody: "",
   heroImageUrl: "",
   fontFamily: "noto-sans",
   fontSize: "md",
@@ -71,10 +59,18 @@ export function CmsHomeEditor() {
         const raw = data.settings || {};
         setSettings({
           ...empty,
-          ...raw,
-          slotStyles: pickSlotStyles(raw as Record<string, unknown>),
+          phone: raw.phone || "",
+          heroEyebrow: raw.heroEyebrow || "",
+          heroTitle: raw.heroTitle || "",
+          heroSubtitle: raw.heroSubtitle || "",
+          heroImageUrl: raw.heroImageUrl || "",
+          fontFamily: raw.fontFamily || "noto-sans",
+          fontSize: raw.fontSize || "md",
+          textColor: raw.textColor || "",
+          backgroundColor: raw.backgroundColor || "",
           fontSizePercent:
             typeof raw.fontSizePercent === "number" ? raw.fontSizePercent : 100,
+          slotStyles: pickSlotStyles(raw as Record<string, unknown>),
         });
       });
   }, []);
@@ -120,7 +116,19 @@ export function CmsHomeEditor() {
     const res = await fetch("/api/settings", {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(settings),
+      body: JSON.stringify({
+        phone: settings.phone,
+        heroEyebrow: settings.heroEyebrow,
+        heroTitle: settings.heroTitle,
+        heroSubtitle: settings.heroSubtitle,
+        heroImageUrl: settings.heroImageUrl,
+        fontFamily: settings.fontFamily,
+        fontSize: settings.fontSize,
+        textColor: settings.textColor,
+        backgroundColor: settings.backgroundColor,
+        fontSizePercent: settings.fontSizePercent,
+        slotStyles: settings.slotStyles,
+      }),
     });
     setLoading(false);
     setMessage(res.ok ? "저장되었습니다." : "저장에 실패했습니다.");
@@ -142,25 +150,6 @@ export function CmsHomeEditor() {
     <CmsEditorStage
       preview={
         <div className="cms-preview-surface">
-          {settings.notice ? (
-            <CmsEditableSlot
-              slotId="notice"
-              selected={activeSlotId === "notice"}
-              onSelect={setActiveSlotId}
-              className="admin-visual-notice cms-preview-notice"
-            >
-              {settings.notice}
-            </CmsEditableSlot>
-          ) : (
-            <CmsEditableSlot
-              slotId="notice"
-              selected={activeSlotId === "notice"}
-              onSelect={setActiveSlotId}
-              className="cms-preview-notice cms-preview-notice-placeholder"
-            >
-              상단 안내 문구 (클릭하여 편집)
-            </CmsEditableSlot>
-          )}
           <section className="rd-hero admin-visual-hero">
             <CmsEditableSlot
               slotId="heroImage"
@@ -232,6 +221,11 @@ export function CmsHomeEditor() {
                       ☎ {phone}
                     </span>
                   </div>
+                  <div className="rd-hero-points">
+                    <span>⏱ 24시간 연중무휴</span>
+                    <span>🚗 고인 이송 지원</span>
+                    <span>♥ 전문 장례지도사 상담</span>
+                  </div>
                 </div>
               </CmsEditableSlot>
               <div className="rd-consult admin-visual-consult">
@@ -240,18 +234,14 @@ export function CmsHomeEditor() {
                 <p className="rd-consult-lead">
                   남겨주신 연락처로 전문 장례지도사가 안내해 드립니다.
                 </p>
+                <div className="admin-visual-consult-fields">
+                  <span>이름</span>
+                  <span>연락처 010-0000-0000</span>
+                  <span className="rd-btn-primary" style={{ textAlign: "center" }}>
+                    상담 신청하기 →
+                  </span>
+                </div>
               </div>
-            </div>
-          </section>
-          <section className="rd-section admin-visual-section cms-preview-about">
-            <div className="rd-wrap rd-about-grid">
-              <div className="rd-about-photo cms-preview-about-photo" />
-              <AboutPreviewBlock
-                settings={settings}
-                activeSlotId={activeSlotId}
-                setActiveSlotId={setActiveSlotId}
-                slotStyle={slotStyle}
-              />
             </div>
           </section>
         </div>
@@ -288,50 +278,5 @@ export function CmsHomeEditor() {
         />
       }
     />
-  );
-}
-
-function AboutPreviewBlock({
-  settings,
-  activeSlotId,
-  setActiveSlotId,
-  slotStyle,
-}: {
-  settings: Settings;
-  activeSlotId: string;
-  setActiveSlotId: (id: string) => void;
-  slotStyle: (id: string) => React.CSSProperties;
-}) {
-  const aboutTitle =
-    settings.aboutTitle ||
-    "공공의료기관의 신뢰로 정직하고 투명하게 모십니다";
-  const aboutBody =
-    settings.aboutBody ||
-    "근로복지공단 인천병원 장례식장은 합리적인 요금과 투명한 운영을 원칙으로 합니다.";
-
-  return (
-    <div>
-      <p className="rd-label">ABOUT</p>
-      <CmsEditableSlot
-        slotId="aboutTitle"
-        selected={activeSlotId === "aboutTitle"}
-        onSelect={setActiveSlotId}
-        as="div"
-      >
-        <h2 className="rd-title" style={slotStyle("aboutTitle")}>
-          {aboutTitle}
-        </h2>
-      </CmsEditableSlot>
-      <CmsEditableSlot
-        slotId="aboutBody"
-        selected={activeSlotId === "aboutBody"}
-        onSelect={setActiveSlotId}
-        as="div"
-      >
-        <p className="rd-lead" style={slotStyle("aboutBody")}>
-          {aboutBody}
-        </p>
-      </CmsEditableSlot>
-    </div>
   );
 }

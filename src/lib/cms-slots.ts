@@ -10,9 +10,9 @@ export type CmsSlotDef = {
   styleKey?: string;
 };
 
+/** 메인홈 CMS: 히어로 영역만 편집 */
 export const HOME_CMS_SLOTS: CmsSlotDef[] = [
-  { id: "heroImage", label: "히어로 배경 이미지", kind: "image", field: "heroImageUrl" },
-  { id: "notice", label: "상단 안내", kind: "text", field: "notice", multiline: true },
+  { id: "heroImage", label: "배경 이미지", kind: "image", field: "heroImageUrl" },
   { id: "heroEyebrow", label: "서브문구", kind: "text", field: "heroEyebrow" },
   { id: "heroTitle", label: "제목", kind: "text", field: "heroTitle", multiline: true },
   {
@@ -22,12 +22,8 @@ export const HOME_CMS_SLOTS: CmsSlotDef[] = [
     field: "heroSubtitle",
     multiline: true,
   },
-  { id: "heroCopy", label: "히어로 텍스트 블록", kind: "style", styleKey: "heroCopy" },
-  { id: "phone", label: "전화번호", kind: "text", field: "phone" },
-  { id: "aboutTitle", label: "소개 제목", kind: "text", field: "aboutTitle" },
-  { id: "aboutBody", label: "소개 본문", kind: "text", field: "aboutBody", multiline: true },
-  { id: "siteName", label: "사이트명", kind: "text", field: "siteName" },
-  { id: "address", label: "주소", kind: "text", field: "address", multiline: true },
+  { id: "phone", label: "상담 전화", kind: "text", field: "phone" },
+  { id: "heroCopy", label: "텍스트 스타일", kind: "style", styleKey: "heroCopy" },
 ];
 
 export const PAGE_CMS_SLOTS: CmsSlotDef[] = [
