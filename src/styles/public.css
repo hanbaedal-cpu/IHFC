@@ -29,6 +29,7 @@
   --rd-white: #ffffff;
   --rd-max: 1136px;
   --rd-gutter: 2rem;
+  --rd-header-h: 4.5rem;
 }
 
 /* 공통 폭 1136px — 섹션 배경까지 포함 */
@@ -106,6 +107,7 @@
 @media (max-width: 767px) {
   :root {
     --rd-gutter: 1.25rem;
+    --rd-header-h: 3.6rem;
   }
 
   .rd-section,
@@ -182,27 +184,39 @@
 }
 
 /* Utility bar (extra feature above Readdy header) */
-/* Header */
+/* Header — 전 페이지 고정, 스크롤되지 않음 */
 .rd-banner {
   display: none;
 }
 
+.rd-header-wrap {
+  height: var(--rd-header-h);
+}
+
 .rd-header {
-  position: sticky;
+  position: fixed;
   top: 0;
-  z-index: 40;
-  background: rgba(250, 251, 250, 0.95);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 50;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 1136px;
+  margin-inline: 0;
+  min-height: var(--rd-header-h);
+  background: rgba(250, 251, 250, 0.97);
   backdrop-filter: blur(10px);
   border-bottom: 1px solid var(--rd-line);
 }
 
 .site-container--header {
   padding-block: 0;
+  min-height: var(--rd-header-h);
 }
 
 .rd-nav {
   width: 100%;
-  min-height: 4.5rem;
+  min-height: var(--rd-header-h);
   display: grid;
   grid-template-columns: minmax(0, 260px) minmax(0, 1fr) auto;
   align-items: center;

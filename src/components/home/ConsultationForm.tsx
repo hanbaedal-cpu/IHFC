@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { Locale } from "@/lib/i18n/types";
 
 type Labels = {
@@ -29,6 +29,17 @@ export function ConsultationForm({
     null
   );
   const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    if (message?.type !== "ok") return;
+    const timer = window.setTimeout(() => {
+      setMessage(null);
+      setName("");
+      setPhoneValue("");
+      setAgreed(false);
+    }, 5000);
+    return () => window.clearTimeout(timer);
+  }, [message]);
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
