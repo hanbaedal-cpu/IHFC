@@ -12,6 +12,7 @@ import {
   localizePageContent,
   localizeSettings,
 } from "@/lib/i18n/content";
+import { pageTextBlockStyle, resolvePageImageUrl } from "@/lib/page-visual";
 
 export const dynamic = "force-dynamic";
 
@@ -28,11 +29,22 @@ export default async function FacilitiesPage() {
     localizeList([...FACILITIES], ["name", "size", "desc"], locale),
   ]);
 
+  const bannerSrc = resolvePageImageUrl(
+    pageRaw as unknown as Record<string, unknown>,
+    "facilities"
+  );
+  const textStyle = pageTextBlockStyle(pageRaw as unknown as Record<string, unknown>);
+
   return (
     <main>
       <PublicShell settings={settings} activePath="/facilities" locale={locale}>
         <section className="rd-section rd-facilities">
           <div className="rd-wrap">
+            <div className="page-visual-banner">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={bannerSrc} alt="" />
+            </div>
+            <div style={textStyle}>
             <p className="rd-label">{t(locale, "facilities.label")}</p>
             <h1 className="rd-title">
               {page.title || t(locale, "facilities.title")}
@@ -40,6 +52,7 @@ export default async function FacilitiesPage() {
             <p className="rd-lead" style={{ marginInline: "auto", maxWidth: "40rem" }}>
               {page.body || t(locale, "facilities.lead")}
             </p>
+            </div>
             <p style={{ marginTop: "0.5rem", color: "var(--rd-text-muted)", fontSize: "0.86rem" }}>
               {t(locale, "facilities.click")}
             </p>

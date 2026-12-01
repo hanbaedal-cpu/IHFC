@@ -3,18 +3,33 @@
 import Link from "next/link";
 import { Suspense, useEffect, useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { FACILITIES, NAV_ITEMS } from "@/lib/site-content";
+import { VisualStyleToolbar } from "@/components/admin/VisualStyleToolbar";
+import { FACILITIES } from "@/lib/site-content";
+import { SITE_PAGE_MENU } from "@/lib/site-menu";
 import { getManagePreviewImage } from "@/lib/sitemap";
+import {
+  buildVisualStyle,
+  DEFAULT_VISUAL_STYLE,
+  pickVisualStyle,
+  type VisualStyle,
+} from "@/lib/visual-style";
 
 type PageItem = {
   key: string;
   title: string;
   subtitle?: string;
   body?: string;
+  fontFamily?: string;
+  fontSize?: string;
+  textColor?: string;
+  backgroundColor?: string;
+  imageUrl?: string;
 };
 
-const PAGE_KEYS = NAV_ITEMS.map((item) => item.key);
-type PageKey = (typeof PAGE_KEYS)[number];
+const PAGE_KEYS = SITE_PAGE_MENU.filter((item) => item.key !== "home").map(
+  (item) => item.key
+);
+type PageKey = Exclude<(typeof SITE_PAGE_MENU)[number]["key"], "home">;
 
 function AdminPagesEditor() {
   const router = useRouter();
@@ -25,13 +40,25 @@ function AdminPagesEditor() {
     : "about") as PageKey;
 
   const current = useMemo(
-    () => NAV_ITEMS.find((item) => item.key === selected) || NAV_ITEMS[0],
+    () =>
+      SITE_PAGE_MENU.find((item) => item.key === selected) ||
+      SITE_PAGE_MENU[1],
     [selected]
   );
 
   const [form, setForm] = useState({ title: "", subtitle: "", body: "" });
+  const [visual, setVisual] = useState<VisualStyle>({ ...DEFAULT_VISUAL_STYLE });
   const [message, setMessage] = useState("");
-  const previewImage = getManagePreviewImage(selected);
+  const previewImage = visual.imageUrl || getManagePreviewImage(selected);
+
+  const textBlockStyle = useMemo(() => {
+    const base = buildVisualStyle(visual);
+    if (visual.backgroundColor) {
+      base.padding = "1rem 1.15rem";
+      base.borderRadius = "0.65rem";
+    }
+    return base;
+  }, [visual]);
 
   async function load(key: string) {
     const res = await fetch(`/api/pages?key=${key}`);
@@ -42,6 +69,7 @@ function AdminPagesEditor() {
       subtitle: item?.subtitle || "",
       body: item?.body || "",
     });
+    setVisual(pickVisualStyle(item as unknown as Record<string, unknown>));
   }
 
   useEffect(() => {
@@ -58,7 +86,7 @@ function AdminPagesEditor() {
     const res = await fetch("/api/pages", {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ key: selected, ...form }),
+      body: JSON.stringify({ key: selected, ...form, ...visual }),
     });
     setMessage(res.ok ? "저장되었습니다." : "저장 실패");
   }
@@ -77,13 +105,17 @@ function AdminPagesEditor() {
           <h1>{current.label}</h1>
           <p>홈페이지 서브메뉴와 동일한 이미지·화면으로 미리보며 수정합니다.</p>
         </div>
-        <Link className="btn btn-ghost" href={current.href} target="_blank">
+        <Link
+          className="btn btn-ghost"
+          href={current.publicHref}
+          target="_blank"
+        >
           실제 페이지
         </Link>
       </div>
 
       <div className="inline-actions" style={{ marginBottom: "1rem" }}>
-        {NAV_ITEMS.map((item) => (
+        {SITE_PAGE_MENU.filter((item) => item.key !== "home").map((item) => (
           <button
             key={item.key}
             type="button"
@@ -109,7 +141,7 @@ function AdminPagesEditor() {
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={previewImage} alt={current.label} />
               </div>
-              <div>
+              <div style={textBlockStyle}>
                 <p className="rd-label">ABOUT</p>
                 <h2 className="rd-title">{form.title || current.label}</h2>
                 {form.subtitle && <p className="rd-lead">{form.subtitle}</p>}
@@ -122,10 +154,12 @@ function AdminPagesEditor() {
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={previewImage} alt={current.label} />
               </div>
-              <p className="rd-label">{current.label}</p>
-              <h2 className="rd-title">{form.title || current.label}</h2>
-              {form.subtitle && <p className="rd-lead">{form.subtitle}</p>}
-              <p className="rd-lead">{form.body}</p>
+              <div style={textBlockStyle}>
+                <p className="rd-label">{current.label}</p>
+                <h2 className="rd-title">{form.title || current.label}</h2>
+                {form.subtitle && <p className="rd-lead">{form.subtitle}</p>}
+                <p className="rd-lead">{form.body}</p>
+              </div>
               {selected === "facilities" && (
                 <div className="admin-visual-facility-row">
                   {FACILITIES.slice(0, 3).map((item) => (
@@ -141,6 +175,8 @@ function AdminPagesEditor() {
           )}
         </div>
       </section>
+
+      <VisualStyleToolbar value={visual} onChange={setVisual} />
 
       <form className="panel" onSubmit={save}>
         {message && <div className="msg ok">{message}</div>}

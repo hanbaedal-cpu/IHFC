@@ -1,7 +1,7 @@
 import { connectDB } from "@/lib/mongodb";
 import { getSiteSettings } from "@/models/SiteSettings";
 import { getPageContent } from "@/models/PageContent";
-import { ABOUT_IMAGE_LOCAL } from "@/lib/site-content";
+import { pageTextBlockStyle, resolvePageImageUrl } from "@/lib/page-visual";
 import { PublicShell } from "@/components/home/PublicShell";
 import { SiteFooter } from "@/components/home/SiteFooter";
 import { getLocale } from "@/lib/i18n/locale";
@@ -30,6 +30,11 @@ export default async function AboutPage() {
     page.body ||
     settings.aboutBody ||
     "근로복지공단 인천병원 장례식장은 합리적인 요금과 투명한 운영을 원칙으로 합니다. 유가족께서 오직 고인을 추모하는 일에만 마음을 쓰실 수 있도록 모든 절차를 세심하게 돕겠습니다.";
+  const aboutImage = resolvePageImageUrl(
+    pageRaw as unknown as Record<string, unknown>,
+    "about"
+  );
+  const textStyle = pageTextBlockStyle(pageRaw as unknown as Record<string, unknown>);
 
   return (
     <main>
@@ -38,9 +43,9 @@ export default async function AboutPage() {
           <div className="rd-wrap rd-about-grid">
             <div className="rd-about-photo">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={ABOUT_IMAGE_LOCAL} alt={settings.siteName} />
+              <img src={aboutImage} alt={settings.siteName} />
             </div>
-            <div>
+            <div style={textStyle}>
               <p className="rd-label">{t(locale, "about.label")}</p>
               <h1 className="rd-title">{title}</h1>
               <p className="rd-lead">{body}</p>

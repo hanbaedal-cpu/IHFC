@@ -1,8 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { VisualStyleToolbar } from "@/components/admin/VisualStyleToolbar";
 import { HERO_IMAGE } from "@/lib/site-content";
+import {
+  buildVisualStyle,
+  pickVisualStyle,
+  type VisualStyle,
+} from "@/lib/visual-style";
 
 type Settings = {
   siteName: string;
@@ -15,6 +21,11 @@ type Settings = {
   notice: string;
   aboutTitle: string;
   aboutBody: string;
+  heroImageUrl: string;
+  fontFamily: VisualStyle["fontFamily"];
+  fontSize: VisualStyle["fontSize"];
+  textColor: string;
+  backgroundColor: string;
 };
 
 const empty: Settings = {
@@ -28,6 +39,11 @@ const empty: Settings = {
   notice: "",
   aboutTitle: "",
   aboutBody: "",
+  heroImageUrl: "",
+  fontFamily: "noto-sans",
+  fontSize: "md",
+  textColor: "",
+  backgroundColor: "",
 };
 
 export default function AdminHomePage() {
@@ -40,6 +56,20 @@ export default function AdminHomePage() {
       .then((r) => r.json())
       .then((data) => setSettings({ ...empty, ...data.settings }));
   }, []);
+
+  const visual = useMemo(
+    () => pickVisualStyle(settings as unknown as Record<string, unknown>),
+    [settings]
+  );
+
+  const copyStyle = useMemo(() => {
+    const base = buildVisualStyle(visual);
+    if (visual.backgroundColor) {
+      base.padding = "1rem 1.15rem";
+      base.borderRadius = "0.65rem";
+    }
+    return base;
+  }, [visual]);
 
   async function save(e: React.FormEvent) {
     e.preventDefault();
@@ -69,11 +99,26 @@ export default function AdminHomePage() {
     );
   }
 
+  function updateVisual(next: VisualStyle) {
+    setSettings((s) => ({
+      ...s,
+      fontFamily: next.fontFamily,
+      fontSize: next.fontSize,
+      textColor: next.textColor,
+      backgroundColor: next.backgroundColor,
+      heroImageUrl: next.imageUrl,
+    }));
+  }
+
   const phone = settings.phone || "032-500-0444";
   const eyebrow = settings.heroEyebrow || "마지막 순간까지 정성을 다합니다";
+  const heroTitle =
+    settings.heroTitle ||
+    "깊은 슬픔 곁에\n따뜻한 위로가 되겠습니다";
   const subtitle =
     settings.heroSubtitle ||
     "유가족의 마음을 먼저 헤아리며, 장례의 모든 절차를 품격 있고 정성스럽게 함께하겠습니다.";
+  const heroImg = settings.heroImageUrl || HERO_IMAGE;
 
   return (
     <div className="admin-visual-page">
@@ -99,18 +144,15 @@ export default function AdminHomePage() {
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           className="rd-hero-img"
-          src={HERO_IMAGE}
+          src={heroImg}
           alt="메인 홈 히어로 미리보기"
         />
         <div className="rd-hero-mask" />
         <div className="site-container rd-hero-inner">
-          <div className="rd-hero-copy">
+          <div className="rd-hero-copy" style={copyStyle}>
             <p className="rd-eyebrow">{eyebrow}</p>
-            <h2 className="rd-hero-title">
-              <strong>깊은 슬픔 곁에</strong>
-              <br />
-              <span>따뜻한 위로가 </span>
-              <strong>되겠습니다</strong>
+            <h2 className="rd-hero-title" style={{ whiteSpace: "pre-line" }}>
+              {heroTitle}
             </h2>
             <p className="rd-hero-text">{subtitle}</p>
             <div className="rd-hero-cta">
@@ -144,11 +186,18 @@ export default function AdminHomePage() {
         <p className="admin-visual-notice">상단 안내문: {settings.notice}</p>
       )}
 
+      <VisualStyleToolbar
+        value={{ ...visual, imageUrl: settings.heroImageUrl }}
+        onChange={updateVisual}
+        imageLabel="히어로 이미지 URL"
+      />
+
       <form className="panel" onSubmit={save}>
         {message && <div className="msg ok">{message}</div>}
         {field("siteName", "사이트명")}
         {field("notice", "상단 안내 문구")}
         {field("heroEyebrow", "히어로 서브문구")}
+        {field("heroTitle", "히어로 제목", true)}
         {field("heroSubtitle", "히어로 설명", true)}
         {field("aboutTitle", "소개 제목")}
         {field("aboutBody", "소개 본문", true)}

@@ -22,6 +22,7 @@ import {
   localizePlain,
   localizeSettings,
 } from "@/lib/i18n/content";
+import { settingsHeroCopyStyle } from "@/lib/page-visual";
 export const dynamic = "force-dynamic";
 
 const GUIDE_ICONS = ["☎", "🏥", "♥", "🚗", "⚱"];
@@ -53,6 +54,15 @@ export default async function HomePage() {
   const mapQuery = encodeURIComponent("근로복지공단 인천병원");
   const googleEmbed = `https://www.google.com/maps?q=${mapQuery}&output=embed`;
   const googleMap = `https://www.google.com/maps/search/?api=1&query=${mapQuery}`;
+  const heroImg =
+    (typeof settingsRaw.heroImageUrl === "string" && settingsRaw.heroImageUrl) ||
+    HERO_IMAGE;
+  const heroCopyStyle = settingsHeroCopyStyle(
+    settingsRaw as unknown as Record<string, unknown>
+  );
+  const heroTitle =
+    settings.heroTitle ||
+    "깊은 슬픔 곁에\n따뜻한 위로가 되겠습니다";
 
   const transport = [
     {
@@ -92,20 +102,17 @@ export default async function HomePage() {
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             className="rd-hero-img"
-            src={HERO_IMAGE}
+            src={heroImg}
             alt="흰 국화 - 근로복지공단 인천병원 장례식장"
           />
           <div className="rd-hero-mask" />
           <div className="site-container rd-hero-inner">
-            <div className="rd-hero-copy">
+            <div className="rd-hero-copy" style={heroCopyStyle}>
               <p className="rd-eyebrow">
                 {settings.heroEyebrow || "마지막 순간까지 정성을 다합니다"}
               </p>
-              <h1 className="rd-hero-title">
-                <strong>깊은 슬픔 곁에</strong>
-                <br />
-                <span>따뜻한 위로가 </span>
-                <strong>되겠습니다</strong>
+              <h1 className="rd-hero-title" style={{ whiteSpace: "pre-line" }}>
+                {heroTitle}
               </h1>
               <p className="rd-hero-text">
                 {settings.heroSubtitle ||

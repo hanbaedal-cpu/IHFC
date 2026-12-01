@@ -37,6 +37,19 @@ const SiteSettingsSchema = new Schema(
     instagramUrl: { type: String, default: "" },
     youtubeUrl: { type: String, default: "" },
     naverBlogUrl: { type: String, default: "" },
+    heroImageUrl: { type: String, default: "" },
+    fontFamily: {
+      type: String,
+      enum: ["noto-sans", "noto-serif"],
+      default: "noto-sans",
+    },
+    fontSize: {
+      type: String,
+      enum: ["sm", "md", "lg", "xl"],
+      default: "md",
+    },
+    textColor: { type: String, default: "" },
+    backgroundColor: { type: String, default: "" },
   },
   { timestamps: true }
 );

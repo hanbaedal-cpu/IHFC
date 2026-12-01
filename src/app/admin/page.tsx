@@ -4,6 +4,8 @@ import { Consultation } from "@/models/Consultation";
 import { Room } from "@/models/Room";
 import { Popup } from "@/models/Popup";
 import { ensureAdminSeed } from "@/lib/auth";
+import { AdminNoHashJump } from "@/components/admin/AdminNoHashJump";
+import { SitemapVisualLinks } from "@/components/admin/SitemapVisualLinks";
 import { SITEMAP_CARDS } from "@/lib/sitemap";
 
 export const dynamic = "force-dynamic";
@@ -19,6 +21,7 @@ export default async function AdminDashboardPage() {
 
   return (
     <div className="admin-sitemap-page admin-sitemap-page-wide">
+      <AdminNoHashJump />
       <div className="admin-sitemap-head">
         <div>
           <p className="admin-sitemap-eyebrow">ADMIN SITEMAP</p>
@@ -57,19 +60,23 @@ export default async function AdminDashboardPage() {
               <h2>{card.title}</h2>
               <p>{card.desc}</p>
             </header>
-            <ul>
-              {card.links.map((link) => (
-                <li key={link.href}>
-                  <Link
-                    href={link.href}
-                    target={card.key === "homepage" ? "_blank" : undefined}
-                  >
-                    <span>{link.label}</span>
-                    <span aria-hidden>→</span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
+            {card.visual ? (
+              <SitemapVisualLinks
+                links={card.links}
+                openPublic={card.key === "homepage"}
+              />
+            ) : (
+              <ul>
+                {card.links.map((link) => (
+                  <li key={link.href}>
+                    <Link href={link.href}>
+                      <span>{link.label}</span>
+                      <span aria-hidden>→</span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )}
           </article>
         ))}
       </div>

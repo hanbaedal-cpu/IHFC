@@ -4,9 +4,11 @@ import type { SitemapLink } from "@/lib/sitemap";
 export function SitemapVisualLinks({
   links,
   openPublic,
+  onNavigate,
 }: {
   links: SitemapLink[];
   openPublic?: boolean;
+  onNavigate?: () => void;
 }) {
   return (
     <div className="sitemap-visual-grid">
@@ -16,6 +18,8 @@ export function SitemapVisualLinks({
           href={link.href}
           className="sitemap-visual-card"
           target={openPublic ? "_blank" : undefined}
+          scroll={link.href.startsWith("/admin") ? false : undefined}
+          onClick={() => onNavigate?.()}
         >
           <span className="sitemap-visual-thumb">
             {/* eslint-disable-next-line @next/next/no-img-element */}

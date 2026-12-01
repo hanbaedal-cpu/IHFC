@@ -3,6 +3,7 @@ import { connectDB } from "@/lib/mongodb";
 import { requireAdmin } from "@/lib/auth";
 import { getSiteSettings, SiteSettings } from "@/models/SiteSettings";
 import { jsonError } from "@/lib/utils";
+import { heroImageUrlZod, visualStyleZodShape } from "@/lib/visual-style";
 
 export async function GET() {
   await connectDB();
@@ -31,6 +32,8 @@ export async function PUT(request: Request) {
         instagramUrl: z.string().optional(),
         youtubeUrl: z.string().optional(),
         naverBlogUrl: z.string().optional(),
+        heroImageUrl: heroImageUrlZod,
+        ...visualStyleZodShape,
       })
       .parse(await request.json());
 

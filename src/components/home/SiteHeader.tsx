@@ -2,9 +2,10 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { LanguageSwitcher } from "@/components/home/LanguageSwitcher";
 import type { Locale } from "@/lib/i18n/types";
+import { SiteManageMenuPanel } from "@/components/home/SiteManageMenuPanel";
 
 type NavItem = { href: string; label: string };
 
@@ -50,6 +51,9 @@ export function SiteHeader({
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [staff, setStaff] = useState(false);
+  const [siteManageOpen, setSiteManageOpen] = useState(false);
+  const [mobileSiteManageOpen, setMobileSiteManageOpen] = useState(false);
+  const siteManageRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     fetch("/api/auth/me")
@@ -65,17 +69,48 @@ export function SiteHeader({
     await fetch("/api/auth/logout", { method: "POST" });
     setStaff(false);
     setOpen(false);
+    setSiteManageOpen(false);
+    setMobileSiteManageOpen(false);
     router.refresh();
   }
 
-  const staffMenus = [
-    { href: "/admin#site-manage", label: labels.siteManage },
-    { href: "/admin#work-manage", label: labels.workManage },
-  ];
+  useEffect(() => {
+    if (!siteManageOpen) return;
+    function onKey(e: KeyboardEvent) {
+      if (e.key === "Escape") setSiteManageOpen(false);
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [siteManageOpen]);
+
+  useEffect(() => {
+    if (!siteManageOpen) return;
+    function onPointerDown(e: MouseEvent) {
+      if (!siteManageRef.current?.contains(e.target as Node)) {
+        setSiteManageOpen(false);
+      }
+    }
+    document.addEventListener("mousedown", onPointerDown);
+    return () => document.removeEventListener("mousedown", onPointerDown);
+  }, [siteManageOpen]);
+
+  useEffect(() => {
+    const lock = open || siteManageOpen;
+    if (!lock) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = prev;
+    };
+  }, [open, siteManageOpen]);
 
   return (
-    <header className="rd-header-wrap">
-      <div className="rd-header">
+    <header
+      className={`rd-header-wrap${open || siteManageOpen ? " rd-header-wrap--menu-open" : ""}`}
+    >
+      <div
+        className={`rd-header${siteManageOpen ? " rd-header--staff-open" : ""}`}
+      >
         <div className="site-container site-container--header">
         <div className="rd-nav">
           <Link href="/" className="rd-brand" aria-label={`${siteName} 홈으로 이동`}>
@@ -106,11 +141,42 @@ export function SiteHeader({
             <div className="rd-header-utils">
               {staff && (
                 <div className="rd-staff-utils">
-                  {staffMenus.map((item) => (
-                    <Link key={item.href} href={item.href} className="rd-staff-link">
-                      {item.label}
-                    </Link>
-                  ))}
+                  <div
+                    ref={siteManageRef}
+                    className={`rd-staff-dropdown${siteManageOpen ? " is-open" : ""}`}
+                  >
+                    <button
+                      type="button"
+                      className="rd-staff-link rd-staff-dropdown-trigger"
+                      aria-haspopup="menu"
+                      aria-expanded={siteManageOpen}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        setSiteManageOpen((v) => !v);
+                      }}
+                    >
+                      {labels.siteManage}
+                      <span className="rd-staff-dropdown-caret" aria-hidden>
+                        ▾
+                      </span>
+                    </button>
+                    <div
+                      className="rd-staff-dropdown-menu"
+                      role="menu"
+                      aria-label={labels.siteManage}
+                    >
+                      <SiteManageMenuPanel
+                        onNavigate={() => setSiteManageOpen(false)}
+                      />
+                    </div>
+                  </div>
+                  <Link
+                    href="/admin#work-manage"
+                    className="rd-staff-link"
+                    scroll={false}
+                  >
+                    {labels.workManage}
+                  </Link>
                 </div>
               )}
               <LanguageSwitcher locale={locale} />
@@ -150,23 +216,45 @@ export function SiteHeader({
         </div>
 
         {open && (
-          <div className="rd-mobile">
+          <div className="rd-mobile" role="dialog" aria-modal="true">
             {navItems.map((item) => (
               <Link key={item.href} href={item.href} onClick={() => setOpen(false)}>
                 {item.label}
               </Link>
             ))}
-            {staff &&
-              staffMenus.map((item) => (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  className="rd-staff-link"
-                  onClick={() => setOpen(false)}
+            {staff && (
+              <div className="rd-mobile-staff-block">
+                <button
+                  type="button"
+                  className="rd-staff-link rd-mobile-staff-toggle"
+                  aria-expanded={mobileSiteManageOpen}
+                  onClick={() => setMobileSiteManageOpen((v) => !v)}
                 >
-                  {item.label}
+                  {labels.siteManage}
+                  <span aria-hidden>{mobileSiteManageOpen ? " ▴" : " ▾"}</span>
+                </button>
+                {mobileSiteManageOpen && (
+                  <SiteManageMenuPanel
+                    className="rd-mobile-staff-panel"
+                    onNavigate={() => {
+                      setOpen(false);
+                      setMobileSiteManageOpen(false);
+                    }}
+                  />
+                )}
+                <Link
+                  href="/admin#work-manage"
+                  className="rd-staff-link"
+                  scroll={false}
+                  onClick={() => {
+                    setOpen(false);
+                    setMobileSiteManageOpen(false);
+                  }}
+                >
+                  {labels.workManage}
                 </Link>
-              ))}
+              </div>
+            )}
             <Link href="/sitemap" onClick={() => setOpen(false)}>
               {labels.sitemap}
             </Link>

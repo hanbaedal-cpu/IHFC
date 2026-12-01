@@ -8,6 +8,7 @@ import { CopyAddressButton } from "@/components/home/CopyAddressButton";
 import { getLocale } from "@/lib/i18n/locale";
 import { t } from "@/lib/i18n/dictionaries";
 import { localizePageContent, localizeSettings } from "@/lib/i18n/content";
+import { pageTextBlockStyle, resolvePageImageUrl } from "@/lib/page-visual";
 
 export const dynamic = "force-dynamic";
 
@@ -138,14 +139,23 @@ export default async function LocationPage() {
   const googleEmbed = `https://www.google.com/maps?q=${mapQuery}&output=embed`;
   const googleMap = `https://www.google.com/maps/search/?api=1&query=${mapQuery}`;
   const lead = page.body || t(locale, "location.lead");
+  const bannerSrc = resolvePageImageUrl(
+    pageRaw as unknown as Record<string, unknown>,
+    "location"
+  );
+  const textStyle = pageTextBlockStyle(pageRaw as unknown as Record<string, unknown>);
 
   return (
     <main>
       <PublicShell settings={settings} activePath="/location" locale={locale}>
         <section className="loc-page">
           <div className="loc-wrap">
+            <div className="page-visual-banner">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={bannerSrc} alt="" />
+            </div>
             <div className="loc-head">
-              <div>
+              <div style={textStyle}>
                 <p className="loc-label">{t(locale, "location.label")}</p>
                 <h1 className="loc-title">
                   {page.title || t(locale, "location.title")}

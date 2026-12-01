@@ -11,6 +11,7 @@ import {
   localizePageContent,
   localizeSettings,
 } from "@/lib/i18n/content";
+import { pageTextBlockStyle, resolvePageImageUrl } from "@/lib/page-visual";
 
 export const dynamic = "force-dynamic";
 
@@ -30,15 +31,26 @@ export default async function GuidePage() {
   ]);
   const phone = settings.phone || "032-500-0444";
   const tel = phone.replace(/\D/g, "");
+  const bannerSrc = resolvePageImageUrl(
+    pageRaw as unknown as Record<string, unknown>,
+    "guide"
+  );
+  const textStyle = pageTextBlockStyle(pageRaw as unknown as Record<string, unknown>);
 
   return (
     <main>
       <PublicShell settings={settings} activePath="/guide" locale={locale}>
         <section className="rd-section rd-guide">
           <div className="rd-guide-inner">
+            <div className="page-visual-banner">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={bannerSrc} alt="" />
+            </div>
+            <div style={textStyle}>
             <p className="rd-label">{t(locale, "guide.label")}</p>
             <h1 className="rd-title">{page.title || t(locale, "guide.title")}</h1>
             <p className="rd-lead">{page.body || t(locale, "guide.lead")}</p>
+            </div>
             <div className="rd-guide-steps">
               {guideSteps.map((step, index) => (
                 <article key={step.title} className="rd-guide-step">

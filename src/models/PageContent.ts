@@ -12,6 +12,19 @@ const PageContentSchema = new Schema(
     subtitle: { type: String, default: "" },
     body: { type: String, default: "" },
     extraJson: { type: String, default: "" },
+    fontFamily: {
+      type: String,
+      enum: ["noto-sans", "noto-serif"],
+      default: "noto-sans",
+    },
+    fontSize: {
+      type: String,
+      enum: ["sm", "md", "lg", "xl"],
+      default: "md",
+    },
+    textColor: { type: String, default: "" },
+    backgroundColor: { type: String, default: "" },
+    imageUrl: { type: String, default: "" },
   },
   { timestamps: true }
 );

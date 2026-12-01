@@ -6,6 +6,7 @@ import { SiteFooter } from "@/components/home/SiteFooter";
 import { getLocale } from "@/lib/i18n/locale";
 import { t } from "@/lib/i18n/dictionaries";
 import { localizeSettings } from "@/lib/i18n/content";
+import { SitemapVisualLinks } from "@/components/admin/SitemapVisualLinks";
 import { SITEMAP_CARDS } from "@/lib/sitemap";
 
 export const dynamic = "force-dynamic";
@@ -44,19 +45,23 @@ export default async function SitemapPage() {
                     <h2>{card.title}</h2>
                     <p>{card.desc}</p>
                   </header>
-                  <ul>
-                    {card.links.map((link) => (
-                      <li key={link.href}>
-                        <Link
-                          href={link.href}
-                          target={card.key === "homepage" ? "_blank" : undefined}
-                        >
-                          <span>{link.label}</span>
-                          <span aria-hidden>→</span>
-                        </Link>
-                      </li>
-                    ))}
-                  </ul>
+                  {card.visual ? (
+                    <SitemapVisualLinks
+                      links={card.links}
+                      openPublic={card.key === "homepage"}
+                    />
+                  ) : (
+                    <ul>
+                      {card.links.map((link) => (
+                        <li key={link.href}>
+                          <Link href={link.href}>
+                            <span>{link.label}</span>
+                            <span aria-hidden>→</span>
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
                 </article>
               ))}
             </div>

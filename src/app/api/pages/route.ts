@@ -3,6 +3,7 @@ import { connectDB } from "@/lib/mongodb";
 import { requireAdmin } from "@/lib/auth";
 import { PageContent, getPageContent } from "@/models/PageContent";
 import { jsonError } from "@/lib/utils";
+import { visualStyleZodShape } from "@/lib/visual-style";
 
 const keys = ["about", "facilities", "guide", "status", "location"] as const;
 
@@ -34,6 +35,7 @@ export async function PUT(request: Request) {
         subtitle: z.string().optional(),
         body: z.string().optional(),
         extraJson: z.string().optional(),
+        ...visualStyleZodShape,
       })
       .parse(await request.json());
     await connectDB();
@@ -45,6 +47,13 @@ export async function PUT(request: Request) {
           subtitle: body.subtitle || "",
           body: body.body || "",
           extraJson: body.extraJson || "",
+          ...(body.fontFamily !== undefined && { fontFamily: body.fontFamily }),
+          ...(body.fontSize !== undefined && { fontSize: body.fontSize }),
+          ...(body.textColor !== undefined && { textColor: body.textColor }),
+          ...(body.backgroundColor !== undefined && {
+            backgroundColor: body.backgroundColor,
+          }),
+          ...(body.imageUrl !== undefined && { imageUrl: body.imageUrl }),
         },
       },
       { upsert: true, new: true }
