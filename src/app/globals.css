@@ -2295,35 +2295,47 @@ th {
   background: #f3f5f7;
   box-sizing: border-box;
   min-height: calc(100dvh - var(--rd-header-h, 4.5rem));
-  padding: 1rem 0 1.25rem;
+  padding: clamp(1.5rem, 3.5vh, 2.75rem) 0 clamp(1.75rem, 4vh, 3rem);
   display: flex;
   align-items: flex-start;
 }
 
 .cb-sitemap-page-inner {
   width: 100%;
+  max-width: 72rem;
 }
 
 .cb-sitemap-page-title {
-  margin: 0 0 0.75rem;
-  font-size: 1rem;
+  margin: 0 0 1.35rem;
+  font-size: clamp(1.15rem, 1.6vw, 1.4rem);
   font-weight: 700;
   color: #1f2a33;
+  letter-spacing: -0.01em;
 }
 
 .cb-sitemap {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.85rem;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(1rem, 2vw, 1.5rem);
   align-items: stretch;
 }
 
+.cb-sitemap:has(> :only-child) {
+  grid-template-columns: minmax(0, 28rem);
+}
+
+.cb-sitemap:has(> :first-child:nth-last-child(2)) {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  max-width: 48rem;
+}
+
 .cb-sitemap-card {
-  width: min(16.5rem, 100%);
-  border-radius: 0.85rem;
+  width: 100%;
+  min-height: 100%;
+  border-radius: 1rem;
   overflow: hidden;
   border: 1px solid transparent;
-  box-shadow: 0 1px 3px rgba(30, 50, 40, 0.05);
+  box-shadow: 0 2px 10px rgba(30, 50, 40, 0.05);
 }
 
 .cb-sitemap-card--pastel-sage {
@@ -2343,9 +2355,9 @@ th {
 
 .cb-sitemap-card-head {
   display: block;
-  padding: 0.55rem 0.85rem;
+  padding: 0.95rem 1.2rem;
   font-weight: 700;
-  font-size: 0.9rem;
+  font-size: 1.02rem;
   text-decoration: none;
   border-bottom: 1px solid rgba(40, 60, 50, 0.08);
 }
@@ -2372,15 +2384,15 @@ th {
 .cb-sitemap-card-list {
   list-style: none;
   margin: 0;
-  padding: 0.3rem 0 0.45rem;
+  padding: 0.55rem 0 0.75rem;
 }
 
 .cb-sitemap-card-list a {
   display: block;
-  padding: 0.38rem 0.85rem;
+  padding: 0.62rem 1.2rem;
   color: #3d4a43;
-  font-size: 0.84rem;
-  line-height: 1.3;
+  font-size: 0.95rem;
+  line-height: 1.45;
   text-decoration: none;
 }
 
@@ -2399,20 +2411,23 @@ th {
   color: #7a5a38;
 }
 
-@media (max-width: 700px) {
-  .cb-sitemap-page {
-    min-height: 0;
-    padding: 1rem 0 1.5rem;
+@media (max-width: 960px) {
+  .cb-sitemap {
+    grid-template-columns: 1fr;
+    max-width: 28rem;
   }
 
-  .cb-sitemap-card {
-    width: calc(50% - 0.45rem);
+  .cb-sitemap:has(> :first-child:nth-last-child(2)),
+  .cb-sitemap:has(> :only-child) {
+    grid-template-columns: 1fr;
+    max-width: 28rem;
   }
 }
 
-@media (max-width: 420px) {
-  .cb-sitemap-card {
-    width: 100%;
+@media (max-width: 700px) {
+  .cb-sitemap-page {
+    min-height: 0;
+    padding: 1.25rem 0 2rem;
   }
 }
 
