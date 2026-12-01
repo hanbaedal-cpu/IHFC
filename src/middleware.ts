@@ -30,8 +30,10 @@ export async function middleware(request: NextRequest) {
         session.role === "supervisor");
     if (!ok) {
       const url = request.nextUrl.clone();
+      const nextPath = `${pathname}${request.nextUrl.search || ""}`;
       url.pathname = "/admin/login";
-      url.searchParams.set("next", pathname);
+      url.search = "";
+      url.searchParams.set("next", nextPath);
       return NextResponse.redirect(url);
     }
   }

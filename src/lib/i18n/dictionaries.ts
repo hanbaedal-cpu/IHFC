@@ -109,7 +109,7 @@ const ko: Dict = {
   "footer.memorial": "유가족 추모글",
   "sitemap.title": "사이트맵",
   "sitemap.home": "홈페이지",
-  "sitemap.lead": "홈페이지관리는 메인 홈과 5개 서브메뉴만 관리합니다.",
+  "sitemap.lead": "",
   "sitemap.section.main": "홈페이지",
   "sitemap.section.menus": "홈페이지관리",
   "sitemap.section.service": "업무관리",

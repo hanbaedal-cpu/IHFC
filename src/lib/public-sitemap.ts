@@ -1,0 +1,96 @@
+import { SITE_PAGE_MENU, SITE_MANAGE_EXTRA_LINKS } from "@/lib/site-menu";
+import { WORK_MANAGE_LINKS } from "@/lib/work-menu";
+import { cmsAdminHref } from "@/lib/cms-slug";
+import { t } from "@/lib/i18n/dictionaries";
+import type { Locale } from "@/lib/i18n/types";
+
+export type PublicSitemapItem = {
+  href: string;
+  label: string;
+};
+
+export type PublicSitemapColumn = {
+  key: string;
+  title: string;
+  href: string;
+  children: PublicSitemapItem[];
+};
+
+export type PublicSitemapSection = {
+  key: string;
+  title: string;
+  columns: PublicSitemapColumn[];
+};
+
+function pageLabel(locale: Locale, key: string, fallback: string) {
+  if (key === "home") return t(locale, "sitemap.home");
+  const mapped = t(locale, `nav.${key}`);
+  return mapped === `nav.${key}` ? fallback : mapped;
+}
+
+/** Carebase형: 섹션 제목 + 컬럼(카테고리 헤더 + 하위 링크) */
+export function buildPublicSitemapSections(opts?: {
+  locale?: Locale;
+  includeStaff?: boolean;
+}): PublicSitemapSection[] {
+  const locale = opts?.locale ?? "ko";
+
+  const homepage: PublicSitemapSection = {
+    key: "homepage",
+    title: t(locale, "sitemap.section.main"),
+    columns: SITE_PAGE_MENU.map((item) => {
+      const label = pageLabel(locale, item.key, item.label);
+      return {
+        key: item.key,
+        title: label,
+        href: item.publicHref,
+        children: [{ href: item.publicHref, label }],
+      };
+    }),
+  };
+
+  if (!opts?.includeStaff) return [homepage];
+
+  return [
+    homepage,
+    {
+      key: "site",
+      title: t(locale, "sitemap.section.menus"),
+      columns: [
+        {
+          key: "cms",
+          title: t(locale, "sitemap.section.menus"),
+          href: cmsAdminHref("home"),
+          children: SITE_PAGE_MENU.map((item) => ({
+            href: item.adminHref,
+            label: pageLabel(locale, item.key, item.label),
+          })),
+        },
+        {
+          key: "extra",
+          title: t(locale, "sitemap.section.admin"),
+          href: SITE_MANAGE_EXTRA_LINKS[0]?.href || "/admin/sns",
+          children: SITE_MANAGE_EXTRA_LINKS.map((item) => ({
+            href: item.href,
+            label: item.label,
+          })),
+        },
+      ],
+    },
+    {
+      key: "work",
+      title: t(locale, "sitemap.section.service"),
+      columns: [
+        {
+          key: "work",
+          title: t(locale, "sitemap.section.service"),
+          href: WORK_MANAGE_LINKS[0]?.href || "/admin/consultations",
+          children: WORK_MANAGE_LINKS.map((item) => ({
+            href: item.href,
+            label: item.label,
+          })),
+        },
+      ],
+    },
+  ];
+}

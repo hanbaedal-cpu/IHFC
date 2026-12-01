@@ -1,11 +1,12 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useTransition } from "react";
-import { LOCALE_META, type Locale } from "@/lib/i18n/types";
+import { LOCALE_META, LOCALES, type Locale } from "@/lib/i18n/types";
 
 export function LanguageSwitcher({ locale }: { locale: Locale }) {
   const router = useRouter();
+  const pathname = usePathname();
   const [pending, startTransition] = useTransition();
 
   async function setLocale(next: Locale) {
@@ -15,12 +16,18 @@ export function LanguageSwitcher({ locale }: { locale: Locale }) {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ locale: next }),
     });
-    startTransition(() => router.refresh());
+    startTransition(() => {
+      if (/^\/(ko|en|zh)\/sitemap\/?$/.test(pathname)) {
+        router.push(`/${next}/sitemap`);
+      } else {
+        router.refresh();
+      }
+    });
   }
 
   return (
     <div className="lang-switcher" aria-label="Language">
-      {(Object.keys(LOCALE_META) as Locale[]).map((code) => {
+      {(LOCALES as Locale[]).map((code) => {
         const meta = LOCALE_META[code];
         const active = code === locale;
         return (
