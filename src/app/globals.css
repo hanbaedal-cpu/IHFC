@@ -2319,6 +2319,10 @@ th {
   align-items: start;
 }
 
+.cb-sitemap-section[data-key="homepage"] .cb-sitemap-columns {
+  grid-template-columns: minmax(12rem, 18rem);
+}
+
 .cb-sitemap-card {
   background: #fff;
   border: 1px solid #e3e8ee;

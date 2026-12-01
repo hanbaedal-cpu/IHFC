@@ -35,18 +35,21 @@ export function buildPublicSitemapSections(opts?: {
 }): PublicSitemapSection[] {
   const locale = opts?.locale ?? "ko";
 
+  const homepageTitle = t(locale, "sitemap.section.main");
   const homepage: PublicSitemapSection = {
     key: "homepage",
-    title: t(locale, "sitemap.section.main"),
-    columns: SITE_PAGE_MENU.map((item) => {
-      const label = pageLabel(locale, item.key, item.label);
-      return {
-        key: item.key,
-        title: label,
-        href: item.publicHref,
-        children: [{ href: item.publicHref, label }],
-      };
-    }),
+    title: homepageTitle,
+    columns: [
+      {
+        key: "home",
+        title: homepageTitle,
+        href: "/",
+        children: SITE_PAGE_MENU.map((item) => ({
+          href: item.publicHref,
+          label: pageLabel(locale, item.key, item.label),
+        })),
+      },
+    ],
   };
 
   if (!opts?.includeStaff) return [homepage];

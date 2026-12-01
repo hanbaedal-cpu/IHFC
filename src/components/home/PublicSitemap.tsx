@@ -9,8 +9,11 @@ export function PublicSitemap({
   return (
     <div className="cb-sitemap">
       {sections.map((section) => (
-        <section key={section.key} className="cb-sitemap-section">
-          <h2 className="cb-sitemap-section-title">{section.title}</h2>
+        <section
+          key={section.key}
+          className="cb-sitemap-section"
+          data-key={section.key}
+        >
           <div className="cb-sitemap-columns">
             {section.columns.map((col) => (
               <article key={col.key} className="cb-sitemap-card">
