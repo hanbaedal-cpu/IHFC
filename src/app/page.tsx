@@ -98,7 +98,7 @@ export default async function HomePage() {
             alt="흰 국화 - 근로복지공단 인천병원 장례식장"
           />
           <div className="rd-hero-mask" />
-          <div className="rd-hero-inner">
+          <div className="site-container rd-hero-inner">
             <div className="rd-hero-copy">
               <p className="rd-eyebrow">
                 {settings.heroEyebrow || "마지막 순간까지 정성을 다합니다"}

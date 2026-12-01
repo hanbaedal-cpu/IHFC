@@ -103,7 +103,7 @@ export default function AdminHomePage() {
           alt="메인 홈 히어로 미리보기"
         />
         <div className="rd-hero-mask" />
-        <div className="rd-hero-inner">
+        <div className="site-container rd-hero-inner">
           <div className="rd-hero-copy">
             <p className="rd-eyebrow">{eyebrow}</p>
             <h2 className="rd-hero-title">

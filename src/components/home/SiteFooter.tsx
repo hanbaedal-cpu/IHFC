@@ -12,14 +12,16 @@ export function SiteFooter({
 }) {
   return (
     <footer className="rd-footer">
-      <div className="rd-footer-inner">
+      <div className="site-container rd-footer-inner">
         <div>
           <strong>{siteName}</strong>
           <p>
             {address} · 대표전화 {phone}
           </p>
         </div>
-        <p>© {new Date().getFullYear()} KCOMWEL Incheon Hospital Funeral Center.</p>
+        <p className="rd-footer-copy">
+          © {new Date().getFullYear()} KCOMWEL Incheon Hospital Funeral Center.
+        </p>
       </div>
     </footer>
   );
