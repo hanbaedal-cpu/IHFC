@@ -1,10 +1,9 @@
-import { randomBytes } from "crypto";
-import { mkdir, unlink, writeFile } from "fs/promises";
-import path from "path";
+import { connectDB } from "@/lib/mongodb";
+import { GalleryAsset } from "@/models/GalleryAsset";
 
-const UPLOAD_DIR = path.join(process.cwd(), "public", "uploads", "gallery");
-const PUBLIC_PREFIX = "/uploads/gallery/";
-const MAX_BYTES = 8 * 1024 * 1024;
+const MEDIA_PREFIX = "/api/gallery/media/";
+/** Render 등 배포 환경 요청 본문 여유를 고려 */
+const MAX_BYTES = 5 * 1024 * 1024;
 
 const ALLOWED: Record<string, string> = {
   "image/jpeg": ".jpg",
@@ -13,43 +12,47 @@ const ALLOWED: Record<string, string> = {
   "image/gif": ".gif",
 };
 
-export function isGalleryUploadPath(url: string) {
-  return url.startsWith(PUBLIC_PREFIX);
+export function isGalleryMediaUrl(url: string) {
+  return url.startsWith(MEDIA_PREFIX);
 }
 
-export function galleryUploadAbsolutePath(publicUrl: string) {
-  if (!isGalleryUploadPath(publicUrl)) return null;
-  const name = path.basename(publicUrl);
-  if (!name || name.includes("..")) return null;
-  return path.join(UPLOAD_DIR, name);
+export function galleryMediaIdFromUrl(url: string): string | null {
+  if (!isGalleryMediaUrl(url)) return null;
+  const id = url.slice(MEDIA_PREFIX.length).split(/[?#]/)[0];
+  if (!id || !/^[a-f0-9]{24}$/i.test(id)) return null;
+  return id;
 }
 
 export async function deleteGalleryUploadFile(publicUrl: string) {
-  const abs = galleryUploadAbsolutePath(publicUrl);
-  if (!abs) return;
-  try {
-    await unlink(abs);
-  } catch {
-    /* 이미 없음 */
-  }
+  const id = galleryMediaIdFromUrl(publicUrl);
+  if (!id) return;
+  await connectDB();
+  await GalleryAsset.findByIdAndDelete(id);
 }
 
 export async function saveGalleryUpload(
   file: File
 ): Promise<{ publicUrl: string; fileName: string }> {
   if (file.size > MAX_BYTES) {
-    throw new Error("파일 크기는 8MB 이하여야 합니다.");
+    throw new Error("파일 크기는 5MB 이하여야 합니다.");
   }
   const ext = ALLOWED[file.type];
   if (!ext) {
     throw new Error("JPEG, PNG, WebP, GIF만 업로드할 수 있습니다.");
   }
 
-  await mkdir(UPLOAD_DIR, { recursive: true });
-  const fileName = `${Date.now()}-${randomBytes(6).toString("hex")}${ext}`;
-  const abs = path.join(UPLOAD_DIR, fileName);
+  await connectDB();
   const buffer = Buffer.from(await file.arrayBuffer());
-  await writeFile(abs, buffer);
+  const fileName = file.name || `gallery${ext}`;
+  const asset = await GalleryAsset.create({
+    mimeType: file.type,
+    originalName: fileName,
+    size: buffer.length,
+    data: buffer,
+  });
 
-  return { publicUrl: `${PUBLIC_PREFIX}${fileName}`, fileName };
+  return {
+    publicUrl: `${MEDIA_PREFIX}${asset._id.toString()}`,
+    fileName,
+  };
 }

@@ -57,9 +57,9 @@ export default function AdminGalleryPage() {
     <div>
       <h1>갤러리</h1>
       <p className="admin-gallery-lead">
-        파일을 업로드한 뒤 등록하면, 홈페이지관리(CMS) 슬롯에서 갤러리로
-        선택해 연결할 수 있습니다. 외부 CDN URL은 아래란에 직접 입력할 수도
-        있습니다.
+        업로드한 이미지는 MongoDB에 저장되어 Render 배포 환경에서도 유지됩니다.
+        등록 후 홈페이지관리(CMS)에서 갤러리로 선택할 수 있습니다. 외부 CDN
+        URL은 아래란에 직접 입력할 수도 있습니다.
       </p>
       <form className="panel" onSubmit={save}>
         <div className="field">
@@ -87,7 +87,7 @@ export default function AdminGalleryPage() {
           <input
             value={form.imageUrl}
             onChange={(e) => setForm((f) => ({ ...f, imageUrl: e.target.value }))}
-            placeholder="/uploads/gallery/…"
+            placeholder="/api/gallery/media/…"
             required
           />
         </div>

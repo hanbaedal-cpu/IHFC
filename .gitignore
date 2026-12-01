@@ -36,10 +36,6 @@ yarn-error.log*
 # vercel
 .vercel
 
-# gallery uploads (keep folder)
-/public/uploads/gallery/*
-!/public/uploads/gallery/.gitkeep
-
 # typescript
 *.tsbuildinfo
 next-env.d.ts
