@@ -10,31 +10,21 @@ const groups = [
     links: [
       { href: "/admin/pages", label: "메뉴 페이지 편집" },
       { href: "/admin/settings", label: "메인/히어로 설정" },
+      { href: "/admin/gallery", label: "갤러리" },
+      { href: "/admin/sns", label: "SNS 관리" },
+      { href: "/admin/popups", label: "팝업관리" },
     ],
   },
   {
-    title: "상담관리",
+    title: "업무관리",
     links: [
       { href: "/admin/consultations", label: "상담 신청 리스트" },
-      { href: "/admin/sms", label: "문자 발송/답변" },
       { href: "/admin/consultations/status", label: "상담 현황" },
-    ],
-  },
-  {
-    title: "상주관리",
-    links: [
+      { href: "/admin/sms", label: "문자 발송/답변" },
       { href: "/admin/rooms", label: "상주/빈소 등록" },
       { href: "/admin/rooms/list", label: "상주 리스트" },
       { href: "/admin/memorials", label: "추모글" },
       { href: "/admin/thankyou", label: "답례글" },
-    ],
-  },
-  {
-    title: "기타관리",
-    links: [
-      { href: "/admin/gallery", label: "갤러리" },
-      { href: "/admin/sns", label: "SNS 관리" },
-      { href: "/admin/popups", label: "팝업관리" },
     ],
   },
 ];
@@ -64,8 +54,14 @@ export function AdminNav() {
       </div>
       <nav>
         <Link href="/admin" className={pathname === "/admin" ? "active" : undefined}>
-          대시보드
+          관리 사이트맵
         </Link>
+        <div className="admin-group">
+          <div className="admin-group-title">홈페이지</div>
+          <Link href="/" target="_blank">
+            사이트 보기
+          </Link>
+        </div>
         {groups.map((group) => (
           <div key={group.title} className="admin-group">
             <div className="admin-group-title">{group.title}</div>
