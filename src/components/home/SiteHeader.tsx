@@ -51,6 +51,10 @@ export function SiteHeader({
         <div className="rd-utility-inner">
           <div className="rd-utility-right">
             <LanguageSwitcher locale={locale} />
+            <p className="rd-utility-notice">
+              {notice ||
+                "근로복지공단 인천병원 장례식장은 24시간 상담 및 고인 이송을 지원합니다."}
+            </p>
             <div className="rd-utility-links">
               <Link href="/sitemap">{labels.sitemap}</Link>
               <Link href="/guest/login">{labels.guestLogin}</Link>
@@ -62,11 +66,6 @@ export function SiteHeader({
             </div>
           </div>
         </div>
-      </div>
-
-      <div className="rd-banner">
-        {notice ||
-          "근로복지공단 인천병원 장례식장은 24시간 상담 및 고인 이송을 지원합니다."}
       </div>
 
       <div className="rd-header">
