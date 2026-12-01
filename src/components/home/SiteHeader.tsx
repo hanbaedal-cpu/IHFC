@@ -49,15 +49,17 @@ export function SiteHeader({
     <header className="rd-header-wrap">
       <div className="rd-utility">
         <div className="rd-utility-inner">
-          <LanguageSwitcher locale={locale} />
-          <div className="rd-utility-links">
-            <Link href="/sitemap">{labels.sitemap}</Link>
-            <Link href="/guest/login">{labels.guestLogin}</Link>
-            {staff ? (
-              <Link href="/admin">{labels.admin}</Link>
-            ) : (
-              <Link href="/admin/login">{labels.adminLogin}</Link>
-            )}
+          <div className="rd-utility-right">
+            <LanguageSwitcher locale={locale} />
+            <div className="rd-utility-links">
+              <Link href="/sitemap">{labels.sitemap}</Link>
+              <Link href="/guest/login">{labels.guestLogin}</Link>
+              {staff ? (
+                <Link href="/admin">{labels.admin}</Link>
+              ) : (
+                <Link href="/admin/login">{labels.adminLogin}</Link>
+              )}
+            </div>
           </div>
         </div>
       </div>
@@ -69,14 +71,13 @@ export function SiteHeader({
 
       <div className="rd-header">
         <div className="rd-nav">
-          <Link href="/" className="rd-brand">
-            <span className="rd-brand-mark" aria-hidden>
-              ❧
-            </span>
-            <span>
-              <small>KCOMWEL INCHEON HOSPITAL FUNERAL CENTER</small>
-              <strong>{siteName}</strong>
-            </span>
+          <Link href="/" className="rd-brand" aria-label={`${siteName} 홈으로 이동`}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/images/header-logo.png"
+              alt={siteName}
+              className="rd-brand-logo"
+            />
           </Link>
 
           <nav className="rd-links">
@@ -91,7 +92,7 @@ export function SiteHeader({
             ))}
           </nav>
 
-          <div style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
+          <div className="rd-nav-actions">
             <a className="rd-header-cta" href={`tel:${tel}`}>
               ☎ {labels.consult24}
             </a>
@@ -131,6 +132,9 @@ export function SiteHeader({
                 {labels.adminLogin}
               </Link>
             )}
+            <div className="mobile-lang">
+              <LanguageSwitcher locale={locale} />
+            </div>
           </div>
         )}
       </div>
