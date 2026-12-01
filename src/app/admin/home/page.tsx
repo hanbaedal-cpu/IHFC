@@ -126,7 +126,9 @@ export default function AdminHomePage() {
           <div className="rd-consult admin-visual-consult">
             <p className="rd-label">24H CONSULTATION</p>
             <h2>빠른 상담 신청</h2>
-            <p>남겨주신 연락처로 전문 장례지도사가 안내해 드립니다.</p>
+            <p className="rd-consult-lead">
+              남겨주신 연락처로 전문 장례지도사가 안내해 드립니다.
+            </p>
             <div className="admin-visual-consult-fields">
               <span>이름</span>
               <span>연락처 010-0000-0000</span>

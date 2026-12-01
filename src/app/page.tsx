@@ -138,8 +138,6 @@ export default async function HomePage() {
                 agree: t(locale, "consult.agree"),
                 submit: t(locale, "consult.submit"),
                 submitting: t(locale, "consult.submitting"),
-                emergency: t(locale, "consult.emergency"),
-                callPlease: t(locale, "consult.callPlease"),
                 success: t(locale, "consult.success"),
               }}
             />

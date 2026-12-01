@@ -11,13 +11,10 @@ type Labels = {
   agree: string;
   submit: string;
   submitting: string;
-  emergency: string;
-  callPlease: string;
   success: string;
 };
 
 export function ConsultationForm({
-  phone = "032-500-0444",
   locale = "ko",
   labels,
 }: {
@@ -32,7 +29,6 @@ export function ConsultationForm({
     null
   );
   const [loading, setLoading] = useState(false);
-  const tel = phone.replace(/\D/g, "");
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -64,7 +60,7 @@ export function ConsultationForm({
     <div className="rd-consult">
       <p className="rd-label">24H CONSULTATION</p>
       <h2>{labels.title}</h2>
-      <p>{labels.lead}</p>
+      <p className="rd-consult-lead">{labels.lead}</p>
       {message && (
         <div className={`msg ${message.type}`} style={{ marginTop: "0.8rem" }}>
           {message.text}
@@ -97,11 +93,6 @@ export function ConsultationForm({
         <button type="submit" disabled={loading}>
           {loading ? labels.submitting : `${labels.submit.replace("→", "").trim()} →`}
         </button>
-        <p className="hint">
-          {labels.emergency}{" "}
-          <a href={`tel:${tel}`}>{phone}</a>
-          {labels.callPlease}
-        </p>
       </form>
       <span className="sr-only">{locale}</span>
     </div>
