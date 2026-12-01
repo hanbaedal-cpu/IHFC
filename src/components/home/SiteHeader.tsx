@@ -113,7 +113,7 @@ export function SiteHeader({
                   ))}
                 </div>
               )}
-              {!staff && <LanguageSwitcher locale={locale} />}
+              <LanguageSwitcher locale={locale} />
               <Link href="/sitemap" className="rd-util-link">
                 {labels.sitemap}
               </Link>
@@ -185,11 +185,9 @@ export function SiteHeader({
                 <span>로그인</span>
               </Link>
             )}
-            {!staff && (
-              <div className="mobile-lang">
-                <LanguageSwitcher locale={locale} />
-              </div>
-            )}
+            <div className="mobile-lang">
+              <LanguageSwitcher locale={locale} />
+            </div>
           </div>
         )}
         </div>
