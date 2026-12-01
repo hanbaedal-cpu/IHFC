@@ -8,9 +8,9 @@ async function readSession(request: NextRequest) {
   const token = request.cookies.get(COOKIE_NAME)?.value;
   if (!token) return null;
   try {
-    const secret = new TextEncoder().encode(
-      process.env.AUTH_SECRET || "ihfc-dev-secret-change-in-production-32chars"
-    );
+    const secretValue = process.env.AUTH_SECRET;
+    if (!secretValue) return null;
+    const secret = new TextEncoder().encode(secretValue);
     const { payload } = await jwtVerify(token, secret);
     return payload as { role?: string };
   } catch {
