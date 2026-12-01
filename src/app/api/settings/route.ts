@@ -5,7 +5,8 @@ import { getSiteSettings, SiteSettings } from "@/models/SiteSettings";
 import { jsonError } from "@/lib/utils";
 import { cmsSlotStylesZod } from "@/lib/cms-slot-style";
 import { heroImageUrlZod, visualStyleZodShape } from "@/lib/visual-style";
-import { warmSettingsStrings } from "@/lib/i18n/warm";
+import { SETTINGS_TRANSLATABLE_KEYS } from "@/lib/i18n/locale-fields";
+import { translateFieldMap } from "@/lib/i18n/persist-translate";
 
 export async function GET() {
   await connectDB();
@@ -48,10 +49,17 @@ export async function PUT(request: Request) {
       { upsert: true, new: true }
     );
     const plain = settings.toObject() as Record<string, unknown>;
-    void warmSettingsStrings(plain).catch((err) =>
-      console.error("warmSettingsStrings failed", err)
+    const fields: Record<string, string> = {};
+    for (const key of SETTINGS_TRANSLATABLE_KEYS) {
+      fields[key] = String(plain[key] ?? "");
+    }
+    const translations = await translateFieldMap(fields);
+    const updated = await SiteSettings.findOneAndUpdate(
+      { key: "main" },
+      { $set: { translations } },
+      { new: true }
     );
-    return Response.json({ ok: true, settings });
+    return Response.json({ ok: true, settings: updated });
   } catch (error) {
     if (error instanceof z.ZodError) return jsonError("입력값을 확인해 주세요.");
     console.error(error);

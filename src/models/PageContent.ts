@@ -27,6 +27,13 @@ const PageContentSchema = new Schema(
     imageUrl: { type: String, default: "" },
     fontSizePercent: { type: Number, default: 100 },
     slotStyles: { type: Schema.Types.Mixed, default: {} },
+    translations: {
+      type: {
+        en: { type: Schema.Types.Mixed, default: {} },
+        zh: { type: Schema.Types.Mixed, default: {} },
+      },
+      default: () => ({ en: {}, zh: {} }),
+    },
   },
   { timestamps: true }
 );

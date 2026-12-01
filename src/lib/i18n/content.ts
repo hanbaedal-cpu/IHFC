@@ -1,5 +1,11 @@
 import type { Locale } from "./types";
-import { translateMany, translateText } from "./translate";
+import {
+  PAGE_TRANSLATABLE_KEYS,
+  SETTINGS_TRANSLATABLE_KEYS,
+  applyLocalizedFields,
+  pickLocalizedField,
+} from "./locale-fields";
+import { translateText } from "./translate";
 
 type SettingsLike = {
   siteName: string;
@@ -10,75 +16,38 @@ type SettingsLike = {
   heroSubtitle?: string;
   aboutTitle?: string;
   aboutBody?: string;
+  translations?: { en?: Record<string, string>; zh?: Record<string, string> };
   [key: string]: unknown;
 };
 
+/** 실시간 업무 데이터(장지 등) — 별도 캐시 번역 유지 */
 export async function localizePlain(text: string | undefined | null, locale: Locale) {
   if (!text) return "";
   return translateText(text, locale);
 }
 
-export async function localizeSettings<T extends SettingsLike>(settings: T, locale: Locale) {
-  if (locale === "ko") return settings;
-
-  const keys = [
-    "siteName",
-    "notice",
-    "heroEyebrow",
-    "heroTitle",
-    "heroSubtitle",
-    "aboutTitle",
-    "aboutBody",
-  ] as const;
-
-  const sources = keys.map((key) => String(settings[key] || ""));
-  const translated = await translateMany(sources, locale);
-  const next = { ...settings };
-  keys.forEach((key, index) => {
-    if (sources[index]) {
-      (next as Record<string, unknown>)[key] = translated[index];
-    }
-  });
-  return next;
-}
-
-export async function localizePageContent(
-  page: { title?: string; subtitle?: string; body?: string },
-  locale: Locale
-) {
-  if (locale === "ko") return page;
-  const [title, subtitle, body] = await translateMany(
-    [page.title || "", page.subtitle || "", page.body || ""],
+export function localizeSettings<T extends SettingsLike>(settings: T, locale: Locale): T {
+  return applyLocalizedFields(
+    settings as Record<string, unknown>,
+    SETTINGS_TRANSLATABLE_KEYS as unknown as string[],
     locale
-  );
-  return { ...page, title, subtitle, body };
+  ) as T;
 }
 
-export async function localizeList<T extends Record<string, unknown>>(
-  items: T[],
-  fields: (keyof T)[],
+export function localizePageContent(
+  page: {
+    title?: string;
+    subtitle?: string;
+    body?: string;
+    translations?: { en?: Record<string, string>; zh?: Record<string, string> };
+  },
   locale: Locale
 ) {
-  if (locale === "ko") return items;
-  return Promise.all(
-    items.map(async (item) => {
-      const next = { ...item };
-      for (const field of fields) {
-        const value = item[field];
-        if (typeof value === "string" && value) {
-          (next as Record<string, unknown>)[field as string] = await translateText(
-            value,
-            locale
-          );
-        }
-        if (Array.isArray(value) && value.every((v) => typeof v === "string")) {
-          (next as Record<string, unknown>)[field as string] = await translateMany(
-            value as string[],
-            locale
-          );
-        }
-      }
-      return next;
-    })
-  );
+  const doc = page as Record<string, unknown>;
+  return {
+    ...page,
+    title: pickLocalizedField(doc, "title", locale),
+    subtitle: pickLocalizedField(doc, "subtitle", locale),
+    body: pickLocalizedField(doc, "body", locale),
+  };
 }

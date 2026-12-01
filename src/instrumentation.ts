@@ -1,7 +1,7 @@
 export async function register() {
   if (process.env.NEXT_RUNTIME !== "nodejs") return;
-  const { ensureTranslationCache } = await import("@/lib/i18n/warm");
-  void ensureTranslationCache().catch((error) => {
-    console.error("ensureTranslationCache failed", error);
+  const { regenerateAllTranslations } = await import("@/lib/i18n/backfill");
+  void regenerateAllTranslations(false).catch((error) => {
+    console.error("regenerateAllTranslations failed", error);
   });
 }

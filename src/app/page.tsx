@@ -4,12 +4,11 @@ import { getSiteSettings } from "@/models/SiteSettings";
 import { Room } from "@/models/Room";
 import { maskName } from "@/lib/utils";
 import { formatKstDate, formatKstMonthDayTime } from "@/lib/time";
+import { ABOUT_IMAGE, HERO_IMAGE } from "@/lib/site-content";
 import {
-  ABOUT_IMAGE,
-  FACILITIES,
-  GUIDE_STEPS,
-  HERO_IMAGE,
-} from "@/lib/site-content";
+  getFacilitiesForLocale,
+  getGuideStepsForLocale,
+} from "@/models/StaticBundle";
 import { PublicShell } from "@/components/home/PublicShell";
 import { ConsultationForm } from "@/components/home/ConsultationForm";
 import { FacilityGallery } from "@/components/home/FacilityGallery";
@@ -17,11 +16,7 @@ import { SiteFooter } from "@/components/home/SiteFooter";
 import { CopyAddressButton } from "@/components/home/CopyAddressButton";
 import { getLocale } from "@/lib/i18n/locale";
 import { t } from "@/lib/i18n/dictionaries";
-import {
-  localizeList,
-  localizePlain,
-  localizeSettings,
-} from "@/lib/i18n/content";
+import { localizePlain, localizeSettings } from "@/lib/i18n/content";
 import { publicUiLabels } from "@/lib/i18n/public-labels";
 import {
   settingsHeroCopyStyle,
@@ -35,14 +30,14 @@ export default async function HomePage() {
   await connectDB();
   const locale = await getLocale();
   const settingsRaw = await getSiteSettings();
-  const settings = await localizeSettings(settingsRaw, locale);
+  const settings = localizeSettings(settingsRaw, locale);
   const rooms = await Room.find({ status: { $in: ["preparing", "active"] } })
     .sort({ startAt: 1 })
     .lean();
 
   const [facilities, guideSteps] = await Promise.all([
-    localizeList([...FACILITIES], ["name", "size", "desc"], locale),
-    localizeList([...GUIDE_STEPS], ["meta", "title", "items"], locale),
+    getFacilitiesForLocale(locale),
+    getGuideStepsForLocale(locale),
   ]);
 
   const burialPlaces = await Promise.all(
