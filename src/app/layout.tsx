@@ -39,19 +39,19 @@ export const metadata: Metadata = {
     description: siteDescription,
     images: [
       {
-        url: "/images/og-share.png",
-        width: 1200,
-        height: 630,
+        url: "/images/share-logo.png",
+        width: 204,
+        height: 188,
         type: "image/png",
         alt: siteTitle,
       },
     ],
   },
   twitter: {
-    card: "summary_large_image",
+    card: "summary",
     title: siteTitle,
     description: siteDescription,
-    images: ["/images/og-share.png"],
+    images: ["/images/share-logo.png"],
   },
   icons: {
     icon: [{ url: "/favicon.png", type: "image/png" }],

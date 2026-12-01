@@ -9,13 +9,13 @@ LOGO = ROOT / "public" / "images" / "share-logo.png"
 OUT = ROOT / "public" / "images" / "og-share.png"
 
 W, H = 1200, 630
-BG = (250, 251, 250)  # --rd-bg
+BG = (255, 255, 255)
 
 
 def main() -> None:
     canvas = Image.new("RGB", (W, H), BG)
     logo = Image.open(LOGO).convert("RGBA")
-    max_logo = 420
+    max_logo = 520
     ratio = min(max_logo / logo.width, max_logo / logo.height)
     size = (int(logo.width * ratio), int(logo.height * ratio))
     logo = logo.resize(size, Image.Resampling.LANCZOS)
