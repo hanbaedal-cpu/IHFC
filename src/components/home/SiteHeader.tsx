@@ -84,6 +84,9 @@ export function SiteHeader({
               src="/images/header-logo.png"
               alt={siteName}
               className="rd-brand-logo"
+              width={260}
+              height={40}
+              fetchPriority="high"
             />
           </Link>
 

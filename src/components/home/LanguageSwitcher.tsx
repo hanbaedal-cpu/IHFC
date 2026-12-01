@@ -40,8 +40,11 @@ export function LanguageSwitcher({ locale }: { locale: Locale }) {
             aria-pressed={active}
             disabled={pending}
           >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={FLAG_SRC[code]} alt="" width={22} height={15} />
+            <span
+              className="lang-flag"
+              style={{ backgroundImage: `url(${FLAG_SRC[code]})` }}
+              aria-hidden
+            />
           </button>
         );
       })}
