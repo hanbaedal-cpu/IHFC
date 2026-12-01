@@ -39,6 +39,8 @@ export function PublicShell({
         navItems={navItems}
         labels={{
           sitemap: t(locale, "nav.sitemap"),
+          siteManage: t(locale, "nav.siteManage"),
+          workManage: t(locale, "nav.workManage"),
         }}
       />
       {children}

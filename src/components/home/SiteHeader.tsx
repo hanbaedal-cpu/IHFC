@@ -43,6 +43,8 @@ export function SiteHeader({
   navItems: NavItem[];
   labels: {
     sitemap: string;
+    siteManage: string;
+    workManage: string;
   };
 }) {
   const router = useRouter();
@@ -65,6 +67,11 @@ export function SiteHeader({
     setOpen(false);
     router.refresh();
   }
+
+  const staffMenus = [
+    { href: "/admin#site-manage", label: labels.siteManage },
+    { href: "/admin#work-manage", label: labels.workManage },
+  ];
 
   return (
     <header className="rd-header-wrap">
@@ -89,10 +96,31 @@ export function SiteHeader({
                 {item.label}
               </Link>
             ))}
+            {staff &&
+              staffMenus.map((item) => (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  className={`rd-staff-link${
+                    activePath.startsWith("/admin") ? " active" : ""
+                  }`}
+                >
+                  {item.label}
+                </Link>
+              ))}
           </nav>
 
           <div className="rd-nav-actions">
             <div className="rd-header-utils">
+              {staff && (
+                <div className="rd-staff-utils">
+                  {staffMenus.map((item) => (
+                    <Link key={item.href} href={item.href} className="rd-staff-link">
+                      {item.label}
+                    </Link>
+                  ))}
+                </div>
+              )}
               <LanguageSwitcher locale={locale} />
               <Link href="/sitemap" className="rd-util-link">
                 {labels.sitemap}
@@ -136,6 +164,17 @@ export function SiteHeader({
                 {item.label}
               </Link>
             ))}
+            {staff &&
+              staffMenus.map((item) => (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  className="rd-staff-link"
+                  onClick={() => setOpen(false)}
+                >
+                  {item.label}
+                </Link>
+              ))}
             <Link href="/sitemap" onClick={() => setOpen(false)}>
               {labels.sitemap}
             </Link>

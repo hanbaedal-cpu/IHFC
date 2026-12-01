@@ -3,7 +3,6 @@ import { connectDB } from "@/lib/mongodb";
 import { getSiteSettings } from "@/models/SiteSettings";
 import { PublicShell } from "@/components/home/PublicShell";
 import { SiteFooter } from "@/components/home/SiteFooter";
-import { SitemapVisualLinks } from "@/components/admin/SitemapVisualLinks";
 import { getLocale } from "@/lib/i18n/locale";
 import { t } from "@/lib/i18n/dictionaries";
 import { localizeSettings } from "@/lib/i18n/content";
@@ -26,41 +25,38 @@ export default async function SitemapPage() {
               style={{
                 fontFamily: "var(--font-display), serif",
                 color: "var(--green-900)",
+                marginBottom: "0.35rem",
               }}
             >
               {t(locale, "sitemap.title")}
             </h1>
-            <p className="section-lead">{t(locale, "sitemap.lead")}</p>
+            <p className="section-lead" style={{ marginBottom: "1rem" }}>
+              {t(locale, "sitemap.lead")}
+            </p>
 
             <div className="admin-sitemap-cards public-sitemap-cards">
               {SITEMAP_CARDS.map((card) => (
                 <article
                   key={card.key}
-                  className={`admin-sitemap-card admin-sitemap-card-${card.accent}${
-                    card.visual ? " admin-sitemap-card-visual" : ""
-                  }`}
+                  className={`admin-sitemap-card admin-sitemap-card-${card.accent}`}
                 >
                   <header>
                     <h2>{card.title}</h2>
                     <p>{card.desc}</p>
                   </header>
-                  {card.visual ? (
-                    <SitemapVisualLinks
-                      links={card.links}
-                      openPublic={card.key === "homepage"}
-                    />
-                  ) : (
-                    <ul>
-                      {card.links.map((link) => (
-                        <li key={link.href}>
-                          <Link href={link.href}>
-                            <span>{link.label}</span>
-                            <span aria-hidden>→</span>
-                          </Link>
-                        </li>
-                      ))}
-                    </ul>
-                  )}
+                  <ul>
+                    {card.links.map((link) => (
+                      <li key={link.href}>
+                        <Link
+                          href={link.href}
+                          target={card.key === "homepage" ? "_blank" : undefined}
+                        >
+                          <span>{link.label}</span>
+                          <span aria-hidden>→</span>
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
                 </article>
               ))}
             </div>

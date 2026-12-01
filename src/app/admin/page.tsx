@@ -5,7 +5,6 @@ import { Room } from "@/models/Room";
 import { Popup } from "@/models/Popup";
 import { ensureAdminSeed } from "@/lib/auth";
 import { SITEMAP_CARDS } from "@/lib/sitemap";
-import { SitemapVisualLinks } from "@/components/admin/SitemapVisualLinks";
 
 export const dynamic = "force-dynamic";
 
@@ -25,8 +24,7 @@ export default async function AdminDashboardPage() {
           <p className="admin-sitemap-eyebrow">ADMIN SITEMAP</p>
           <h1>관리 사이트맵</h1>
           <p className="admin-sitemap-lead">
-            홈페이지관리는 홈페이지와 같은 이미지·화면으로 메인 홈과 5개 서브메뉴를
-            관리합니다.
+            홈페이지 · 홈페이지관리 · 업무관리 메뉴로 이동합니다.
           </p>
         </div>
         <div className="admin-sitemap-stats">
@@ -46,31 +44,32 @@ export default async function AdminDashboardPage() {
         {SITEMAP_CARDS.map((card) => (
           <article
             key={card.key}
-            className={`admin-sitemap-card admin-sitemap-card-${card.accent}${
-              card.visual ? " admin-sitemap-card-visual" : ""
-            }`}
+            id={
+              card.key === "site"
+                ? "site-manage"
+                : card.key === "work"
+                  ? "work-manage"
+                  : undefined
+            }
+            className={`admin-sitemap-card admin-sitemap-card-${card.accent}`}
           >
             <header>
               <h2>{card.title}</h2>
               <p>{card.desc}</p>
             </header>
-            {card.visual ? (
-              <SitemapVisualLinks
-                links={card.links}
-                openPublic={card.key === "homepage"}
-              />
-            ) : (
-              <ul>
-                {card.links.map((link) => (
-                  <li key={link.href}>
-                    <Link href={link.href}>
-                      <span>{link.label}</span>
-                      <span aria-hidden>→</span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            )}
+            <ul>
+              {card.links.map((link) => (
+                <li key={link.href}>
+                  <Link
+                    href={link.href}
+                    target={card.key === "homepage" ? "_blank" : undefined}
+                  >
+                    <span>{link.label}</span>
+                    <span aria-hidden>→</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
           </article>
         ))}
       </div>

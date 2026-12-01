@@ -61,23 +61,21 @@ export const SITEMAP_CARDS: SitemapCard[] = [
   {
     key: "homepage",
     title: "홈페이지",
-    desc: "메인 홈과 5개 서브메뉴로 이동합니다.",
+    desc: "메인 홈과 5개 서브메뉴",
     accent: "home",
-    visual: true,
     links: HOME_MENU_LINKS,
   },
   {
     key: "site",
     title: "홈페이지관리",
-    desc: "메인 홈과 5개 서브메뉴를 홈페이지와 같은 화면으로 관리합니다.",
+    desc: "메인 홈과 5개 서브메뉴 관리",
     accent: "site",
-    visual: true,
     links: SITE_MANAGE_LINKS,
   },
   {
     key: "work",
     title: "업무관리",
-    desc: "상담·빈소·문자 등 운영 업무를 처리합니다.",
+    desc: "상담 · 빈소 · 문자",
     accent: "work",
     links: [
       { href: "/admin/consultations", label: "상담 신청 리스트" },
