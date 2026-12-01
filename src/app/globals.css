@@ -1461,10 +1461,17 @@ th {
   }
 }
 
-.admin-shell-cms {
+.admin-shell-cms,
+.admin-shell-work {
   display: block;
   min-height: 100vh;
   background: #f4f6f4;
+}
+
+.admin-shell-work .admin-main {
+  max-width: var(--site-max, 1100px);
+  margin: 0 auto;
+  padding: 1.25rem clamp(0.75rem, 2vw, 1.5rem) 2rem;
 }
 
 .cms-workbench-full {
