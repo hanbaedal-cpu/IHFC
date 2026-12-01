@@ -31,14 +31,23 @@
   --rd-gutter: 2rem;
 }
 
-.rd-wrap {
+/* 공통 콘텐츠 폭 1136px */
+.site-container,
+.rd-wrap,
+.rd-footer-inner,
+.rd-hero-inner,
+.rd-guide-inner,
+.rd-status-inner {
   box-sizing: border-box;
   width: 100%;
-  max-width: var(--rd-max);
+  max-width: 1136px;
+  margin-inline: auto;
+  padding-inline: var(--rd-gutter);
+}
+
+.rd-wrap {
   margin-left: auto;
   margin-right: auto;
-  padding-left: var(--rd-gutter);
-  padding-right: var(--rd-gutter);
 }
 
 .rd-label {
@@ -167,21 +176,18 @@
   border-bottom: 1px solid var(--rd-line);
 }
 
+.site-container--header {
+  padding-block: 0;
+}
+
 .rd-nav {
-  box-sizing: border-box;
   width: 100%;
-  max-width: var(--rd-max);
-  margin-left: auto;
-  margin-right: auto;
-  padding-left: var(--rd-gutter);
-  padding-right: var(--rd-gutter);
   min-height: 4.5rem;
   display: grid;
   grid-template-columns: minmax(0, 260px) minmax(0, 1fr) auto;
   align-items: center;
   column-gap: 0.75rem;
-  padding-top: 0.55rem;
-  padding-bottom: 0.55rem;
+  padding-block: 0.55rem;
 }
 
 .rd-brand {
@@ -328,12 +334,7 @@
 .rd-mobile {
   display: grid;
   gap: 0.7rem;
-  box-sizing: border-box;
-  width: 100%;
-  max-width: var(--rd-max);
-  margin-left: auto;
-  margin-right: auto;
-  padding: 0 var(--rd-gutter) 1rem;
+  padding-bottom: 1rem;
 }
 
 .rd-mobile a,
@@ -378,7 +379,7 @@
   }
 }
 
-@media (min-width: 1136px) {
+@media (min-width: 1024px) {
   .rd-nav {
     grid-template-columns: 260px minmax(0, 1fr) auto;
     column-gap: 1rem;
@@ -428,16 +429,11 @@
 
 .rd-hero-inner {
   position: relative;
-  box-sizing: border-box;
-  width: 100%;
-  max-width: var(--rd-max);
-  margin-left: auto;
-  margin-right: auto;
-  padding: 3.5rem var(--rd-gutter);
   display: flex;
   flex-direction: column;
   gap: 2.5rem;
   align-items: center;
+  padding-block: 3.5rem;
 }
 
 .rd-hero-copy {
@@ -605,7 +601,7 @@
   .rd-hero-inner {
     flex-direction: row;
     height: 100%;
-    padding: 3.5rem 0;
+    padding-block: 3.5rem;
   }
   .rd-hero-copy {
     flex: 1;
@@ -974,13 +970,6 @@
 }
 
 .rd-footer-inner {
-  box-sizing: border-box;
-  width: 100%;
-  max-width: var(--rd-max);
-  margin-left: auto;
-  margin-right: auto;
-  padding-left: var(--rd-gutter);
-  padding-right: var(--rd-gutter);
   display: flex;
   flex-direction: column;
   gap: 1rem;

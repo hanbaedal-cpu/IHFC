@@ -16,6 +16,8 @@
   --ok: #2f6b4f;
   --site-max: 1136px;
   --site-gutter: 2rem;
+  --rd-max: 1136px;
+  --rd-gutter: 2rem;
 }
 
 @theme inline {

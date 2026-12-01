@@ -76,6 +76,7 @@ export function SiteHeader({
   return (
     <header className="rd-header-wrap">
       <div className="rd-header">
+        <div className="site-container site-container--header">
         <div className="rd-nav">
           <Link href="/" className="rd-brand" aria-label={`${siteName} 홈으로 이동`}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -186,6 +187,7 @@ export function SiteHeader({
             </div>
           </div>
         )}
+        </div>
       </div>
     </header>
   );
