@@ -3,10 +3,11 @@ import { connectDB } from "@/lib/mongodb";
 import { getSiteSettings } from "@/models/SiteSettings";
 import { PublicShell } from "@/components/home/PublicShell";
 import { SiteFooter } from "@/components/home/SiteFooter";
+import { SitemapVisualLinks } from "@/components/admin/SitemapVisualLinks";
 import { getLocale } from "@/lib/i18n/locale";
 import { t } from "@/lib/i18n/dictionaries";
 import { localizeSettings } from "@/lib/i18n/content";
-import { NAV_ITEMS } from "@/lib/site-content";
+import { SITEMAP_CARDS } from "@/lib/sitemap";
 
 export const dynamic = "force-dynamic";
 
@@ -14,35 +15,6 @@ export default async function SitemapPage() {
   await connectDB();
   const locale = await getLocale();
   const settings = await localizeSettings(await getSiteSettings(), locale);
-
-  const sections = [
-    {
-      title: t(locale, "sitemap.section.main"),
-      links: [{ href: "/", label: t(locale, "sitemap.home") }],
-    },
-    {
-      title: t(locale, "sitemap.section.menus"),
-      links: [
-        ...NAV_ITEMS.map((item) => ({
-          href: item.href,
-          label: t(locale, `nav.${item.key}`),
-        })),
-        { href: "/sitemap", label: t(locale, "nav.sitemap") },
-      ],
-    },
-    {
-      title: t(locale, "sitemap.section.service"),
-      links: [
-        { href: "/rooms", label: t(locale, "nav.memorialWrite") },
-        { href: "/guest/login", label: t(locale, "nav.guestLogin") },
-        { href: "/#top", label: t(locale, "nav.consult24") },
-      ],
-    },
-    {
-      title: t(locale, "sitemap.section.admin"),
-      links: [{ href: "/admin/login", label: t(locale, "nav.adminLogin") }],
-    },
-  ];
 
   return (
     <main>
@@ -58,19 +30,37 @@ export default async function SitemapPage() {
             >
               {t(locale, "sitemap.title")}
             </h1>
-            <p className="section-lead">{t(locale, "sitemap.home")}</p>
+            <p className="section-lead">{t(locale, "sitemap.lead")}</p>
 
-            <div className="sitemap-grid">
-              {sections.map((section) => (
-                <article key={section.title} className="sitemap-group">
-                  <h2>{section.title}</h2>
-                  <ul>
-                    {section.links.map((link) => (
-                      <li key={link.href + link.label}>
-                        <Link href={link.href}>{link.label}</Link>
-                      </li>
-                    ))}
-                  </ul>
+            <div className="admin-sitemap-cards public-sitemap-cards">
+              {SITEMAP_CARDS.map((card) => (
+                <article
+                  key={card.key}
+                  className={`admin-sitemap-card admin-sitemap-card-${card.accent}${
+                    card.visual ? " admin-sitemap-card-visual" : ""
+                  }`}
+                >
+                  <header>
+                    <h2>{card.title}</h2>
+                    <p>{card.desc}</p>
+                  </header>
+                  {card.visual ? (
+                    <SitemapVisualLinks
+                      links={card.links}
+                      openPublic={card.key === "homepage"}
+                    />
+                  ) : (
+                    <ul>
+                      {card.links.map((link) => (
+                        <li key={link.href}>
+                          <Link href={link.href}>
+                            <span>{link.label}</span>
+                            <span aria-hidden>→</span>
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
                 </article>
               ))}
             </div>

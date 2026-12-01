@@ -10,9 +10,6 @@ type Room = CalendarRoom & {
   burialPlace?: string;
   farewellAt?: string;
   publicNote?: string;
-  guestUsername?: string;
-  guestPasswordPlain?: string;
-  allowPublicMemorial?: boolean;
 };
 
 const emptyForm = {
@@ -26,7 +23,6 @@ const emptyForm = {
   farewellAt: "",
   status: "preparing",
   publicNote: "",
-  allowPublicMemorial: true,
 };
 
 export default function AdminRoomsPage() {
@@ -58,11 +54,7 @@ export default function AdminRoomsPage() {
       setMessage(data.error || "저장 실패");
       return;
     }
-    setMessage(
-      editingId
-        ? "빈소가 수정되었습니다."
-        : `빈소 등록 완료 · 유가족 ID ${data.item.guestUsername} / PW ${data.item.guestPasswordPlain}`
-    );
+    setMessage(editingId ? "빈소가 수정되었습니다." : "빈소가 등록되었습니다.");
     setForm(emptyForm);
     setEditingId(null);
     load();
@@ -81,21 +73,7 @@ export default function AdminRoomsPage() {
       farewellAt: toKstDatetimeLocal(room.farewellAt),
       status: room.status,
       publicNote: room.publicNote || "",
-      allowPublicMemorial: room.allowPublicMemorial ?? true,
     });
-  }
-
-  async function regenerate(id: string) {
-    const res = await fetch("/api/rooms", {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ id, regenerateGuest: true }),
-    });
-    const data = await res.json();
-    if (res.ok) {
-      setMessage(`계정 재발급 · ID ${data.item.guestUsername} / PW ${data.item.guestPasswordPlain}`);
-      load();
-    }
   }
 
   async function remove(id: string) {
@@ -108,8 +86,8 @@ export default function AdminRoomsPage() {
     <div>
       <h1>빈소 등록 · 일정표</h1>
       <p style={{ color: "var(--muted)" }}>
-        달력에서 빈소 일정을 한눈에 확인하고, 등록 시 유가족 전용 아이디가 자동 발급됩니다.
-        일정 입력·표시는 모두 대한민국 표준시(KST, UTC+9) 기준입니다.
+        달력에서 빈소 일정을 한눈에 확인합니다. 일정 입력·표시는 모두 대한민국 표준시(KST,
+        UTC+9) 기준입니다.
       </p>
 
       <div className="panel">
@@ -183,16 +161,6 @@ export default function AdminRoomsPage() {
             onChange={(e) => setForm((f) => ({ ...f, publicNote: e.target.value }))}
           />
         </div>
-        <label className="agree-row" style={{ marginBottom: "1rem" }}>
-          <input
-            type="checkbox"
-            checked={form.allowPublicMemorial}
-            onChange={(e) =>
-              setForm((f) => ({ ...f, allowPublicMemorial: e.target.checked }))
-            }
-          />
-          <span>방문 추모글 작성 허용</span>
-        </label>
         <div className="inline-actions">
           <button className="btn btn-primary" type="submit">
             {editingId ? "수정 저장" : "등록"}
@@ -219,7 +187,6 @@ export default function AdminRoomsPage() {
               <th>빈소</th>
               <th>고인/상주</th>
               <th>일정</th>
-              <th>유가족 계정</th>
               <th>관리</th>
             </tr>
           </thead>
@@ -242,21 +209,9 @@ export default function AdminRoomsPage() {
                   <br />~ {formatKstDateTime(room.endAt)}
                 </td>
                 <td>
-                  {room.guestUsername}
-                  <br />
-                  {room.guestPasswordPlain}
-                </td>
-                <td>
                   <div className="inline-actions">
                     <button className="btn btn-ghost" type="button" onClick={() => edit(room)}>
                       수정
-                    </button>
-                    <button
-                      className="btn btn-ghost"
-                      type="button"
-                      onClick={() => regenerate(room.id)}
-                    >
-                      계정재발급
                     </button>
                     <button
                       className="btn btn-ghost"

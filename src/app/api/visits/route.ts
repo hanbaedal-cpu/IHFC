@@ -8,15 +8,14 @@ export async function POST(request: Request) {
   try {
     const body = z.object({ path: z.string().min(1) }).parse(await request.json());
     const session = await getSession();
-    let visitorType: "guest" | "host" | "admin" | "anonymous" = "anonymous";
+    let visitorType: "guest" | "admin" | "anonymous" = "anonymous";
     let username = "";
-    if (session?.role === "guest") {
-      visitorType = "host";
-      username = session.username;
-    } else if (session?.role === "admin" || session?.role === "staff") {
-      visitorType = "admin";
-      username = session.username;
-    } else if (session?.role === "supervisor") {
+
+    if (
+      session?.role === "admin" ||
+      session?.role === "staff" ||
+      session?.role === "supervisor"
+    ) {
       visitorType = "admin";
       username = session.username;
     } else {

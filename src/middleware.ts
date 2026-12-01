@@ -36,18 +36,9 @@ export async function middleware(request: NextRequest) {
     }
   }
 
-  if (pathname.startsWith("/guest") && pathname !== "/guest/login") {
-    const session = await readSession(request);
-    if (!session || session.role !== "guest") {
-      const url = request.nextUrl.clone();
-      url.pathname = "/guest/login";
-      return NextResponse.redirect(url);
-    }
-  }
-
   return NextResponse.next();
 }
 
 export const config = {
-  matcher: ["/admin/:path*", "/guest/:path*"],
+  matcher: ["/admin/:path*"],
 };

@@ -42,10 +42,6 @@ export function PublicShell({
         navItems={navItems}
         labels={{
           sitemap: t(locale, "nav.sitemap"),
-          admin: t(locale, "nav.admin"),
-          guestLogin: t(locale, "nav.guestLogin"),
-          memorialWrite: t(locale, "nav.memorialWrite"),
-          adminLogin: t(locale, "nav.adminLogin"),
           consult24: t(locale, "nav.consult24"),
         }}
       />

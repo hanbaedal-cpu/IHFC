@@ -16,11 +16,10 @@ const createSchema = z.object({
   farewellAt: z.string().optional(),
   status: z.enum(["preparing", "active", "closed"]).optional(),
   publicNote: z.string().optional(),
-  allowPublicMemorial: z.boolean().optional(),
 });
 
-function serializeRoom(room: Record<string, unknown>, includeSecrets = false) {
-  const base = {
+function serializeRoom(room: Record<string, unknown>) {
+  return {
     id: String(room._id),
     roomCode: room.roomCode,
     roomName: room.roomName,
@@ -34,14 +33,6 @@ function serializeRoom(room: Record<string, unknown>, includeSecrets = false) {
     farewellAt: room.farewellAt,
     status: room.status,
     publicNote: room.publicNote,
-    allowPublicMemorial: room.allowPublicMemorial,
-  };
-
-  if (!includeSecrets) return base;
-  return {
-    ...base,
-    guestUsername: room.guestUsername,
-    guestPasswordPlain: room.guestPasswordPlain,
   };
 }
 
@@ -62,7 +53,7 @@ export async function GET(request: Request) {
   if (calendar && admin) {
     return Response.json({
       items: rooms.map((room) => ({
-        ...serializeRoom(room as Record<string, unknown>, true),
+        ...serializeRoom(room as Record<string, unknown>),
         title: `${room.roomName} · ${room.deceasedName}`,
       })),
     });
@@ -70,10 +61,7 @@ export async function GET(request: Request) {
 
   return Response.json({
     items: rooms.map((room) => {
-      const serialized = serializeRoom(
-        room as Record<string, unknown>,
-        Boolean(admin)
-      );
+      const serialized = serializeRoom(room as Record<string, unknown>);
       if (admin) return serialized;
       return {
         ...serialized,
@@ -97,6 +85,7 @@ export async function POST(request: Request) {
     }
     if (endAt < startAt) return jsonError("종료일은 시작일 이후여야 합니다.");
 
+    // Schema still requires guest credential fields; generate silently (no guest UI).
     const credentials = generateGuestCredentials(body.roomCode);
     await connectDB();
     const room = await Room.create({
@@ -110,12 +99,12 @@ export async function POST(request: Request) {
       guestUsername: credentials.username,
       guestPasswordHash: await hashPassword(credentials.password),
       guestPasswordPlain: credentials.password,
-      allowPublicMemorial: body.allowPublicMemorial ?? true,
+      allowPublicMemorial: false,
     });
 
     return Response.json({
       ok: true,
-      item: serializeRoom(room.toObject() as Record<string, unknown>, true),
+      item: serializeRoom(room.toObject() as Record<string, unknown>),
     });
   } catch (error) {
     if (error instanceof z.ZodError) return jsonError("필수 항목을 확인해 주세요.");
@@ -131,7 +120,7 @@ export async function PATCH(request: Request) {
   try {
     const body = createSchema
       .partial()
-      .extend({ id: z.string(), regenerateGuest: z.boolean().optional() })
+      .extend({ id: z.string() })
       .parse(await request.json());
 
     await connectDB();
@@ -145,9 +134,6 @@ export async function PATCH(request: Request) {
     if (body.burialPlace !== undefined) room.burialPlace = body.burialPlace;
     if (body.status !== undefined) room.status = body.status;
     if (body.publicNote !== undefined) room.publicNote = body.publicNote;
-    if (body.allowPublicMemorial !== undefined) {
-      room.allowPublicMemorial = body.allowPublicMemorial;
-    }
     if (body.startAt) {
       const parsed = parseKstDatetimeLocal(body.startAt);
       if (!parsed) return jsonError("시작일이 올바르지 않습니다.");
@@ -164,17 +150,10 @@ export async function PATCH(request: Request) {
       room.farewellAt = parsed;
     }
 
-    if (body.regenerateGuest) {
-      const credentials = generateGuestCredentials(room.roomCode);
-      room.guestUsername = credentials.username;
-      room.guestPasswordPlain = credentials.password;
-      room.guestPasswordHash = await hashPassword(credentials.password);
-    }
-
     await room.save();
     return Response.json({
       ok: true,
-      item: serializeRoom(room.toObject() as Record<string, unknown>, true),
+      item: serializeRoom(room.toObject() as Record<string, unknown>),
     });
   } catch (error) {
     if (error instanceof z.ZodError) return jsonError("입력값을 확인해 주세요.");

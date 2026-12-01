@@ -3,15 +3,13 @@ import { SignJWT, jwtVerify } from "jose";
 import { cookies } from "next/headers";
 import { connectDB } from "@/lib/mongodb";
 import { User, type UserRole } from "@/models/User";
-import { Room } from "@/models/Room";
 
 const COOKIE_NAME = "ihfc_session";
 
 export type SessionPayload = {
   sub: string;
-  role: UserRole | "guest";
+  role: UserRole;
   username: string;
-  roomId?: string;
   name?: string;
 };
 
@@ -82,14 +80,6 @@ export async function requireSupervisor() {
   return session;
 }
 
-export async function requireGuest() {
-  const session = await getSession();
-  if (!session || session.role !== "guest" || !session.roomId) {
-    return null;
-  }
-  return session;
-}
-
 export async function loginAdmin(username: string, password: string) {
   await connectDB();
   const user = await User.findOne({ username, active: true });
@@ -105,27 +95,6 @@ export async function loginAdmin(username: string, password: string) {
   });
   await setSessionCookie(token);
   return user;
-}
-
-export async function loginGuest(username: string, password: string) {
-  await connectDB();
-  const room = await Room.findOne({
-    guestUsername: username,
-    status: { $ne: "closed" },
-  });
-  if (!room) return null;
-  const ok = await verifyPassword(password, room.guestPasswordHash);
-  if (!ok) return null;
-
-  const token = await createSessionToken({
-    sub: String(room._id),
-    role: "guest",
-    username: room.guestUsername,
-    roomId: String(room._id),
-    name: room.hostName,
-  });
-  await setSessionCookie(token);
-  return room;
 }
 
 export async function ensureAdminSeed() {

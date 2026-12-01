@@ -1,14 +1,10 @@
 "use client";
 
-import { useEffect, useState } from "react";
-
-const keys = [
-  { key: "about", label: "장례식장 안내" },
-  { key: "facilities", label: "시설안내" },
-  { key: "guide", label: "이용안내" },
-  { key: "status", label: "빈소현황" },
-  { key: "location", label: "오시는 길" },
-] as const;
+import Link from "next/link";
+import { Suspense, useEffect, useMemo, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { FACILITIES, NAV_ITEMS } from "@/lib/site-content";
+import { getManagePreviewImage } from "@/lib/sitemap";
 
 type PageItem = {
   key: string;
@@ -17,10 +13,25 @@ type PageItem = {
   body?: string;
 };
 
-export default function AdminPagesPage() {
-  const [selected, setSelected] = useState<(typeof keys)[number]["key"]>("about");
+const PAGE_KEYS = NAV_ITEMS.map((item) => item.key);
+type PageKey = (typeof PAGE_KEYS)[number];
+
+function AdminPagesEditor() {
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const keyParam = searchParams.get("key") || "about";
+  const selected = (PAGE_KEYS.includes(keyParam as PageKey)
+    ? keyParam
+    : "about") as PageKey;
+
+  const current = useMemo(
+    () => NAV_ITEMS.find((item) => item.key === selected) || NAV_ITEMS[0],
+    [selected]
+  );
+
   const [form, setForm] = useState({ title: "", subtitle: "", body: "" });
   const [message, setMessage] = useState("");
+  const previewImage = getManagePreviewImage(selected);
 
   async function load(key: string) {
     const res = await fetch(`/api/pages?key=${key}`);
@@ -34,8 +45,13 @@ export default function AdminPagesPage() {
   }
 
   useEffect(() => {
+    setMessage("");
     load(selected);
   }, [selected]);
+
+  function selectKey(key: string) {
+    router.replace(`/admin/pages?key=${key}`);
+  }
 
   async function save(e: React.FormEvent) {
     e.preventDefault();
@@ -55,21 +71,77 @@ export default function AdminPagesPage() {
   }
 
   return (
-    <div>
-      <h1>홈페이지 메뉴 페이지 편집</h1>
-      <p style={{ color: "var(--muted)" }}>5개 메뉴 페이지를 수정/편집합니다. (CRUD)</p>
+    <div className="admin-visual-page">
+      <div className="admin-visual-head">
+        <div>
+          <h1>{current.label}</h1>
+          <p>홈페이지 서브메뉴와 동일한 이미지·화면으로 미리보며 수정합니다.</p>
+        </div>
+        <Link className="btn btn-ghost" href={current.href} target="_blank">
+          실제 페이지
+        </Link>
+      </div>
+
       <div className="inline-actions" style={{ marginBottom: "1rem" }}>
-        {keys.map((item) => (
+        {NAV_ITEMS.map((item) => (
           <button
             key={item.key}
             type="button"
             className={`btn ${selected === item.key ? "btn-primary" : "btn-ghost"}`}
-            onClick={() => setSelected(item.key)}
+            onClick={() => selectKey(item.key)}
           >
             {item.label}
           </button>
         ))}
       </div>
+
+      <section className="rd-section admin-visual-section">
+        <div
+          className={
+            selected === "about"
+              ? "rd-wrap rd-about-grid"
+              : "rd-wrap admin-visual-section-inner"
+          }
+        >
+          {selected === "about" ? (
+            <>
+              <div className="rd-about-photo">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={previewImage} alt={current.label} />
+              </div>
+              <div>
+                <p className="rd-label">ABOUT</p>
+                <h2 className="rd-title">{form.title || current.label}</h2>
+                {form.subtitle && <p className="rd-lead">{form.subtitle}</p>}
+                <p className="rd-lead">{form.body}</p>
+              </div>
+            </>
+          ) : (
+            <>
+              <div className="admin-visual-banner">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={previewImage} alt={current.label} />
+              </div>
+              <p className="rd-label">{current.label}</p>
+              <h2 className="rd-title">{form.title || current.label}</h2>
+              {form.subtitle && <p className="rd-lead">{form.subtitle}</p>}
+              <p className="rd-lead">{form.body}</p>
+              {selected === "facilities" && (
+                <div className="admin-visual-facility-row">
+                  {FACILITIES.slice(0, 3).map((item) => (
+                    <figure key={item.name}>
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={item.image} alt={item.name} />
+                      <figcaption>{item.name}</figcaption>
+                    </figure>
+                  ))}
+                </div>
+              )}
+            </>
+          )}
+        </div>
+      </section>
+
       <form className="panel" onSubmit={save}>
         {message && <div className="msg ok">{message}</div>}
         <div className="field">
@@ -97,16 +169,26 @@ export default function AdminPagesPage() {
         </div>
         <div className="inline-actions">
           <button className="btn btn-primary" type="submit">
-            저장 (Update)
+            저장
           </button>
           <button className="btn btn-ghost" type="button" onClick={resetPage}>
-            삭제 후 기본값 복구 (Delete)
+            기본값 복구
           </button>
-          <a className="btn btn-ghost" href={`/${selected}`} target="_blank" rel="noreferrer">
-            페이지 보기
-          </a>
+          {selected === "facilities" && (
+            <Link className="btn btn-ghost" href="/admin/gallery">
+              시설 갤러리
+            </Link>
+          )}
         </div>
       </form>
     </div>
+  );
+}
+
+export default function AdminPagesPage() {
+  return (
+    <Suspense fallback={<div>불러오는 중...</div>}>
+      <AdminPagesEditor />
+    </Suspense>
   );
 }
