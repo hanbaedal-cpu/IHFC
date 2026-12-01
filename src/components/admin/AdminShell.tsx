@@ -19,14 +19,12 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
 
   const cmsLayout = pathname.startsWith("/admin/cms");
 
+  if (cmsLayout) {
+    return <div className="admin-shell admin-shell-cms">{children}</div>;
+  }
+
   return (
-    <div
-      className={
-        cmsLayout
-          ? "admin-shell admin-shell-cms"
-          : "admin-shell admin-shell-sitemap"
-      }
-    >
+    <div className="admin-shell admin-shell-sitemap">
       <header className="admin-topbar">
         <div className="admin-topbar-brand">
           <strong>IHFC 관리</strong>

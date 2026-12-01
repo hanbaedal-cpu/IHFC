@@ -391,14 +391,23 @@
 .rd-staff-dropdown-menu {
   display: none;
   position: absolute;
-  top: calc(100% + 0.35rem);
+  top: 100%;
   right: 0;
   z-index: 130;
   margin: 0;
+  /* 트리거~패널 사이 호버 브릿지 */
   padding: 0.55rem;
+  padding-top: calc(0.55rem + 0.4rem);
   min-width: 10.5rem;
   max-width: min(92vw, 14rem);
   overflow: visible;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
+
+.rd-staff-dropdown-menu .rd-staff-manage-panel {
+  padding: 0.55rem;
   background: #fff;
   border: 1px solid var(--rd-line);
   border-radius: 0.75rem;

@@ -34,12 +34,14 @@ function LogoutIcon() {
 export function SiteHeader({
   siteName,
   activePath = "",
+  brandHref = "/",
   locale = "ko",
   navItems,
   labels,
 }: {
   siteName: string;
   activePath?: string;
+  brandHref?: string;
   locale?: Locale;
   navItems: NavItem[];
   labels: {
@@ -54,6 +56,29 @@ export function SiteHeader({
   const [siteManageOpen, setSiteManageOpen] = useState(false);
   const [mobileSiteManageOpen, setMobileSiteManageOpen] = useState(false);
   const siteManageRef = useRef<HTMLDivElement>(null);
+  const siteManageCloseTimer = useRef<ReturnType<typeof setTimeout> | null>(
+    null
+  );
+
+  function clearSiteManageCloseTimer() {
+    if (siteManageCloseTimer.current) {
+      clearTimeout(siteManageCloseTimer.current);
+      siteManageCloseTimer.current = null;
+    }
+  }
+
+  function openSiteManage() {
+    clearSiteManageCloseTimer();
+    setSiteManageOpen(true);
+  }
+
+  function scheduleCloseSiteManage() {
+    clearSiteManageCloseTimer();
+    siteManageCloseTimer.current = setTimeout(() => {
+      setSiteManageOpen(false);
+      siteManageCloseTimer.current = null;
+    }, 140);
+  }
 
   useEffect(() => {
     fetch("/api/auth/me")
@@ -75,6 +100,10 @@ export function SiteHeader({
   }
 
   useEffect(() => {
+    return () => clearSiteManageCloseTimer();
+  }, []);
+
+  useEffect(() => {
     if (!siteManageOpen) return;
     function onKey(e: KeyboardEvent) {
       if (e.key === "Escape") setSiteManageOpen(false);
@@ -94,15 +123,15 @@ export function SiteHeader({
     return () => document.removeEventListener("mousedown", onPointerDown);
   }, [siteManageOpen]);
 
+  /* 모바일 전체 메뉴만 body 스크롤 잠금 (데스크톱 소메뉴는 호버로 유지) */
   useEffect(() => {
-    const lock = open || siteManageOpen;
-    if (!lock) return;
+    if (!open) return;
     const prev = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     return () => {
       document.body.style.overflow = prev;
     };
-  }, [open, siteManageOpen]);
+  }, [open]);
 
   return (
     <header
@@ -113,7 +142,7 @@ export function SiteHeader({
       >
         <div className="site-container site-container--header">
         <div className="rd-nav">
-          <Link href="/" className="rd-brand" aria-label={`${siteName} 홈으로 이동`}>
+          <Link href={brandHref} className="rd-brand" aria-label={`${siteName} 홈으로 이동`}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src="/images/header-logo.png"
@@ -144,14 +173,18 @@ export function SiteHeader({
                   <div
                     ref={siteManageRef}
                     className={`rd-staff-dropdown${siteManageOpen ? " is-open" : ""}`}
+                    onMouseEnter={openSiteManage}
+                    onMouseLeave={scheduleCloseSiteManage}
                   >
                     <button
                       type="button"
                       className="rd-staff-link rd-staff-dropdown-trigger"
                       aria-haspopup="menu"
                       aria-expanded={siteManageOpen}
+                      onFocus={openSiteManage}
                       onClick={(e) => {
                         e.preventDefault();
+                        clearSiteManageCloseTimer();
                         setSiteManageOpen((v) => !v);
                       }}
                     >
@@ -164,6 +197,7 @@ export function SiteHeader({
                       className="rd-staff-dropdown-menu"
                       role="menu"
                       aria-label={labels.siteManage}
+                      onMouseEnter={openSiteManage}
                     >
                       <SiteManageMenuPanel
                         onNavigate={() => setSiteManageOpen(false)}
