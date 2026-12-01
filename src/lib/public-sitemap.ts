@@ -23,7 +23,7 @@ export type PublicSitemapSection = {
 };
 
 function pageLabel(locale: Locale, key: string, fallback: string) {
-  if (key === "home") return t(locale, "sitemap.home");
+  if (key === "home") return fallback;
   const mapped = t(locale, `nav.${key}`);
   return mapped === `nav.${key}` ? fallback : mapped;
 }

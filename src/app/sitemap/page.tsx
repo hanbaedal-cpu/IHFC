@@ -1,7 +1,6 @@
 import { connectDB } from "@/lib/mongodb";
 import { getSiteSettings } from "@/models/SiteSettings";
 import { PublicShell } from "@/components/home/PublicShell";
-import { SiteFooter } from "@/components/home/SiteFooter";
 import { PublicSitemap } from "@/components/home/PublicSitemap";
 import { buildPublicSitemapSections } from "@/lib/public-sitemap";
 import { getLocale } from "@/lib/i18n/locale";
@@ -29,20 +28,14 @@ export default async function SitemapPage() {
   });
 
   return (
-    <main>
+    <main className="cb-sitemap-main">
       <PublicShell settings={settings} activePath="/sitemap" locale={locale}>
         <section className="cb-sitemap-page">
-          <div className="site-container">
+          <div className="site-container cb-sitemap-page-inner">
             <h1 className="cb-sitemap-page-title">{t(locale, "sitemap.title")}</h1>
             <PublicSitemap sections={sections} />
           </div>
         </section>
-        <SiteFooter
-          siteName={settings.siteName}
-          address={settings.address || ""}
-          phone={settings.phone || "032-500-0444"}
-          locale={locale}
-        />
       </PublicShell>
     </main>
   );
