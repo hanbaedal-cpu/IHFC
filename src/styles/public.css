@@ -27,11 +27,12 @@
   --rd-text-soft: #4f5d56;
   --rd-text-muted: #7a857f;
   --rd-white: #ffffff;
-  --rd-max: 80rem;
+  --rd-max: 1136px;
+  --rd-gutter: 2rem;
 }
 
 .rd-wrap {
-  width: min(var(--rd-max), calc(100% - 2rem));
+  width: min(var(--rd-max), calc(100% - var(--rd-gutter)));
   margin-inline: auto;
 }
 
@@ -68,10 +69,80 @@
 
 @media (min-width: 768px) {
   .rd-section {
-    padding: 5rem 0;
+    padding: 4.5rem 0;
   }
   .rd-section-lg {
-    padding: 6rem 0;
+    padding: 5rem 0;
+  }
+}
+
+@media (max-width: 767px) {
+  :root {
+    --rd-gutter: 1.25rem;
+  }
+
+  .rd-section,
+  .rd-section-lg {
+    padding: 2.4rem 0;
+  }
+
+  .rd-nav {
+    min-height: 3.6rem;
+    padding: 0.35rem 0;
+    gap: 0.55rem;
+  }
+
+  .rd-brand {
+    max-width: min(240px, 58vw);
+  }
+
+  .rd-brand-logo {
+    height: 34px;
+  }
+
+  .rd-header-utils {
+    gap: 0.35rem;
+  }
+
+  .rd-auth-icon {
+    width: 1.75rem;
+    height: 1.75rem;
+  }
+
+  .rd-hero {
+    min-height: 0;
+  }
+
+  .rd-hero-inner {
+    padding: 1.6rem 0 2rem;
+    gap: 1.4rem;
+  }
+
+  .rd-hero-title {
+    margin-top: 0.85rem;
+    font-size: clamp(1.55rem, 7vw, 2.1rem);
+  }
+
+  .rd-hero-text {
+    margin-top: 0.85rem;
+    font-size: 0.94rem;
+  }
+
+  .rd-title {
+    font-size: clamp(1.3rem, 5.5vw, 1.7rem);
+  }
+
+  .rd-lead {
+    font-size: 0.92rem;
+  }
+
+  .rd-footer {
+    padding: 1.6rem 0;
+  }
+
+  .rd-footer-inner {
+    gap: 0.65rem;
+    font-size: 0.82rem;
   }
 }
 
@@ -91,7 +162,7 @@
 }
 
 .rd-nav {
-  width: min(var(--rd-max), calc(100% - 2rem));
+  width: min(var(--rd-max), calc(100% - var(--rd-gutter)));
   margin-inline: auto;
   min-height: 4.5rem;
   display: flex;
@@ -237,8 +308,8 @@
 .rd-mobile {
   display: grid;
   gap: 0.7rem;
-  padding: 0 1rem 1rem;
-  width: min(var(--rd-max), calc(100% - 2rem));
+  padding: 0 0 1rem;
+  width: min(var(--rd-max), calc(100% - var(--rd-gutter)));
   margin-inline: auto;
 }
 
@@ -278,10 +349,10 @@
   }
 }
 
-@media (min-width: 1100px) {
+@media (min-width: 1136px) {
   .rd-links {
     display: flex;
-    gap: 1.6rem;
+    gap: 1.35rem;
   }
 
   .rd-links .rd-staff-link {
@@ -293,11 +364,11 @@
   }
 
   .rd-brand {
-    max-width: 460px;
+    max-width: 420px;
   }
 
   .rd-brand-logo {
-    height: 56px;
+    height: 52px;
   }
 }
 
@@ -326,7 +397,7 @@
 
 .rd-hero-inner {
   position: relative;
-  width: min(var(--rd-max), calc(100% - 2rem));
+  width: min(var(--rd-max), calc(100% - var(--rd-gutter)));
   margin-inline: auto;
   padding: 3.5rem 0;
   display: flex;
@@ -663,7 +734,7 @@
 }
 
 .rd-guide-inner {
-  width: min(64rem, calc(100% - 2rem));
+  width: min(var(--rd-max), calc(100% - var(--rd-gutter)));
   margin-inline: auto;
 }
 
@@ -787,7 +858,7 @@
 }
 
 .rd-status-inner {
-  width: min(64rem, calc(100% - 2rem));
+  width: min(var(--rd-max), calc(100% - var(--rd-gutter)));
   margin-inline: auto;
 }
 
@@ -859,7 +930,7 @@
 }
 
 .rd-footer-inner {
-  width: min(var(--rd-max), calc(100% - 2rem));
+  width: min(var(--rd-max), calc(100% - var(--rd-gutter)));
   margin-inline: auto;
   display: flex;
   flex-direction: column;
@@ -896,7 +967,7 @@
 }
 
 .rd-lightbox img {
-  max-width: min(960px, 100%);
+  max-width: min(var(--rd-max), 100%);
   max-height: 85vh;
   object-fit: contain;
   background: #fff;

@@ -14,6 +14,8 @@
   --line: #d9e0db;
   --danger: #9b3b3b;
   --ok: #2f6b4f;
+  --site-max: 1136px;
+  --site-gutter: 2rem;
 }
 
 @theme inline {
@@ -57,7 +59,7 @@ img {
 }
 
 .container {
-  width: min(1120px, calc(100% - 2rem));
+  width: min(var(--site-max), calc(100% - var(--site-gutter)));
   margin-inline: auto;
 }
 
@@ -352,6 +354,20 @@ img {
 
 .section {
   padding: 4.5rem 0;
+}
+
+@media (max-width: 767px) {
+  :root {
+    --site-gutter: 1.25rem;
+  }
+
+  .section {
+    padding: 2.4rem 0;
+  }
+
+  .admin-main {
+    padding: 1rem;
+  }
 }
 
 .section-label {
@@ -1231,11 +1247,11 @@ th {
 }
 
 .admin-sitemap-page {
-  max-width: 1100px;
+  max-width: var(--site-max);
 }
 
 .admin-sitemap-page-wide {
-  max-width: 1280px;
+  max-width: var(--site-max);
 }
 
 .admin-sitemap-card-visual {
@@ -1304,7 +1320,7 @@ th {
 }
 
 .admin-visual-page {
-  max-width: 1100px;
+  max-width: var(--site-max);
 }
 
 .admin-visual-head {

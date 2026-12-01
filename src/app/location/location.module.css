@@ -4,8 +4,18 @@
 }
 
 .wrap {
-  width: min(1280px, calc(100% - 2rem));
+  width: min(1136px, calc(100% - 2rem));
   margin-inline: auto;
+}
+
+@media (max-width: 767px) {
+  .page {
+    padding: 2.4rem 0 2.8rem;
+  }
+
+  .wrap {
+    width: min(1136px, calc(100% - 1.25rem));
+  }
 }
 
 .head {
