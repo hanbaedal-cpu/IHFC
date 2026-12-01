@@ -3,6 +3,7 @@ import { connectDB } from "@/lib/mongodb";
 import { requireAdmin } from "@/lib/auth";
 import { PageContent, getPageContent } from "@/models/PageContent";
 import { jsonError } from "@/lib/utils";
+import { cmsSlotStylesZod } from "@/lib/cms-slot-style";
 import { visualStyleZodShape } from "@/lib/visual-style";
 
 const keys = ["about", "facilities", "guide", "status", "location"] as const;
@@ -35,6 +36,8 @@ export async function PUT(request: Request) {
         subtitle: z.string().optional(),
         body: z.string().optional(),
         extraJson: z.string().optional(),
+        fontSizePercent: z.number().min(50).max(200).optional(),
+        slotStyles: cmsSlotStylesZod,
         ...visualStyleZodShape,
       })
       .parse(await request.json());
@@ -54,6 +57,10 @@ export async function PUT(request: Request) {
             backgroundColor: body.backgroundColor,
           }),
           ...(body.imageUrl !== undefined && { imageUrl: body.imageUrl }),
+          ...(body.fontSizePercent !== undefined && {
+            fontSizePercent: body.fontSizePercent,
+          }),
+          ...(body.slotStyles !== undefined && { slotStyles: body.slotStyles }),
         },
       },
       { upsert: true, new: true }

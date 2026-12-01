@@ -12,7 +12,11 @@ import {
   localizePageContent,
   localizeSettings,
 } from "@/lib/i18n/content";
-import { pageTextBlockStyle, resolvePageImageUrl } from "@/lib/page-visual";
+import {
+  pageSlotInlineStyle,
+  pageTextBlockStyle,
+  resolvePageImageUrl,
+} from "@/lib/page-visual";
 
 export const dynamic = "force-dynamic";
 
@@ -33,7 +37,10 @@ export default async function FacilitiesPage() {
     pageRaw as unknown as Record<string, unknown>,
     "facilities"
   );
-  const textStyle = pageTextBlockStyle(pageRaw as unknown as Record<string, unknown>);
+  const pageRecord = pageRaw as unknown as Record<string, unknown>;
+  const textStyle = pageTextBlockStyle(pageRecord);
+  const titleStyle = pageSlotInlineStyle(pageRecord, "title");
+  const bodyStyle = pageSlotInlineStyle(pageRecord, "body");
 
   return (
     <main>
@@ -46,10 +53,13 @@ export default async function FacilitiesPage() {
             </div>
             <div style={textStyle}>
             <p className="rd-label">{t(locale, "facilities.label")}</p>
-            <h1 className="rd-title">
+            <h1 className="rd-title" style={titleStyle}>
               {page.title || t(locale, "facilities.title")}
             </h1>
-            <p className="rd-lead" style={{ marginInline: "auto", maxWidth: "40rem" }}>
+            <p
+              className="rd-lead"
+              style={{ marginInline: "auto", maxWidth: "40rem", ...bodyStyle }}
+            >
               {page.body || t(locale, "facilities.lead")}
             </p>
             </div>

@@ -10,38 +10,47 @@ export type MenuVisualLink = {
   image?: string;
 };
 
+function adminCmsHref(key: string) {
+  return `/admin/cms?slug=${key}`;
+}
+
 /** 공개 홈 + 5개 서브메뉴 (요청 명칭 기준 단일 정의) */
 export const SITE_PAGE_MENU = [
-  { key: "home", label: "메인홈", publicHref: "/", adminHref: "/admin/home" },
+  {
+    key: "home",
+    label: "메인홈",
+    publicHref: "/",
+    adminHref: adminCmsHref("home"),
+  },
   {
     key: "about",
     label: "장례식장안내",
     publicHref: "/about",
-    adminHref: "/admin/pages?key=about",
+    adminHref: adminCmsHref("about"),
   },
   {
     key: "facilities",
     label: "시설안내",
     publicHref: "/facilities",
-    adminHref: "/admin/pages?key=facilities",
+    adminHref: adminCmsHref("facilities"),
   },
   {
     key: "guide",
     label: "이용안내",
     publicHref: "/guide",
-    adminHref: "/admin/pages?key=guide",
+    adminHref: adminCmsHref("guide"),
   },
   {
     key: "status",
     label: "빈소현황",
     publicHref: "/status",
-    adminHref: "/admin/pages?key=status",
+    adminHref: adminCmsHref("status"),
   },
   {
     key: "location",
     label: "오시는길",
     publicHref: "/location",
-    adminHref: "/admin/pages?key=location",
+    adminHref: adminCmsHref("location"),
   },
 ] as const;
 
@@ -74,7 +83,6 @@ export function buildSiteManageLinks(): MenuVisualLink[] {
   return SITE_PAGE_MENU.map((item) => ({
     href: item.adminHref,
     label: item.label,
-    image: getMenuPreviewImage(item.key),
   }));
 }
 
@@ -82,5 +90,4 @@ export function buildSiteManageLinks(): MenuVisualLink[] {
 export const SITE_MANAGE_EXTRA_LINKS = [
   { href: "/admin/sns", label: "SNS 관리" },
   { href: "/admin/popups", label: "팝업 관리" },
-  { href: "/admin/gallery", label: "시설 갤러리" },
 ] as const;

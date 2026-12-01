@@ -5,31 +5,23 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { SITE_MANAGE_EXTRA_LINKS } from "@/lib/site-menu";
 import { SITE_MANAGE_LINKS } from "@/lib/sitemap";
-
-const workLinks = [
-  { href: "/admin/consultations", label: "상담 신청 리스트" },
-  { href: "/admin/consultations/status", label: "상담 현황" },
-  { href: "/admin/sms", label: "문자 발송/답변" },
-  { href: "/admin/rooms", label: "상주/빈소 등록" },
-] as const;
+import { WORK_MANAGE_LINKS } from "@/lib/work-menu";
 
 function isSiteManageActive(
   pathname: string,
   href: string,
-  pageKey: string | null
+  slug: string | null
 ) {
-  if (href === "/admin/home") return pathname === "/admin/home";
-  if (href.includes("key=")) {
-    const key = href.split("key=")[1]?.split("&")[0];
-    return pathname.startsWith("/admin/pages") && pageKey === key;
-  }
-  return pathname.startsWith(href);
+  if (!pathname.startsWith("/admin/cms")) return false;
+  const match = href.match(/slug=([^&]+)/);
+  const key = match?.[1] ?? null;
+  return key !== null && slug === key;
 }
 
 export function AdminNav() {
   const pathname = usePathname();
   const searchParams = useSearchParams();
-  const pageKey = searchParams.get("key");
+  const slug = searchParams.get("slug");
   const router = useRouter();
   const [role, setRole] = useState("");
 
@@ -68,7 +60,7 @@ export function AdminNav() {
               key={link.href}
               href={link.href}
               className={
-                isSiteManageActive(pathname, link.href, pageKey)
+                isSiteManageActive(pathname, link.href, slug)
                   ? "active"
                   : undefined
               }
@@ -91,7 +83,7 @@ export function AdminNav() {
         </div>
         <div className="admin-group">
           <div className="admin-group-title">업무관리</div>
-          {workLinks.map((link) => (
+          {WORK_MANAGE_LINKS.map((link) => (
             <Link
               key={link.href}
               href={link.href}

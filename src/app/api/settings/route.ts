@@ -3,6 +3,7 @@ import { connectDB } from "@/lib/mongodb";
 import { requireAdmin } from "@/lib/auth";
 import { getSiteSettings, SiteSettings } from "@/models/SiteSettings";
 import { jsonError } from "@/lib/utils";
+import { cmsSlotStylesZod } from "@/lib/cms-slot-style";
 import { heroImageUrlZod, visualStyleZodShape } from "@/lib/visual-style";
 
 export async function GET() {
@@ -33,6 +34,8 @@ export async function PUT(request: Request) {
         youtubeUrl: z.string().optional(),
         naverBlogUrl: z.string().optional(),
         heroImageUrl: heroImageUrlZod,
+        fontSizePercent: z.number().min(50).max(200).optional(),
+        slotStyles: cmsSlotStylesZod,
         ...visualStyleZodShape,
       })
       .parse(await request.json());

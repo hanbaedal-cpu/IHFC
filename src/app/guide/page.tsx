@@ -11,7 +11,11 @@ import {
   localizePageContent,
   localizeSettings,
 } from "@/lib/i18n/content";
-import { pageTextBlockStyle, resolvePageImageUrl } from "@/lib/page-visual";
+import {
+  pageSlotInlineStyle,
+  pageTextBlockStyle,
+  resolvePageImageUrl,
+} from "@/lib/page-visual";
 
 export const dynamic = "force-dynamic";
 
@@ -35,7 +39,10 @@ export default async function GuidePage() {
     pageRaw as unknown as Record<string, unknown>,
     "guide"
   );
-  const textStyle = pageTextBlockStyle(pageRaw as unknown as Record<string, unknown>);
+  const pageRecord = pageRaw as unknown as Record<string, unknown>;
+  const textStyle = pageTextBlockStyle(pageRecord);
+  const titleStyle = pageSlotInlineStyle(pageRecord, "title");
+  const bodyStyle = pageSlotInlineStyle(pageRecord, "body");
 
   return (
     <main>
@@ -48,8 +55,12 @@ export default async function GuidePage() {
             </div>
             <div style={textStyle}>
             <p className="rd-label">{t(locale, "guide.label")}</p>
-            <h1 className="rd-title">{page.title || t(locale, "guide.title")}</h1>
-            <p className="rd-lead">{page.body || t(locale, "guide.lead")}</p>
+            <h1 className="rd-title" style={titleStyle}>
+              {page.title || t(locale, "guide.title")}
+            </h1>
+            <p className="rd-lead" style={bodyStyle}>
+              {page.body || t(locale, "guide.lead")}
+            </p>
             </div>
             <div className="rd-guide-steps">
               {guideSteps.map((step, index) => (

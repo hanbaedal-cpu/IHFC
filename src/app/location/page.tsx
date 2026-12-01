@@ -8,7 +8,11 @@ import { CopyAddressButton } from "@/components/home/CopyAddressButton";
 import { getLocale } from "@/lib/i18n/locale";
 import { t } from "@/lib/i18n/dictionaries";
 import { localizePageContent, localizeSettings } from "@/lib/i18n/content";
-import { pageTextBlockStyle, resolvePageImageUrl } from "@/lib/page-visual";
+import {
+  pageSlotInlineStyle,
+  pageTextBlockStyle,
+  resolvePageImageUrl,
+} from "@/lib/page-visual";
 
 export const dynamic = "force-dynamic";
 
@@ -143,7 +147,10 @@ export default async function LocationPage() {
     pageRaw as unknown as Record<string, unknown>,
     "location"
   );
-  const textStyle = pageTextBlockStyle(pageRaw as unknown as Record<string, unknown>);
+  const pageRecord = pageRaw as unknown as Record<string, unknown>;
+  const textStyle = pageTextBlockStyle(pageRecord);
+  const titleStyle = pageSlotInlineStyle(pageRecord, "title");
+  const bodyStyle = pageSlotInlineStyle(pageRecord, "body");
 
   return (
     <main>
@@ -157,10 +164,12 @@ export default async function LocationPage() {
             <div className="loc-head">
               <div style={textStyle}>
                 <p className="loc-label">{t(locale, "location.label")}</p>
-                <h1 className="loc-title">
+                <h1 className="loc-title" style={titleStyle}>
                   {page.title || t(locale, "location.title")}
                 </h1>
-                <p className="loc-lead">{lead}</p>
+                <p className="loc-lead" style={bodyStyle}>
+                  {lead}
+                </p>
               </div>
               <a className="loc-consult" href={`tel:${tel}`}>
                 <PhoneIcon />

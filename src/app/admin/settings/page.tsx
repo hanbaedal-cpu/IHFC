@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
 
 export default function AdminSettingsRedirectPage() {
-  redirect("/admin/home");
+  redirect("/admin/cms?slug=home");
 }

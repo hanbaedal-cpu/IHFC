@@ -13,7 +13,11 @@ import {
   localizePlain,
   localizeSettings,
 } from "@/lib/i18n/content";
-import { pageTextBlockStyle, resolvePageImageUrl } from "@/lib/page-visual";
+import {
+  pageSlotInlineStyle,
+  pageTextBlockStyle,
+  resolvePageImageUrl,
+} from "@/lib/page-visual";
 
 export const dynamic = "force-dynamic";
 
@@ -36,7 +40,10 @@ export default async function StatusPage() {
     pageRaw as unknown as Record<string, unknown>,
     "status"
   );
-  const textStyle = pageTextBlockStyle(pageRaw as unknown as Record<string, unknown>);
+  const pageRecord = pageRaw as unknown as Record<string, unknown>;
+  const textStyle = pageTextBlockStyle(pageRecord);
+  const titleStyle = pageSlotInlineStyle(pageRecord, "title");
+  const bodyStyle = pageSlotInlineStyle(pageRecord, "body");
 
   return (
     <main>
@@ -50,10 +57,14 @@ export default async function StatusPage() {
             <div className="rd-status-head">
               <div style={textStyle}>
                 <p className="rd-label">{t(locale, "status.label")}</p>
-                <h1 className="rd-title">
+                <h1 className="rd-title" style={titleStyle}>
                   {page.title || t(locale, "status.title")}
                 </h1>
-                {page.body && <p className="rd-lead">{page.body}</p>}
+                {page.body && (
+                  <p className="rd-lead" style={bodyStyle}>
+                    {page.body}
+                  </p>
+                )}
               </div>
               <p className="rd-status-date">
                 {formatKstDate(new Date())} {t(locale, "status.asOf")}

@@ -1,7 +1,11 @@
 import { connectDB } from "@/lib/mongodb";
 import { getSiteSettings } from "@/models/SiteSettings";
 import { getPageContent } from "@/models/PageContent";
-import { pageTextBlockStyle, resolvePageImageUrl } from "@/lib/page-visual";
+import {
+  pageSlotInlineStyle,
+  pageTextBlockStyle,
+  resolvePageImageUrl,
+} from "@/lib/page-visual";
 import { PublicShell } from "@/components/home/PublicShell";
 import { SiteFooter } from "@/components/home/SiteFooter";
 import { getLocale } from "@/lib/i18n/locale";
@@ -34,7 +38,10 @@ export default async function AboutPage() {
     pageRaw as unknown as Record<string, unknown>,
     "about"
   );
-  const textStyle = pageTextBlockStyle(pageRaw as unknown as Record<string, unknown>);
+  const pageRecord = pageRaw as unknown as Record<string, unknown>;
+  const textStyle = pageTextBlockStyle(pageRecord);
+  const titleStyle = pageSlotInlineStyle(pageRecord, "title");
+  const bodyStyle = pageSlotInlineStyle(pageRecord, "body");
 
   return (
     <main>
@@ -47,8 +54,12 @@ export default async function AboutPage() {
             </div>
             <div style={textStyle}>
               <p className="rd-label">{t(locale, "about.label")}</p>
-              <h1 className="rd-title">{title}</h1>
-              <p className="rd-lead">{body}</p>
+              <h1 className="rd-title" style={titleStyle}>
+                {title}
+              </h1>
+              <p className="rd-lead" style={bodyStyle}>
+                {body}
+              </p>
               <div className="rd-about-stats">
                 <div className="rd-about-stat">
                   <strong>24h</strong>

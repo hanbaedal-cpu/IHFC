@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { GalleryImageUpload } from "@/components/admin/GalleryImageUpload";
 
 type Item = {
   _id: string;
@@ -54,7 +55,12 @@ export default function AdminGalleryPage() {
 
   return (
     <div>
-      <h1>갤러리 관리</h1>
+      <h1>갤러리</h1>
+      <p className="admin-gallery-lead">
+        파일을 업로드한 뒤 등록하면, 홈페이지관리(CMS) 슬롯에서 갤러리로
+        선택해 연결할 수 있습니다. 외부 CDN URL은 아래란에 직접 입력할 수도
+        있습니다.
+      </p>
       <form className="panel" onSubmit={save}>
         <div className="field">
           <label>제목</label>
@@ -64,11 +70,24 @@ export default function AdminGalleryPage() {
             required
           />
         </div>
+        <GalleryImageUpload
+          imageUrl={form.imageUrl}
+          onUploaded={(url, fileName) => {
+            setForm((f) => ({
+              ...f,
+              imageUrl: url,
+              title:
+                f.title ||
+                decodeURIComponent(fileName.replace(/\.[^.]+$/, "")),
+            }));
+          }}
+        />
         <div className="field">
-          <label>이미지 URL</label>
+          <label>이미지 URL (업로드 후 자동 입력)</label>
           <input
             value={form.imageUrl}
             onChange={(e) => setForm((f) => ({ ...f, imageUrl: e.target.value }))}
+            placeholder="/uploads/gallery/…"
             required
           />
         </div>

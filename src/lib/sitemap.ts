@@ -3,6 +3,7 @@ import {
   buildSiteManageLinks,
   getMenuPreviewImage,
 } from "@/lib/site-menu";
+import { WORK_MANAGE_LINKS } from "@/lib/work-menu";
 
 export type SitemapLink = {
   href: string;
@@ -46,19 +47,13 @@ export const SITEMAP_CARDS: SitemapCard[] = [
     desc: "공개와 동일 6개 화면 편집",
     accent: "site",
     links: SITE_MANAGE_LINKS,
-    visual: true,
+    visual: false,
   },
   {
     key: "work",
     title: "업무관리",
-    desc: "상담 · 빈소 · 문자",
+    desc: "상담 · 빈소 · 문자 · 갤러리",
     accent: "work",
-    links: [
-      { href: "/admin/consultations", label: "상담 신청 리스트" },
-      { href: "/admin/consultations/status", label: "상담 현황" },
-      { href: "/admin/sms", label: "문자 발송/답변" },
-      { href: "/admin/rooms", label: "빈소 등록" },
-      { href: "/admin/supervisor", label: "슈퍼바이저 통계" },
-    ],
+    links: [...WORK_MANAGE_LINKS],
   },
 ];

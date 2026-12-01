@@ -1,0 +1,9 @@
+/** 업무관리 메뉴 (사이트맵·AdminNav 공통) */
+export const WORK_MANAGE_LINKS = [
+  { href: "/admin/consultations", label: "상담 신청 리스트" },
+  { href: "/admin/consultations/status", label: "상담 현황" },
+  { href: "/admin/sms", label: "문자 발송/답변" },
+  { href: "/admin/rooms", label: "상주/빈소 등록" },
+  { href: "/admin/gallery", label: "갤러리" },
+  { href: "/admin/supervisor", label: "슈퍼바이저 통계" },
+] as const;

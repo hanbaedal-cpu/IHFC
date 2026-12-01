@@ -22,7 +22,10 @@ import {
   localizePlain,
   localizeSettings,
 } from "@/lib/i18n/content";
-import { settingsHeroCopyStyle } from "@/lib/page-visual";
+import {
+  settingsHeroCopyStyle,
+  settingsSlotInlineStyle,
+} from "@/lib/page-visual";
 export const dynamic = "force-dynamic";
 
 const GUIDE_ICONS = ["☎", "🏥", "♥", "🚗", "⚱"];
@@ -57,8 +60,13 @@ export default async function HomePage() {
   const heroImg =
     (typeof settingsRaw.heroImageUrl === "string" && settingsRaw.heroImageUrl) ||
     HERO_IMAGE;
-  const heroCopyStyle = settingsHeroCopyStyle(
-    settingsRaw as unknown as Record<string, unknown>
+  const settingsRecord = settingsRaw as unknown as Record<string, unknown>;
+  const heroCopyStyle = settingsHeroCopyStyle(settingsRecord);
+  const heroEyebrowStyle = settingsSlotInlineStyle(settingsRecord, "heroEyebrow");
+  const heroTitleStyle = settingsSlotInlineStyle(settingsRecord, "heroTitle");
+  const heroSubtitleStyle = settingsSlotInlineStyle(
+    settingsRecord,
+    "heroSubtitle"
   );
   const heroTitle =
     settings.heroTitle ||
@@ -108,13 +116,16 @@ export default async function HomePage() {
           <div className="rd-hero-mask" />
           <div className="site-container rd-hero-inner">
             <div className="rd-hero-copy" style={heroCopyStyle}>
-              <p className="rd-eyebrow">
+              <p className="rd-eyebrow" style={heroEyebrowStyle}>
                 {settings.heroEyebrow || "마지막 순간까지 정성을 다합니다"}
               </p>
-              <h1 className="rd-hero-title" style={{ whiteSpace: "pre-line" }}>
+              <h1
+                className="rd-hero-title"
+                style={{ whiteSpace: "pre-line", ...heroTitleStyle }}
+              >
                 {heroTitle}
               </h1>
-              <p className="rd-hero-text">
+              <p className="rd-hero-text" style={heroSubtitleStyle}>
                 {settings.heroSubtitle ||
                   "유가족의 마음을 먼저 헤아리며, 장례의 모든 절차를 품격 있고 정성스럽게 함께하겠습니다."}
               </p>
@@ -157,11 +168,17 @@ export default async function HomePage() {
             </div>
             <div>
               <p className="rd-label">{t(locale, "about.label")}</p>
-              <h2 className="rd-title">
+              <h2
+                className="rd-title"
+                style={settingsSlotInlineStyle(settingsRecord, "aboutTitle")}
+              >
                 {settings.aboutTitle ||
                   "공공의료기관의 신뢰로 정직하고 투명하게 모십니다"}
               </h2>
-              <p className="rd-lead">
+              <p
+                className="rd-lead"
+                style={settingsSlotInlineStyle(settingsRecord, "aboutBody")}
+              >
                 {settings.aboutBody ||
                   "근로복지공단 인천병원 장례식장은 합리적인 요금과 투명한 운영을 원칙으로 합니다. 유가족께서 오직 고인을 추모하는 일에만 마음을 쓰실 수 있도록 모든 절차를 세심하게 돕겠습니다."}
               </p>

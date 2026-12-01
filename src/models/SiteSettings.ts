@@ -50,6 +50,8 @@ const SiteSettingsSchema = new Schema(
     },
     textColor: { type: String, default: "" },
     backgroundColor: { type: String, default: "" },
+    fontSizePercent: { type: Number, default: 100 },
+    slotStyles: { type: Schema.Types.Mixed, default: {} },
   },
   { timestamps: true }
 );
