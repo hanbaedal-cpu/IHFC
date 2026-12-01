@@ -62,7 +62,10 @@ export function ConsultationForm({
       <h2>{labels.title}</h2>
       <p className="rd-consult-lead">{labels.lead}</p>
       {message && (
-        <div className={`msg ${message.type}`} style={{ marginTop: "0.8rem" }}>
+        <div
+          className={`msg ${message.type} rd-consult-msg`}
+          style={{ marginTop: "0.8rem" }}
+        >
           {message.text}
         </div>
       )}

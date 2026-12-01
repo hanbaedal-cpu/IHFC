@@ -623,6 +623,11 @@
   color: var(--rd-text-muted);
 }
 
+.rd-consult-msg {
+  white-space: pre-line;
+  line-height: 1.55;
+}
+
 @media (min-width: 640px) {
   .rd-hero-cta {
     flex-direction: row;
