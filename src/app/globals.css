@@ -241,40 +241,10 @@ img {
   letter-spacing: 0.02em;
 }
 
-.lang-btn-flag {
-  min-width: 1.85rem;
-  padding: 0.2rem;
-}
-
-.lang-switcher-skeleton {
-  width: 5.8rem;
-  height: 1.85rem;
-}
-
-.lang-flag {
-  display: block;
-  width: 22px;
-  height: 15px;
-  background-size: cover;
-  background-position: center;
-  background-repeat: no-repeat;
-  border-radius: 2px;
-}
-
-.lang-btn--ko .lang-flag {
-  background-image: url(/flags/kr.png);
-}
-
-.lang-btn--en .lang-flag {
-  background-image: url(/flags/us.png);
-}
-
-.lang-btn--zh .lang-flag {
-  background-image: url(/flags/zh.png);
-}
-
-.lang-code {
-  display: none;
+.lang-btn-text {
+  min-width: 2.1rem;
+  padding: 0.2rem 0.35rem;
+  white-space: nowrap;
 }
 
 .lang-btn.active,

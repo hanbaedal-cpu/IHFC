@@ -1,23 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import { LanguageSwitcher } from "@/components/home/LanguageSwitcher";
 import type { Locale } from "@/lib/i18n/types";
-
-const LanguageSwitcher = dynamic(
-  () =>
-    import("@/components/home/LanguageSwitcher").then((m) => ({
-      default: m.LanguageSwitcher,
-    })),
-  {
-    ssr: false,
-    loading: () => (
-      <div className="lang-switcher lang-switcher-skeleton" aria-hidden />
-    ),
-  }
-);
 
 type NavItem = { href: string; label: string };
 

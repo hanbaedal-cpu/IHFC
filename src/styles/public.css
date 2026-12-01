@@ -268,8 +268,9 @@
 }
 
 .rd-header-utils .lang-btn {
-  min-width: 1.7rem;
-  padding: 0.15rem;
+  min-width: auto;
+  padding: 0.15rem 0.3rem;
+  font-size: 0.72rem;
 }
 
 .rd-links {

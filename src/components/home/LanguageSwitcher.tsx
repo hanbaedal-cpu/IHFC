@@ -30,11 +30,11 @@ export function LanguageSwitcher({ locale }: { locale: Locale }) {
             onClick={() => setLocale(code)}
             title={meta.label}
             aria-label={meta.label}
-            className={`lang-btn lang-btn-flag lang-btn--${code}${active ? " active" : ""}`}
+            className={`lang-btn lang-btn-text${active ? " active" : ""}`}
             aria-pressed={active}
             disabled={pending}
           >
-            <span className="lang-flag" aria-hidden />
+            {meta.button}
           </button>
         );
       })}
