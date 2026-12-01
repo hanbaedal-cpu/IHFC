@@ -28,9 +28,6 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
       <header className="admin-topbar">
         <div className="admin-topbar-brand">
           <strong>IHFC 관리</strong>
-          <Link href="/admin" className={pathname === "/admin" ? "active" : undefined}>
-            관리 사이트맵
-          </Link>
         </div>
         <div className="admin-topbar-actions">
           <Link href="/" target="_blank">

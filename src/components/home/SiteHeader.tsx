@@ -205,9 +205,8 @@ export function SiteHeader({
                     </div>
                   </div>
                   <Link
-                    href="/admin#work-manage"
+                    href="/admin/consultations"
                     className="rd-staff-link"
-                    scroll={false}
                   >
                     {labels.workManage}
                   </Link>
@@ -277,9 +276,8 @@ export function SiteHeader({
                   />
                 )}
                 <Link
-                  href="/admin#work-manage"
+                  href="/admin/consultations"
                   className="rd-staff-link"
-                  scroll={false}
                   onClick={() => {
                     setOpen(false);
                     setMobileSiteManageOpen(false);

@@ -23,7 +23,7 @@ function LoginForm() {
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "로그인 실패");
-      router.push(searchParams.get("next") || "/admin");
+      router.push(searchParams.get("next") || "/admin/cms?slug=home");
       router.refresh();
     } catch (err) {
       setError(err instanceof Error ? err.message : "로그인 실패");

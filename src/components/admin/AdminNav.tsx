@@ -44,9 +44,6 @@ export function AdminNav() {
         <span>홈페이지관리 · 업무관리</span>
       </div>
       <nav>
-        <Link href="/admin" className={pathname === "/admin" ? "active" : undefined}>
-          관리 사이트맵
-        </Link>
         <div className="admin-group">
           <div className="admin-group-title">공개 사이트</div>
           <Link href="/" target="_blank">

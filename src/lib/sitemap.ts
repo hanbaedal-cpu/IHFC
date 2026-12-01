@@ -1,9 +1,7 @@
 import {
-  buildPublicMenuLinks,
   buildSiteManageLinks,
   getMenuPreviewImage,
 } from "@/lib/site-menu";
-import { WORK_MANAGE_LINKS } from "@/lib/work-menu";
 
 export type SitemapLink = {
   href: string;
@@ -12,48 +10,9 @@ export type SitemapLink = {
   external?: boolean;
 };
 
-export type SitemapCard = {
-  key: "homepage" | "site" | "work";
-  title: string;
-  desc: string;
-  accent: "home" | "site" | "work";
-  links: SitemapLink[];
-  visual?: boolean;
-};
-
-/** 공개 메뉴: 메인홈 + 5개 서브 (썸네일) */
-export const HOME_MENU_LINKS: SitemapLink[] = buildPublicMenuLinks();
-
-/** 홈페이지관리: 동일 6개 → 편집 화면 */
+/** 홈페이지관리: 6개 → CMS 편집 화면 */
 export const SITE_MANAGE_LINKS: SitemapLink[] = buildSiteManageLinks();
 
 export function getManagePreviewImage(key: string) {
   return getMenuPreviewImage(key);
 }
-
-/** 관리·공개 사이트맵 공통 구조 */
-export const SITEMAP_CARDS: SitemapCard[] = [
-  {
-    key: "homepage",
-    title: "홈페이지",
-    desc: "메인홈 · 장례식장안내 · 시설안내 · 이용안내 · 빈소현황 · 오시는길",
-    accent: "home",
-    links: HOME_MENU_LINKS,
-    visual: true,
-  },
-  {
-    key: "site",
-    title: "홈페이지관리",
-    desc: "공개와 동일 6개 화면 편집",
-    accent: "site",
-    links: SITE_MANAGE_LINKS,
-    visual: false,
-  },
-  {
-    key: "work",
-    title: "업무관리",
-    desc: "상담 · 빈소 · 문자 · 갤러리",
-    accent: "work",
-    links: [...WORK_MANAGE_LINKS],
-  },
-];
