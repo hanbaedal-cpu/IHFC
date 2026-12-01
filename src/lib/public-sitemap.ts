@@ -1,4 +1,7 @@
-import { SITE_PAGE_MENU, SITE_MANAGE_EXTRA_LINKS } from "@/lib/site-menu";
+import {
+  SITE_PAGE_MENU,
+  buildSiteManageLinks,
+} from "@/lib/site-menu";
 import { WORK_MANAGE_LINKS } from "@/lib/work-menu";
 import { cmsAdminHref } from "@/lib/cms-slug";
 import { t } from "@/lib/i18n/dictionaries";
@@ -64,16 +67,10 @@ export function buildPublicSitemapSections(opts?: {
           key: "cms",
           title: t(locale, "sitemap.section.menus"),
           href: cmsAdminHref("home"),
-          children: [
-            ...SITE_PAGE_MENU.map((item) => ({
-              href: item.adminHref,
-              label: pageLabel(locale, item.key, item.label),
-            })),
-            ...SITE_MANAGE_EXTRA_LINKS.map((item) => ({
-              href: item.href,
-              label: item.label,
-            })),
-          ],
+          children: buildSiteManageLinks().map((item) => ({
+            href: item.href,
+            label: item.label,
+          })),
         },
       ],
     },

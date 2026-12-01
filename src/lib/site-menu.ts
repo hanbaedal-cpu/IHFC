@@ -79,15 +79,22 @@ export function buildPublicMenuLinks(): MenuVisualLink[] {
   }));
 }
 
-export function buildSiteManageLinks(): MenuVisualLink[] {
-  return SITE_PAGE_MENU.map((item) => ({
-    href: item.adminHref,
-    label: item.label,
-  }));
-}
-
-/** 홈페이지관리 하위 부가 설정 (6개 메뉴 편집 외) */
+/** 홈페이지관리 하위 부가 설정 (6개 메뉴 하단) */
 export const SITE_MANAGE_EXTRA_LINKS = [
   { href: "/admin/sns", label: "SNS 관리" },
   { href: "/admin/popups", label: "팝업 관리" },
 ] as const;
+
+/** 헤더 소메뉴 · 사이트맵 · AdminNav 공통 */
+export function buildSiteManageLinks(): MenuVisualLink[] {
+  return [
+    ...SITE_PAGE_MENU.map((item) => ({
+      href: item.adminHref,
+      label: item.label,
+    })),
+    ...SITE_MANAGE_EXTRA_LINKS.map((item) => ({
+      href: item.href,
+      label: item.label,
+    })),
+  ];
+}

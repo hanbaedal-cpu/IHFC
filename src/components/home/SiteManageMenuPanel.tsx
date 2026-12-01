@@ -1,7 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { SITE_PAGE_MENU } from "@/lib/site-menu";
+import { buildSiteManageLinks } from "@/lib/site-menu";
+
+const SITE_MANAGE_ITEMS = buildSiteManageLinks();
 
 export function SiteManageMenuPanel({
   onNavigate,
@@ -16,10 +18,10 @@ export function SiteManageMenuPanel({
       aria-label="홈페이지관리 메뉴"
     >
       <ul className="rd-staff-manage-list">
-        {SITE_PAGE_MENU.map((item) => (
-          <li key={item.key}>
+        {SITE_MANAGE_ITEMS.map((item) => (
+          <li key={item.href}>
             <Link
-              href={item.adminHref}
+              href={item.href}
               className="rd-staff-manage-link"
               scroll={false}
               onClick={() => onNavigate?.()}
