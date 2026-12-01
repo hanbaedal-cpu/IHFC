@@ -625,8 +625,16 @@
 
 .rd-consult-msg {
   text-align: center;
-  white-space: pre-line;
   line-height: 1.55;
+}
+
+.rd-consult-msg-line {
+  margin: 0;
+  text-align: center;
+}
+
+.rd-consult-msg-line + .rd-consult-msg-line {
+  margin-top: 0.2rem;
 }
 
 .rd-consult-msg.ok {

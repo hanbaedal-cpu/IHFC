@@ -66,7 +66,11 @@ export function ConsultationForm({
           className={`msg ${message.type} rd-consult-msg`}
           style={{ marginTop: "0.8rem" }}
         >
-          {message.text}
+          {message.text.split("\n").map((line) => (
+            <p key={line} className="rd-consult-msg-line">
+              {line}
+            </p>
+          ))}
         </div>
       )}
       <form onSubmit={onSubmit}>
