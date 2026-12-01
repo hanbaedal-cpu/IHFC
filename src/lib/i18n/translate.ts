@@ -92,36 +92,3 @@ export async function translateText(text: string, locale: Locale) {
   }
   return source;
 }
-
-/** CMS 저장·시드용: en/zh 캐시 선채움 */
-export async function warmText(text: string, locale: "en" | "zh") {
-  const source = (text || "").trim();
-  if (!source) return;
-
-  try {
-    await connectDB();
-    const sourceHash = hashSource(source);
-    const existing = await TranslationCache.findOne({ sourceHash, locale });
-    if (existing?.translated) return;
-
-    const { shielded, terms } = shieldProperNouns(source);
-    const raw = await fetchLiveTranslation(shielded, locale);
-    const translated = unshieldProperNouns(raw, terms);
-    await upsertCache(source, locale, translated);
-    await new Promise((r) => setTimeout(r, 120));
-  } catch (error) {
-    console.error("warmText failed", locale, error);
-  }
-}
-
-export async function warmTexts(strings: string[]) {
-  const unique = [...new Set(strings.map((s) => s.trim()).filter(Boolean))];
-  for (const value of unique) {
-    await warmText(value, "en");
-    await warmText(value, "zh");
-  }
-}
-
-export async function translateMany(values: string[], locale: Locale) {
-  return Promise.all(values.map((value) => translateText(value, locale)));
-}
