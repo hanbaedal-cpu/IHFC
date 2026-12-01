@@ -1,4 +1,8 @@
 .page {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 1136px;
+  margin-inline: auto;
   padding: 4rem 0 5rem;
   background: #f4f6f4;
 }

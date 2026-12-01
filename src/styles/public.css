@@ -31,7 +31,20 @@
   --rd-gutter: 2rem;
 }
 
-/* 공통 콘텐츠 폭 1136px */
+/* 공통 폭 1136px — 섹션 배경까지 포함 */
+.rd-header,
+.rd-hero,
+.rd-about,
+.rd-facilities,
+.rd-guide,
+.rd-status,
+.rd-footer {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 1136px;
+  margin-inline: auto;
+}
+
 .site-container,
 .rd-wrap,
 .rd-footer-inner,
