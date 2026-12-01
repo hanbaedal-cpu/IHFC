@@ -10,7 +10,7 @@ type Props = {
 function FacebookIcon() {
   return (
     <svg viewBox="0 0 24 24" aria-hidden="true">
-      <circle cx="12" cy="12" r="12" fill="#1877F2" />
+      <circle cx="12" cy="12" r="12" fill="#6FA8DC" />
       <path
         fill="#fff"
         d="M13.5 8.5h1.7V6.1c-.3 0-.9-.1-1.7-.1-1.7 0-2.9 1.1-2.9 3V11H8.5v2.6h2.1V20h2.7v-6.4h2.2l.4-2.6h-2.6V9.3c0-.7.2-1.2 1.2-1.2z"
@@ -24,14 +24,13 @@ function InstagramIcon() {
     <svg viewBox="0 0 24 24" aria-hidden="true">
       <defs>
         <radialGradient id="ig" cx="30%" cy="107%" r="150%">
-          <stop offset="0%" stopColor="#fdf497" />
-          <stop offset="5%" stopColor="#fdf497" />
-          <stop offset="45%" stopColor="#fd5949" />
-          <stop offset="60%" stopColor="#d6249f" />
-          <stop offset="90%" stopColor="#285AEB" />
+          <stop offset="0%" stopColor="#F8D7A8" />
+          <stop offset="40%" stopColor="#E8A0B8" />
+          <stop offset="75%" stopColor="#C98BC8" />
+          <stop offset="100%" stopColor="#8FA8E8" />
         </radialGradient>
       </defs>
-      <rect width="24" height="24" rx="6" fill="url(#ig)" />
+      <circle cx="12" cy="12" r="12" fill="url(#ig)" />
       <path
         fill="none"
         stroke="#fff"
@@ -56,7 +55,7 @@ function InstagramIcon() {
 function YoutubeIcon() {
   return (
     <svg viewBox="0 0 24 24" aria-hidden="true">
-      <rect width="24" height="24" rx="6" fill="#FF0000" />
+      <circle cx="12" cy="12" r="12" fill="#D27A6C" />
       <path fill="#fff" d="M10 8.5v7l6-3.5-6-3.5z" />
     </svg>
   );
@@ -65,7 +64,7 @@ function YoutubeIcon() {
 function NaverIcon() {
   return (
     <svg viewBox="0 0 24 24" aria-hidden="true">
-      <rect width="24" height="24" rx="6" fill="#03C75A" />
+      <circle cx="12" cy="12" r="12" fill="#7DBFA3" />
       <path
         fill="#fff"
         d="M7.2 6.5h3.1l3.4 5.1V6.5h3.1v11h-3.1l-3.4-5.1v5.1H7.2v-11z"

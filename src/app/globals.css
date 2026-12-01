@@ -1170,12 +1170,25 @@ th {
 }
 
 .sns-bar {
+  /* 뷰포트가 아니라 1136px 콘텐츠 밴드 오른쪽 가장자리 */
+  --sns-band: var(--site-max, 1136px);
   position: fixed;
-  right: 0.75rem;
   top: 45%;
   z-index: 45;
   display: grid;
   gap: 0.55rem;
+  right: max(
+    0.75rem,
+    calc((100vw - min(100vw, var(--sns-band))) / 2 + 0.75rem)
+  );
+}
+
+@media (max-width: 767px) {
+  .sns-bar {
+    right: 0.75rem;
+    top: auto;
+    bottom: 5.5rem;
+  }
 }
 
 .sns-btn {
