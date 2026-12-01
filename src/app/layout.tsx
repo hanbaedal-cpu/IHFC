@@ -55,7 +55,7 @@ export const metadata: Metadata = {
   },
   icons: {
     icon: [{ url: "/favicon.png", type: "image/png" }],
-    apple: [{ url: "/images/logo-mark.png", type: "image/png" }],
+    apple: [{ url: "/images/share-logo.png", type: "image/png" }],
   },
 };
 

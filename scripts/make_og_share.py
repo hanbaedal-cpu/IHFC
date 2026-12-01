@@ -5,7 +5,7 @@ from pathlib import Path
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
-LOGO = ROOT / "public" / "images" / "logo-mark.png"
+LOGO = ROOT / "public" / "images" / "share-logo.png"
 OUT = ROOT / "public" / "images" / "og-share.png"
 
 W, H = 1200, 630
