@@ -4,12 +4,6 @@ import { useRouter } from "next/navigation";
 import { useTransition } from "react";
 import { LOCALE_META, type Locale } from "@/lib/i18n/types";
 
-const FLAG_SRC: Record<Locale, string> = {
-  ko: "https://flagcdn.com/w40/kr.png",
-  en: "https://flagcdn.com/w40/us.png",
-  zh: "https://flagcdn.com/w40/cn.png",
-};
-
 export function LanguageSwitcher({ locale }: { locale: Locale }) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
@@ -36,15 +30,11 @@ export function LanguageSwitcher({ locale }: { locale: Locale }) {
             onClick={() => setLocale(code)}
             title={meta.label}
             aria-label={meta.label}
-            className={`lang-btn lang-btn-flag${active ? " active" : ""}`}
+            className={`lang-btn lang-btn-flag lang-btn--${code}${active ? " active" : ""}`}
             aria-pressed={active}
             disabled={pending}
           >
-            <span
-              className="lang-flag"
-              style={{ backgroundImage: `url(${FLAG_SRC[code]})` }}
-              aria-hidden
-            />
+            <span className="lang-flag" aria-hidden />
           </button>
         );
       })}

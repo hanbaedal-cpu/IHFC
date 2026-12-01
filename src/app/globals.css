@@ -246,6 +246,11 @@ img {
   padding: 0.2rem;
 }
 
+.lang-switcher-skeleton {
+  width: 5.8rem;
+  height: 1.85rem;
+}
+
 .lang-flag {
   display: block;
   width: 22px;
@@ -254,6 +259,18 @@ img {
   background-position: center;
   background-repeat: no-repeat;
   border-radius: 2px;
+}
+
+.lang-btn--ko .lang-flag {
+  background-image: url(/flags/kr.png);
+}
+
+.lang-btn--en .lang-flag {
+  background-image: url(/flags/us.png);
+}
+
+.lang-btn--zh .lang-flag {
+  background-image: url(/flags/cn.png);
 }
 
 .lang-code {

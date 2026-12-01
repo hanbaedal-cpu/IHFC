@@ -39,11 +39,10 @@ export const metadata: Metadata = {
     description: siteDescription,
     images: [
       {
-        url: "/images/header-logo.png",
-        alt: siteTitle,
-      },
-      {
-        url: "/images/logo-mark.png",
+        url: "/images/og-share.png",
+        width: 1200,
+        height: 630,
+        type: "image/png",
         alt: siteTitle,
       },
     ],
@@ -52,7 +51,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: siteTitle,
     description: siteDescription,
-    images: ["/images/header-logo.png"],
+    images: ["/images/og-share.png"],
   },
   icons: {
     icon: [{ url: "/favicon.png", type: "image/png" }],
