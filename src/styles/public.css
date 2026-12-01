@@ -32,8 +32,13 @@
 }
 
 .rd-wrap {
-  width: min(var(--rd-max), calc(100% - var(--rd-gutter)));
-  margin-inline: auto;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: var(--rd-max);
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: var(--rd-gutter);
+  padding-right: var(--rd-gutter);
 }
 
 .rd-label {
@@ -88,8 +93,9 @@
 
   .rd-nav {
     min-height: 3.6rem;
-    padding: 0.35rem 0;
-    gap: 0.55rem;
+    padding-top: 0.35rem;
+    padding-bottom: 0.35rem;
+    column-gap: 0.55rem;
   }
 
   .rd-brand {
@@ -162,21 +168,28 @@
 }
 
 .rd-nav {
-  width: min(var(--rd-max), calc(100% - var(--rd-gutter)));
-  margin-inline: auto;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: var(--rd-max);
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: var(--rd-gutter);
+  padding-right: var(--rd-gutter);
   min-height: 4.5rem;
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 260px) minmax(0, 1fr) auto;
   align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  padding: 0.55rem 0;
+  column-gap: 0.75rem;
+  padding-top: 0.55rem;
+  padding-bottom: 0.55rem;
 }
 
 .rd-brand {
   display: inline-flex;
   align-items: center;
-  max-width: min(420px, 52vw);
-  flex-shrink: 1;
+  grid-column: 1;
+  width: 100%;
+  max-width: 260px;
   min-width: 0;
   color: inherit;
   text-decoration: none;
@@ -186,7 +199,7 @@
 .rd-brand-logo {
   display: block;
   width: auto;
-  height: 42px;
+  height: 36px;
   max-width: 100%;
   object-fit: contain;
   object-position: left center;
@@ -196,20 +209,23 @@
 .rd-nav-actions {
   display: flex;
   align-items: center;
-  gap: 0.55rem;
+  justify-content: flex-end;
+  gap: 0.45rem;
+  grid-column: 3;
   flex-shrink: 0;
-  margin-left: auto;
+  min-width: 0;
 }
 
 .rd-header-utils {
   display: inline-flex;
   align-items: center;
-  gap: 0.55rem 0.75rem;
+  gap: 0.45rem 0.65rem;
+  min-width: 0;
 }
 
 .rd-util-link {
   color: #2c3b35;
-  font-size: 0.84rem;
+  font-size: 0.8rem;
   font-weight: 700;
   white-space: nowrap;
 }
@@ -241,29 +257,32 @@
 }
 
 .rd-header-utils .lang-switcher {
-  gap: 0.25rem;
+  gap: 0.2rem;
+  flex-shrink: 0;
 }
 
 .rd-header-utils .lang-btn {
-  min-width: 0;
-  padding: 0.2rem 0.35rem;
-  font-size: 0.72rem;
+  min-width: 1.7rem;
+  padding: 0.15rem;
 }
 
 .rd-links {
   display: none;
   align-items: center;
-  gap: 1.35rem;
-  flex: 1 1 auto;
   justify-content: center;
+  flex-wrap: nowrap;
+  gap: 0.1rem 0.62rem;
+  grid-column: 2;
   min-width: 0;
+  overflow: hidden;
 }
 
 .rd-links a {
   color: #2c3b35;
   font-weight: 600;
   white-space: nowrap;
-  font-size: 0.92rem;
+  font-size: 0.81rem;
+  padding: 0.15rem 0;
 }
 
 .rd-links a:hover,
@@ -271,15 +290,12 @@
   color: var(--rd-primary);
 }
 
-.rd-links .rd-staff-link,
 .rd-header-utils .rd-staff-link,
 .rd-mobile .rd-staff-link {
   color: #8a6a2f;
   font-weight: 800;
 }
 
-.rd-links .rd-staff-link:hover,
-.rd-links .rd-staff-link.active,
 .rd-header-utils .rd-staff-link:hover,
 .rd-mobile .rd-staff-link:hover {
   color: #6e5323;
@@ -288,11 +304,14 @@
 .rd-staff-utils {
   display: none;
   align-items: center;
-  gap: 0.75rem;
+  gap: 0.55rem;
+  padding-right: 0.35rem;
+  margin-right: 0.15rem;
+  border-right: 1px solid var(--rd-line);
 }
 
 .rd-staff-utils .rd-staff-link {
-  font-size: 0.84rem;
+  font-size: 0.8rem;
   white-space: nowrap;
 }
 
@@ -303,14 +322,18 @@
   background: transparent;
   font-size: 1.4rem;
   cursor: pointer;
+  flex-shrink: 0;
 }
 
 .rd-mobile {
   display: grid;
   gap: 0.7rem;
-  padding: 0 0 1rem;
-  width: min(var(--rd-max), calc(100% - var(--rd-gutter)));
-  margin-inline: auto;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: var(--rd-max);
+  margin-left: auto;
+  margin-right: auto;
+  padding: 0 var(--rd-gutter) 1rem;
 }
 
 .rd-mobile a,
@@ -335,11 +358,17 @@
 
 @media (min-width: 768px) {
   .rd-nav {
-    min-height: 5rem;
+    min-height: 4.35rem;
+    grid-template-columns: minmax(0, 260px) minmax(0, 1fr) auto;
+    column-gap: 0.85rem;
+  }
+
+  .rd-brand {
+    max-width: 260px;
   }
 
   .rd-brand-logo {
-    height: 52px;
+    height: 38px;
   }
 }
 
@@ -350,25 +379,27 @@
 }
 
 @media (min-width: 1136px) {
-  .rd-links {
-    display: flex;
-    gap: 1.35rem;
+  .rd-nav {
+    grid-template-columns: 260px minmax(0, 1fr) auto;
+    column-gap: 1rem;
   }
 
-  .rd-links .rd-staff-link {
-    display: none;
+  .rd-links {
+    display: flex;
+    gap: 0.1rem 0.72rem;
   }
 
   .rd-menu-btn {
     display: none;
   }
 
-  .rd-brand {
-    max-width: 420px;
+  .rd-brand,
+  .rd-brand-logo {
+    max-width: 260px;
   }
 
   .rd-brand-logo {
-    height: 52px;
+    height: 40px;
   }
 }
 
@@ -397,9 +428,12 @@
 
 .rd-hero-inner {
   position: relative;
-  width: min(var(--rd-max), calc(100% - var(--rd-gutter)));
-  margin-inline: auto;
-  padding: 3.5rem 0;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: var(--rd-max);
+  margin-left: auto;
+  margin-right: auto;
+  padding: 3.5rem var(--rd-gutter);
   display: flex;
   flex-direction: column;
   gap: 2.5rem;
@@ -734,8 +768,13 @@
 }
 
 .rd-guide-inner {
-  width: min(var(--rd-max), calc(100% - var(--rd-gutter)));
-  margin-inline: auto;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: var(--rd-max);
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: var(--rd-gutter);
+  padding-right: var(--rd-gutter);
 }
 
 .rd-guide-steps {
@@ -858,8 +897,13 @@
 }
 
 .rd-status-inner {
-  width: min(var(--rd-max), calc(100% - var(--rd-gutter)));
-  margin-inline: auto;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: var(--rd-max);
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: var(--rd-gutter);
+  padding-right: var(--rd-gutter);
 }
 
 .rd-status-head {
@@ -930,8 +974,13 @@
 }
 
 .rd-footer-inner {
-  width: min(var(--rd-max), calc(100% - var(--rd-gutter)));
-  margin-inline: auto;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: var(--rd-max);
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: var(--rd-gutter);
+  padding-right: var(--rd-gutter);
   display: flex;
   flex-direction: column;
   gap: 1rem;
@@ -952,6 +1001,7 @@
     flex-direction: row;
     justify-content: space-between;
     align-items: flex-end;
+    gap: 1.5rem;
   }
 }
 

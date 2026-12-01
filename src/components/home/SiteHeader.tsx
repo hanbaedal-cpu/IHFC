@@ -96,18 +96,6 @@ export function SiteHeader({
                 {item.label}
               </Link>
             ))}
-            {staff &&
-              staffMenus.map((item) => (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  className={`rd-staff-link${
-                    activePath.startsWith("/admin") ? " active" : ""
-                  }`}
-                >
-                  {item.label}
-                </Link>
-              ))}
           </nav>
 
           <div className="rd-nav-actions">

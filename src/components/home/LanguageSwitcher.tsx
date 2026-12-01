@@ -35,13 +35,13 @@ export function LanguageSwitcher({ locale }: { locale: Locale }) {
             type="button"
             onClick={() => setLocale(code)}
             title={meta.label}
-            className={`lang-btn${active ? " active" : ""}`}
+            aria-label={meta.label}
+            className={`lang-btn lang-btn-flag${active ? " active" : ""}`}
             aria-pressed={active}
             disabled={pending}
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={FLAG_SRC[code]} alt="" width={22} height={15} />
-            <span className="lang-code">{meta.short}</span>
           </button>
         );
       })}

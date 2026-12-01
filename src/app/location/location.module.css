@@ -4,8 +4,13 @@
 }
 
 .wrap {
-  width: min(1136px, calc(100% - 2rem));
-  margin-inline: auto;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 1136px;
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: 2rem;
+  padding-right: 2rem;
 }
 
 @media (max-width: 767px) {
@@ -14,7 +19,8 @@
   }
 
   .wrap {
-    width: min(1136px, calc(100% - 1.25rem));
+    padding-left: 1.25rem;
+    padding-right: 1.25rem;
   }
 }
 
