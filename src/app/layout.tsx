@@ -40,8 +40,8 @@ export const metadata: Metadata = {
     images: [
       {
         url: "/images/link-preview.png",
-        width: 204,
-        height: 188,
+        width: 600,
+        height: 600,
         type: "image/png",
         alt: siteTitle,
       },

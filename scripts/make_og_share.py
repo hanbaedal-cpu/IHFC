@@ -6,25 +6,41 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
 LOGO = ROOT / "public" / "images" / "share-logo.png"
-OUT = ROOT / "public" / "images" / "og-share.png"
+OUT_WIDE = ROOT / "public" / "images" / "og-share.png"
+OUT_SQUARE = ROOT / "public" / "images" / "link-preview.png"
+OUT_APP_OG = ROOT / "src" / "app" / "opengraph-image.png"
 
 W, H = 1200, 630
+SQUARE = 600
 BG = (255, 255, 255)
 
 
-def main() -> None:
-    canvas = Image.new("RGB", (W, H), BG)
-    logo = Image.open(LOGO).convert("RGBA")
-    max_logo = 520
+def place_centered_logo(
+    canvas: Image.Image, logo: Image.Image, max_logo: int
+) -> None:
     ratio = min(max_logo / logo.width, max_logo / logo.height)
     size = (int(logo.width * ratio), int(logo.height * ratio))
-    logo = logo.resize(size, Image.Resampling.LANCZOS)
-    x = (W - logo.width) // 2
-    y = (H - logo.height) // 2
-    canvas.paste(logo, (x, y), logo)
-    OUT.parent.mkdir(parents=True, exist_ok=True)
-    canvas.save(OUT, format="PNG", optimize=True)
-    print(f"Wrote {OUT} ({W}x{H})")
+    resized = logo.resize(size, Image.Resampling.LANCZOS)
+    x = (canvas.width - resized.width) // 2
+    y = (canvas.height - resized.height) // 2
+    canvas.paste(resized, (x, y), resized)
+
+
+def main() -> None:
+    logo = Image.open(LOGO).convert("RGBA")
+    OUT_WIDE.parent.mkdir(parents=True, exist_ok=True)
+
+    wide = Image.new("RGB", (W, H), BG)
+    place_centered_logo(wide, logo, 520)
+    wide.save(OUT_WIDE, format="PNG", optimize=True)
+    print(f"Wrote {OUT_WIDE} ({W}x{H})")
+
+    # Kakao/OG scrapers require width and height >= 200px.
+    square = Image.new("RGB", (SQUARE, SQUARE), BG)
+    place_centered_logo(square, logo, 440)
+    square.save(OUT_SQUARE, format="PNG", optimize=True)
+    square.save(OUT_APP_OG, format="PNG", optimize=True)
+    print(f"Wrote {OUT_SQUARE} ({SQUARE}x{SQUARE})")
 
 
 if __name__ == "__main__":
