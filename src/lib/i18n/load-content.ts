@@ -2,7 +2,12 @@ import { getSiteSettings } from "@/models/SiteSettings";
 import { getPageContent } from "@/models/PageContent";
 import type { Locale } from "./types";
 import { backfillPageTranslations, backfillSettingsTranslations } from "./backfill";
-import { localizePageContent, localizeSettings } from "./content";
+import {
+  type PageContentPublic,
+  type SiteSettingsPublic,
+  toPublicPageContent,
+  toPublicSiteSettings,
+} from "./public-types";
 import {
   PAGE_TRANSLATABLE_KEYS,
   SETTINGS_TRANSLATABLE_KEYS,
@@ -27,7 +32,9 @@ function translationsIncomplete(
   return false;
 }
 
-export async function loadSiteSettingsForLocale(locale: Locale) {
+export async function loadSiteSettingsForLocale(
+  locale: Locale
+): Promise<SiteSettingsPublic> {
   let raw = await getSiteSettings();
   let plain = docToPlain(raw);
 
@@ -44,7 +51,7 @@ export async function loadSiteSettingsForLocale(locale: Locale) {
     }
   }
 
-  return localizeSettings(plain as Parameters<typeof localizeSettings>[0], locale);
+  return toPublicSiteSettings(plain, locale);
 }
 
 type PageKey = "about" | "facilities" | "guide" | "status" | "location";
@@ -75,7 +82,10 @@ const PAGE_DICT_KEYS: Record<
   },
 };
 
-export async function loadPageContentForLocale(key: PageKey, locale: Locale) {
+export async function loadPageContentForLocale(
+  key: PageKey,
+  locale: Locale
+): Promise<PageContentPublic> {
   let raw = await getPageContent(key);
   let plain = docToPlain(raw) as {
     title?: string;
@@ -96,5 +106,5 @@ export async function loadPageContentForLocale(key: PageKey, locale: Locale) {
     }
   }
 
-  return localizePageContent(plain, locale, PAGE_DICT_KEYS[key]);
+  return toPublicPageContent(plain, locale, PAGE_DICT_KEYS[key]);
 }

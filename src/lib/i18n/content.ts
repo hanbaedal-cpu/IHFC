@@ -7,7 +7,7 @@ import {
 } from "./locale-fields";
 import { translateText } from "./translate";
 
-type SettingsLike = {
+export type SettingsLike = {
   siteName: string;
   notice?: string;
   address?: string;
