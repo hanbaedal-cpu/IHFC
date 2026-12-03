@@ -2397,7 +2397,7 @@ th {
   }
 }
 
-/* 상조팀장 목록 — 검색 + 중복만 보기 한 줄 */
+/* 상조팀장 목록 — 한 줄: 등록 목록 | 중복만 보기 | 검색창 (같은 높이로 정렬) */
 .leader-filter-row {
   display: flex;
   flex-wrap: nowrap;
@@ -2406,22 +2406,33 @@ th {
   margin-bottom: 1.5rem;
 }
 
-.leader-filter-row input[type="search"] {
-  flex: 1 1 auto;
-  min-width: 0;
-  max-width: 30rem;
+.leader-filter-title {
+  flex: 0 0 auto;
+  margin: 0;
+  white-space: nowrap;
+  height: 2.75rem;
+  line-height: 2.75rem;
 }
 
 .leader-filter-check {
   flex: 0 0 auto;
   margin: 0;
+  padding-bottom: 0;
   white-space: nowrap;
+  height: 2.75rem;
+  line-height: 2.75rem;
 }
 
-.leader-filter-title {
-  flex: 0 0 auto;
-  margin: 0;
-  white-space: nowrap;
+.leader-search-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: 30rem;
+  height: 2.75rem;
+  border: 1px solid var(--line);
+  border-radius: 0.8rem;
+  padding: 0 1rem;
+  background: #f7f8f7;
+  font: inherit;
 }
 
 /* 상조팀장 목록 — 중복/확인 배지 */

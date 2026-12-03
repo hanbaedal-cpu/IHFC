@@ -384,6 +384,7 @@ export default function LeaderRegisterPage() {
           </label>
           <input
             type="search"
+            className="leader-search-input"
             value={query}
             placeholder="이름·상조회사·연락처·참고 검색"
             onChange={(e) => {
