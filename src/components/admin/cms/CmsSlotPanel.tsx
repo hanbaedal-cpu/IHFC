@@ -2,7 +2,9 @@
 
 import { useState } from "react";
 import { ColorSlider } from "@/components/admin/cms/ColorSlider";
+import { FontPickerModal } from "@/components/admin/cms/FontPickerModal";
 import { GalleryPickerModal } from "@/components/admin/cms/GalleryPickerModal";
+import { fontFamilyStack } from "@/lib/font-options";
 import type { CmsSlotDef } from "@/lib/cms-slots";
 import {
   buildCmsSlotStyle,
@@ -50,6 +52,7 @@ export function CmsSlotPanel({
   extraActions,
 }: Props) {
   const [galleryOpen, setGalleryOpen] = useState(false);
+  const [fontPickerOpen, setFontPickerOpen] = useState(false);
   const active = slots.find((s) => s.id === activeSlotId) ?? slots[0];
   const activeStyle = active?.kind === "style"
     ? blockStyle
@@ -66,10 +69,8 @@ export function CmsSlotPanel({
     });
   }
 
-  function cycleFont() {
-    const next: FontFamily =
-      activeStyle.fontFamily === "noto-serif" ? "noto-sans" : "noto-serif";
-    patchActiveStyle({ fontFamily: next });
+  function pickFont(id: FontFamily) {
+    patchActiveStyle({ fontFamily: id });
   }
 
   function stepSize(delta: number) {
@@ -137,16 +138,17 @@ export function CmsSlotPanel({
           <button
             type="button"
             className="cms-slot-chip"
-            onClick={cycleFont}
-            style={{
-              fontFamily:
-                activeStyle.fontFamily === "noto-serif"
-                  ? "var(--font-display), serif"
-                  : "var(--font-body), sans-serif",
-            }}
+            onClick={() => setFontPickerOpen(true)}
+            style={{ fontFamily: fontFamilyStack(activeStyle.fontFamily) }}
           >
             글자 폰트 ({fontFamilyLabel(activeStyle.fontFamily)})
           </button>
+          <FontPickerModal
+            open={fontPickerOpen}
+            currentId={activeStyle.fontFamily}
+            onClose={() => setFontPickerOpen(false)}
+            onPick={pickFont}
+          />
           <div className="cms-slot-emphasis">
             <span>강조</span>
             <div className="cms-slot-toggle" role="group" aria-label="강조">

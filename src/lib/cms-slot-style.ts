@@ -2,6 +2,10 @@ import type { CSSProperties } from "react";
 import { z } from "zod";
 import type { FontFamily } from "@/lib/visual-style";
 import { FONT_FAMILIES } from "@/lib/visual-style";
+import {
+  fontFamilyLabel as fontOptionLabel,
+  fontFamilyStack,
+} from "@/lib/font-options";
 
 const hexColor = z
   .string()
@@ -53,10 +57,8 @@ export function buildCmsSlotStyle(
   opts?: { paddingBg?: boolean }
 ): CSSProperties {
   const out: CSSProperties = {};
-  if (style.fontFamily === "noto-serif") {
-    out.fontFamily = "var(--font-display), serif";
-  } else if (style.fontFamily === "noto-sans") {
-    out.fontFamily = "var(--font-body), sans-serif";
+  if (style.fontFamily) {
+    out.fontFamily = fontFamilyStack(style.fontFamily);
   }
   if (style.textColor) out.color = style.textColor;
   if (style.backgroundColor) {
@@ -74,5 +76,5 @@ export function buildCmsSlotStyle(
 }
 
 export function fontFamilyLabel(family: FontFamily | undefined) {
-  return family === "noto-serif" ? "명조" : "고딕";
+  return fontOptionLabel(family);
 }

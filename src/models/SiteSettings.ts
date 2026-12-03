@@ -40,7 +40,6 @@ const SiteSettingsSchema = new Schema(
     heroImageUrl: { type: String, default: "" },
     fontFamily: {
       type: String,
-      enum: ["noto-sans", "noto-serif"],
       default: "noto-sans",
     },
     fontSize: {

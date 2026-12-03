@@ -136,6 +136,20 @@ html[data-locale="zh"] textarea::placeholder {
   font-family: var(--font-zh-serif), "Noto Serif SC", "Songti SC", serif !important;
 }
 
+/* 영어: CMS에서 선택한 서체와 연동하지 않고 Times New Roman만 사용 */
+html[data-locale="en"] body {
+  font-family: "Times New Roman", Times, serif;
+  font-synthesis: none;
+}
+
+html[data-locale="en"] body :where(h1, h2, h3, h4, h5, h6, p, span, li, a, button, label, input, textarea, select, td, th, strong, em, small, div) {
+  font-family: "Times New Roman", Times, serif !important;
+}
+
+html[data-locale="en"] [style*="font-family"] {
+  font-family: "Times New Roman", Times, serif !important;
+}
+
 html[data-locale="zh"] :where(.rd-title, .rd-label, .about-title, .loc-title) {
   font-weight: 600 !important;
 }
@@ -1965,6 +1979,86 @@ th {
 .cms-gallery-modal-head h3 {
   margin: 0;
   font-size: 1.05rem;
+}
+
+/* 글자 폰트 선택 모달 */
+.font-picker-backdrop {
+  z-index: 1300;
+}
+
+.font-picker-modal {
+  width: min(28rem, 100%);
+}
+
+.font-picker-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.font-picker-head h3 {
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+.font-picker-note {
+  margin: 0.5rem 0 0;
+  font-size: 0.8rem;
+  line-height: 1.55;
+  color: var(--muted);
+}
+
+.font-picker-list {
+  list-style: none;
+  margin: 0.85rem 0 0;
+  padding: 0;
+  display: grid;
+  gap: 0.4rem;
+}
+
+.font-picker-item {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+  width: 100%;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  background: #fff;
+  text-align: left;
+  cursor: pointer;
+  font: inherit;
+}
+
+.font-picker-item:hover {
+  border-color: var(--green-700);
+}
+
+.font-picker-item.is-selected {
+  border: 2px solid var(--green-900);
+  background: #eef4f0;
+}
+
+.font-picker-preview {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.font-picker-sample {
+  font-size: 0.82rem;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.font-picker-check {
+  margin-left: auto;
+  color: var(--green-900);
+  font-weight: 800;
 }
 
 .cms-gallery-modal-head p {

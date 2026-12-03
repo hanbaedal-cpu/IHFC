@@ -1,10 +1,16 @@
 import type { CSSProperties } from "react";
 import { z } from "zod";
+import { FONT_FAMILY_IDS, fontFamilyStack } from "@/lib/font-options";
 
-export const FONT_FAMILIES = ["noto-sans", "noto-serif"] as const;
+export const FONT_FAMILIES = FONT_FAMILY_IDS as unknown as readonly [
+  "noto-sans",
+  "noto-serif",
+  string,
+  ...string[]
+];
 export const FONT_SIZES = ["sm", "md", "lg", "xl"] as const;
 
-export type FontFamily = (typeof FONT_FAMILIES)[number];
+export type FontFamily = string;
 export type FontSize = (typeof FONT_SIZES)[number];
 
 export type VisualStyle = {
@@ -72,8 +78,8 @@ const FONT_SIZE_REM: Record<FontSize, string> = {
 
 export function buildVisualStyle(style: Partial<VisualStyle>): CSSProperties {
   const out: CSSProperties = {};
-  if (style.fontFamily === "noto-serif") {
-    out.fontFamily = "var(--font-display), serif";
+  if (style.fontFamily) {
+    out.fontFamily = fontFamilyStack(style.fontFamily);
   }
   if (style.textColor) out.color = style.textColor;
   if (style.backgroundColor) out.backgroundColor = style.backgroundColor;

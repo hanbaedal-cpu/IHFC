@@ -1,6 +1,7 @@
 "use client";
 
 import { ColorSlider } from "@/components/admin/cms/ColorSlider";
+import { FONT_OPTIONS } from "@/lib/font-options";
 import {
   DEFAULT_VISUAL_STYLE,
   FONT_SIZES,
@@ -40,8 +41,11 @@ export function VisualStyleToolbar({
               })
             }
           >
-            <option value="noto-sans">본문 고딕 (Noto Sans)</option>
-            <option value="noto-serif">제목 명조 (Noto Serif)</option>
+            {FONT_OPTIONS.map((option) => (
+              <option key={option.id} value={option.id}>
+                {option.label}
+              </option>
+            ))}
           </select>
         </div>
         <div className="field">
