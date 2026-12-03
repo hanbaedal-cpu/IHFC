@@ -184,6 +184,16 @@ export function SiteHeader({
                     className={`rd-staff-dropdown${siteManageOpen ? " is-open" : ""}`}
                     onMouseEnter={openSiteManage}
                     onMouseLeave={scheduleCloseSiteManage}
+                    onBlur={(e) => {
+                      /* 키보드 포커스가 드롭다운 밖으로 나가면 닫기 */
+                      if (
+                        !e.currentTarget.contains(
+                          e.relatedTarget as Node | null
+                        )
+                      ) {
+                        setSiteManageOpen(false);
+                      }
+                    }}
                   >
                     <button
                       type="button"

@@ -418,8 +418,8 @@
   box-shadow: 0 12px 32px rgba(28, 42, 35, 0.14);
 }
 
-.rd-staff-dropdown:hover .rd-staff-dropdown-menu,
-.rd-staff-dropdown:focus-within .rd-staff-dropdown-menu,
+/* 메뉴 표시 제어는 React 상태(is-open)가 유일한 기준
+   (:hover/:focus-within CSS 표시를 두면 서브메뉴 클릭 후에도 박스가 보임) */
 .rd-staff-dropdown.is-open .rd-staff-dropdown-menu {
   display: block;
 }
