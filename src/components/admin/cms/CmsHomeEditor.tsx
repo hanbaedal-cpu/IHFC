@@ -369,6 +369,7 @@ export function CmsHomeEditor() {
                 </p>
                 <div className="admin-visual-consult-fields">
                   <div className="admin-visual-consult-row">
+                    <span className="admin-visual-consult-label">이름</span>
                     <span
                       className={slotClass("consultName", "admin-visual-consult-input")}
                       data-slot="consultName"
@@ -377,11 +378,10 @@ export function CmsHomeEditor() {
                       style={slotStyle("consultName")}
                       onClick={selectSlot("consultName")}
                       onKeyDown={slotKeyDown("consultName")}
-                    >
-                      {settings.consultName}
-                    </span>
+                    />
                   </div>
                   <div className="admin-visual-consult-row">
+                    <span className="admin-visual-consult-label">연락처</span>
                     <span
                       className={slotClass("consultPhone", "admin-visual-consult-input")}
                       data-slot="consultPhone"
@@ -390,9 +390,7 @@ export function CmsHomeEditor() {
                       style={slotStyle("consultPhone")}
                       onClick={selectSlot("consultPhone")}
                       onKeyDown={slotKeyDown("consultPhone")}
-                    >
-                      {settings.consultPhone}
-                    </span>
+                    />
                   </div>
                   <div className="admin-visual-consult-agree" aria-hidden="true">
                     <span className="admin-visual-consult-check" />

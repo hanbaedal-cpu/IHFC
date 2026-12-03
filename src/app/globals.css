@@ -1507,11 +1507,22 @@ th {
 
 .admin-visual-consult-row {
   margin: 0 0.7rem 0 2.4rem;
+  display: flex;
+  align-items: center;
+}
+
+.admin-visual-consult-label {
+  flex: none;
+  width: 3.2rem;
+  font-size: 0.92rem;
+  color: var(--rd-text, #1a3026);
+  white-space: nowrap;
 }
 
 .admin-visual-consult-input {
   display: block;
   width: 70%;
+  margin-left: 4rem;
   box-sizing: border-box;
   min-height: 1.15rem;
   border: 1.5px solid var(--rd-primary, #1f4a3c);

@@ -105,11 +105,11 @@ export function ConsultationForm({
       )}
       <form onSubmit={onSubmit}>
         <div className="rd-consult-row">
+          <label htmlFor="rd-consult-name">{labels.nameLabel || "이름"}</label>
           <input
             id="rd-consult-name"
             value={name}
             onChange={(e) => setName(e.target.value)}
-            placeholder={labels.nameLabel || "이름"}
             aria-label={labels.nameLabel || "이름"}
             required
             type="text"
@@ -117,11 +117,11 @@ export function ConsultationForm({
           />
         </div>
         <div className="rd-consult-row">
+          <label htmlFor="rd-consult-phone">{labels.phoneLabel || "연락처"}</label>
           <input
             id="rd-consult-phone"
             value={phoneValue}
             onChange={(e) => setPhoneValue(e.target.value)}
-            placeholder={labels.phoneLabel || "연락처"}
             aria-label={labels.phoneLabel || "연락처"}
             required
             type="tel"

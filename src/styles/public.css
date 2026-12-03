@@ -765,6 +765,7 @@
 .rd-consult input[type="tel"] {
   width: 70%;
   max-width: 70%;
+  margin-left: 4rem;
   box-sizing: border-box;
   border: 1.5px solid var(--rd-primary);
   border-radius: 0.5rem;
@@ -774,12 +775,6 @@
   padding-left: 0.3rem;
   text-align: left;
   font-size: 1rem;
-}
-
-.rd-consult input[type="text"]::placeholder,
-.rd-consult input[type="tel"]::placeholder {
-  color: var(--rd-text);
-  opacity: 1;
 }
 
 .rd-consult input[type="text"]:focus,
@@ -816,8 +811,18 @@
 
 /* 라벨(왼쪽) + 입력 박스(오른쪽) 행 */
 .rd-consult-row {
-  /* 이미지 실측: 상자 왼쪽은 글자 시작선에서 약 2.4rem 안쪽, 오른쪽은 약 0.7rem 안쪽 */
   margin: 0 0.7rem 0 2.4rem;
+  display: flex;
+  align-items: center;
+}
+
+.rd-consult-row label {
+  /* 이름/연락처를 상자 밖에 왼쪽으로 표시 (박스가 정렬되도록 폭 고정) */
+  flex: none;
+  width: 3.2rem;
+  font-size: 0.92rem;
+  color: var(--rd-text);
+  white-space: nowrap;
 }
 
 /* 동의 체크박스: 원형 */
