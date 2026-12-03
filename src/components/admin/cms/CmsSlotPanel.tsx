@@ -134,7 +134,17 @@ export function CmsSlotPanel({
 
       {showStyle && (
         <>
-          <button type="button" className="cms-slot-chip" onClick={cycleFont}>
+          <button
+            type="button"
+            className="cms-slot-chip"
+            onClick={cycleFont}
+            style={{
+              fontFamily:
+                activeStyle.fontFamily === "noto-serif"
+                  ? "var(--font-display), serif"
+                  : "var(--font-body), sans-serif",
+            }}
+          >
             글자 폰트 ({fontFamilyLabel(activeStyle.fontFamily)})
           </button>
           <div className="cms-slot-size">
