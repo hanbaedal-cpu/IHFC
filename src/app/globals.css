@@ -43,50 +43,25 @@ body {
   line-height: 1.65;
 }
 
-/* 중국어: 명조·고딕 혼용 방지, Noto Sans SC 단일 적용 */
+/* 중국어: 한자 전부 명조(Noto Serif SC) — 고딕·한글 명조 CMS 스타일 덮어씀 */
 html[data-locale="zh"] {
-  --font-body: var(--font-zh-sc);
-  --font-display: var(--font-zh-sc);
+  --font-body: var(--font-zh-serif);
+  --font-display: var(--font-zh-serif);
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
 }
 
 html[data-locale="zh"] body {
-  font-family: var(--font-zh-sc), "Noto Sans SC", "PingFang SC", "Microsoft YaHei",
-    sans-serif;
+  font-family: var(--font-zh-serif), "Noto Serif SC", "Songti SC", "STSong", serif;
+  font-weight: 400;
 }
 
-html[data-locale="zh"]
-  body
-  :where(
-    h1,
-    h2,
-    h3,
-    h4,
-    h5,
-    h6,
-    p,
-    span,
-    li,
-    a,
-    button,
-    label,
-    input,
-    textarea,
-    td,
-    th,
-    strong,
-    em
-  ) {
+html[data-locale="zh"] body :where(h1, h2, h3, h4, h5, h6, p, span, li, a, button, label, input, textarea, td, th, strong, em) {
   font-family: inherit;
 }
 
 html[data-locale="zh"] [style*="font-family"] {
-  font-family: var(--font-zh-sc), "Noto Sans SC", "PingFang SC", sans-serif !important;
-}
-
-/* Noto Sans SC는 800 미제공 → 합성 볼드로 글자마다 틀어짐 방지 */
-html[data-locale="zh"] {
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
+  font-family: var(--font-zh-serif), "Noto Serif SC", "Songti SC", serif !important;
 }
 
 html[data-locale="zh"] :is(
@@ -94,38 +69,41 @@ html[data-locale="zh"] :is(
     .rd-label,
     .rd-eyebrow,
     .rd-hero-title,
+    .rd-hero-text,
+    .rd-lead,
     .about-title,
+    .about-body,
     .about-stat strong,
+    .about-stat span,
     .loc-title,
     .loc-card-title,
     .loc-address-title,
+    .rd-consult,
     h1,
     h2,
     h3
   ) {
-  font-family: var(--font-zh-sc), "Noto Sans SC", "PingFang SC", sans-serif !important;
+  font-family: var(--font-zh-serif), "Noto Serif SC", "Songti SC", serif !important;
   font-synthesis: none;
 }
 
-html[data-locale="zh"] :where(.rd-title, .rd-label, .about-title) {
-  font-weight: 700 !important;
+html[data-locale="zh"] :where(.rd-title, .rd-label, .about-title, .loc-title) {
+  font-weight: 600 !important;
 }
 
 html[data-locale="zh"] .rd-hero-title {
-  font-weight: 500 !important;
+  font-weight: 600 !important;
 }
 
 html[data-locale="zh"] .rd-eyebrow,
 html[data-locale="zh"] .about-stat strong {
-  font-weight: 700 !important;
+  font-weight: 600 !important;
 }
 
 html[data-locale="zh"] .about-stat span,
 html[data-locale="zh"] .rd-lead,
-html[data-locale="zh"] .rd-hero-text,
-html[data-locale="zh"] body {
-  font-weight: 400;
-  font-synthesis: none;
+html[data-locale="zh"] .rd-hero-text {
+  font-weight: 400 !important;
 }
 
 a {

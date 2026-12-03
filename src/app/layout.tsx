@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Noto_Sans_KR, Noto_Sans_SC, Noto_Serif_KR } from "next/font/google";
+import { Noto_Sans_KR, Noto_Serif_KR, Noto_Serif_SC } from "next/font/google";
 import { VisitTracker } from "@/components/home/VisitTracker";
 import { getLocale } from "@/lib/i18n/locale";
 import "./globals.css";
@@ -17,11 +17,11 @@ const displayFont = Noto_Serif_KR({
   weight: ["500", "600", "700"],
 });
 
-/** 중국어(간체) 공개 페이지: 제목·본문 동일 고딕 */
-const zhFont = Noto_Sans_SC({
-  variable: "--font-zh-sc",
+/** 중국어(간체): 제목·본문·강조 모두 명조(Noto Serif SC) */
+const zhFont = Noto_Serif_SC({
+  variable: "--font-zh-serif",
   subsets: ["latin", "chinese-simplified"],
-  weight: ["300", "400", "500", "700", "900"],
+  weight: ["400", "500", "600", "700"],
 });
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://ichfuneral.com";
