@@ -13,6 +13,8 @@ export type VisualStyle = {
   textColor: string;
   backgroundColor: string;
   imageUrl: string;
+  /** 강조(굵게) 여부 */
+  emphasis: boolean;
 };
 
 export const DEFAULT_VISUAL_STYLE: VisualStyle = {
@@ -21,6 +23,7 @@ export const DEFAULT_VISUAL_STYLE: VisualStyle = {
   textColor: "",
   backgroundColor: "",
   imageUrl: "",
+  emphasis: false,
 };
 
 const hexColor = z
@@ -34,6 +37,7 @@ export const visualStyleZodShape = {
   textColor: hexColor.optional(),
   backgroundColor: hexColor.optional(),
   imageUrl: z.string().max(2000).optional(),
+  emphasis: z.boolean().optional(),
 };
 
 export const heroImageUrlZod = z.string().max(2000).optional();
@@ -55,6 +59,7 @@ export function pickVisualStyle(
     backgroundColor:
       typeof source.backgroundColor === "string" ? source.backgroundColor : "",
     imageUrl: typeof source.imageUrl === "string" ? source.imageUrl : "",
+    emphasis: source.emphasis === true,
   };
 }
 
@@ -75,5 +80,6 @@ export function buildVisualStyle(style: Partial<VisualStyle>): CSSProperties {
   if (style.fontSize && FONT_SIZE_REM[style.fontSize]) {
     out.fontSize = FONT_SIZE_REM[style.fontSize];
   }
+  if (style.emphasis) out.fontWeight = 700;
   return out;
 }

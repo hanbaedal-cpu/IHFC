@@ -76,6 +76,7 @@ export function CmsPageEditor({ pageKey }: { pageKey: PageKey }) {
       fontSizePercent: form.fontSizePercent,
       textColor: visual.textColor,
       backgroundColor: visual.backgroundColor,
+      emphasis: visual.emphasis,
     }),
     [visual, form.fontSizePercent]
   );
@@ -325,6 +326,7 @@ export function CmsPageEditor({ pageKey }: { pageKey: PageKey }) {
               fontFamily: next.fontFamily ?? v.fontFamily,
               textColor: next.textColor ?? v.textColor,
               backgroundColor: next.backgroundColor ?? v.backgroundColor,
+              emphasis: next.emphasis ?? v.emphasis,
             }));
             setForm((f) => ({
               ...f,

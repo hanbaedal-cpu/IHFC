@@ -28,6 +28,7 @@ type Settings = {
   fontSize: string;
   textColor: string;
   backgroundColor: string;
+  emphasis: boolean;
   fontSizePercent: number;
   slotStyles: Record<string, CmsSlotStyle>;
 };
@@ -42,6 +43,7 @@ const empty: Settings = {
   fontSize: "md",
   textColor: "",
   backgroundColor: "",
+  emphasis: false,
   fontSizePercent: 100,
   slotStyles: {},
 };
@@ -68,6 +70,7 @@ export function CmsHomeEditor() {
           fontSize: raw.fontSize || "md",
           textColor: raw.textColor || "",
           backgroundColor: raw.backgroundColor || "",
+          emphasis: raw.emphasis === true,
           fontSizePercent:
             typeof raw.fontSizePercent === "number" ? raw.fontSizePercent : 100,
           slotStyles: pickSlotStyles(raw as Record<string, unknown>),
@@ -94,6 +97,7 @@ export function CmsHomeEditor() {
       fontSizePercent: settings.fontSizePercent,
       textColor: settings.textColor,
       backgroundColor: settings.backgroundColor,
+      emphasis: settings.emphasis,
     }),
     [settings]
   );
@@ -126,6 +130,7 @@ export function CmsHomeEditor() {
         fontSize: settings.fontSize,
         textColor: settings.textColor,
         backgroundColor: settings.backgroundColor,
+        emphasis: settings.emphasis,
         fontSizePercent: settings.fontSizePercent,
         slotStyles: settings.slotStyles,
       }),
@@ -291,6 +296,7 @@ export function CmsHomeEditor() {
               fontSizePercent: next.fontSizePercent ?? s.fontSizePercent,
               textColor: next.textColor ?? s.textColor,
               backgroundColor: next.backgroundColor ?? s.backgroundColor,
+              emphasis: next.emphasis ?? s.emphasis,
             }))
           }
           onSave={save}

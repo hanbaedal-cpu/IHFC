@@ -57,6 +57,7 @@ export async function PUT(request: Request) {
           ...(body.backgroundColor !== undefined && {
             backgroundColor: body.backgroundColor,
           }),
+          ...(body.emphasis !== undefined && { emphasis: body.emphasis }),
           ...(body.imageUrl !== undefined && { imageUrl: body.imageUrl }),
           ...(body.fontSizePercent !== undefined && {
             fontSizePercent: body.fontSizePercent,

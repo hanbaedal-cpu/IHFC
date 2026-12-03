@@ -147,6 +147,27 @@ export function CmsSlotPanel({
           >
             글자 폰트 ({fontFamilyLabel(activeStyle.fontFamily)})
           </button>
+          <div className="cms-slot-emphasis">
+            <span>강조</span>
+            <div className="cms-slot-toggle" role="group" aria-label="강조">
+              <button
+                type="button"
+                className={activeStyle.emphasis ? "" : "is-active"}
+                aria-pressed={!activeStyle.emphasis}
+                onClick={() => patchActiveStyle({ emphasis: false })}
+              >
+                보통
+              </button>
+              <button
+                type="button"
+                className={activeStyle.emphasis ? "is-active" : ""}
+                aria-pressed={!!activeStyle.emphasis}
+                onClick={() => patchActiveStyle({ emphasis: true })}
+              >
+                강조
+              </button>
+            </div>
+          </div>
           <div className="cms-slot-size">
             <span>글자 크기</span>
             <div className="cms-slot-size-step">

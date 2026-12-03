@@ -13,6 +13,8 @@ export type CmsSlotStyle = {
   fontSizePercent?: number;
   textColor?: string;
   backgroundColor?: string;
+  /** 강조(굵게) 여부 */
+  emphasis?: boolean;
 };
 
 export const cmsSlotStyleZod = z.object({
@@ -20,6 +22,7 @@ export const cmsSlotStyleZod = z.object({
   fontSizePercent: z.number().min(50).max(200).optional(),
   textColor: hexColor.optional(),
   backgroundColor: hexColor.optional(),
+  emphasis: z.boolean().optional(),
 });
 
 export const cmsSlotStylesZod = z.record(z.string(), cmsSlotStyleZod).optional();
@@ -66,6 +69,7 @@ export function buildCmsSlotStyle(
   if (style.fontSizePercent && style.fontSizePercent !== 100) {
     out.fontSize = `${style.fontSizePercent}%`;
   }
+  if (style.emphasis) out.fontWeight = 700;
   return out;
 }
 
