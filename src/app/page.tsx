@@ -180,6 +180,8 @@ export default async function HomePage() {
                   locale,
                   "consult.phone"
                 ),
+                nameLabel: t(locale, "consult.nameLabel"),
+                phoneLabel: t(locale, "consult.phoneLabel"),
                 agree: t(locale, "consult.agree"),
                 submit: pickLocalizedField(
                   settingsPlain,

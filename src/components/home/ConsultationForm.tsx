@@ -9,6 +9,8 @@ type Labels = {
   lead: string;
   name: string;
   phone: string;
+  nameLabel?: string;
+  phoneLabel?: string;
   agree: string;
   submit: string;
   submitting: string;
@@ -89,21 +91,29 @@ export function ConsultationForm({
         </div>
       )}
       <form onSubmit={onSubmit}>
-        <input
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-          placeholder={labels.name}
-          required
-          type="text"
-        />
-        <input
-          value={phoneValue}
-          onChange={(e) => setPhoneValue(e.target.value)}
-          placeholder={labels.phone}
-          required
-          type="tel"
-        />
-        <label>
+        <div className="rd-consult-row">
+          <label htmlFor="rd-consult-name">{labels.nameLabel || "이름"}</label>
+          <input
+            id="rd-consult-name"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            placeholder={labels.name}
+            required
+            type="text"
+          />
+        </div>
+        <div className="rd-consult-row">
+          <label htmlFor="rd-consult-phone">{labels.phoneLabel || "연락처"}</label>
+          <input
+            id="rd-consult-phone"
+            value={phoneValue}
+            onChange={(e) => setPhoneValue(e.target.value)}
+            placeholder={labels.phone}
+            required
+            type="tel"
+          />
+        </div>
+        <label className="rd-consult-agree">
           <input
             type="checkbox"
             checked={agreed}
@@ -112,8 +122,8 @@ export function ConsultationForm({
           />
           <span>{labels.agree}</span>
         </label>
-        <button type="submit" disabled={loading}>
-          {loading ? labels.submitting : `${labels.submit.replace("→", "").trim()} →`}
+        <button type="submit" className="rd-consult-submit" disabled={loading}>
+          {loading ? labels.submitting : `${labels.submit.replace("→", "").trim()} ➜`}
         </button>
       </form>
       <span className="sr-only">{locale}</span>
