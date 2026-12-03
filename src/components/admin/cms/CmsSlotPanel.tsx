@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { ColorSlider } from "@/components/admin/cms/ColorSlider";
 import { GalleryPickerModal } from "@/components/admin/cms/GalleryPickerModal";
 import type { CmsSlotDef } from "@/lib/cms-slots";
 import {
@@ -78,8 +79,6 @@ export function CmsSlotPanel({
   }
 
   const percent = activeStyle.fontSizePercent ?? 100;
-  const textColorPicker = activeStyle.textColor || "#ffffff";
-  const bgPicker = activeStyle.backgroundColor || "#ffffff";
 
   const showText = active?.kind === "text";
   const showImage = active?.kind === "image";
@@ -152,19 +151,17 @@ export function CmsSlotPanel({
           </div>
           <div className="field cms-slot-color">
             <label>글자 색</label>
-            <input
-              type="color"
-              value={textColorPicker}
-              onChange={(e) => patchActiveStyle({ textColor: e.target.value })}
+            <ColorSlider
+              value={activeStyle.textColor || ""}
+              onChange={(hex) => patchActiveStyle({ textColor: hex })}
             />
           </div>
           <div className="field cms-slot-color">
             <label>배경색</label>
-            <input
-              type="color"
-              value={bgPicker}
-              onChange={(e) =>
-                patchActiveStyle({ backgroundColor: e.target.value })
+            <ColorSlider
+              value={activeStyle.backgroundColor || ""}
+              onChange={(hex) =>
+                patchActiveStyle({ backgroundColor: hex })
               }
             />
             <button

@@ -1,5 +1,6 @@
 "use client";
 
+import { ColorSlider } from "@/components/admin/cms/ColorSlider";
 import {
   DEFAULT_VISUAL_STYLE,
   FONT_SIZES,
@@ -21,8 +22,8 @@ export function VisualStyleToolbar({
     onChange({ ...value, ...partial });
   }
 
-  const textPicker = value.textColor || "#2c3b35";
-  const bgPicker = value.backgroundColor || "#f4f6f2";
+  const textPicker = value.textColor || "";
+  const bgPicker = value.backgroundColor || "";
 
   return (
     <div className="panel visual-style-toolbar">
@@ -68,11 +69,10 @@ export function VisualStyleToolbar({
         <div className="field">
           <label htmlFor="vs-text-color">글자 색</label>
           <div className="visual-style-color-row">
-            <input
+            <ColorSlider
               id="vs-text-color"
-              type="color"
               value={textPicker}
-              onChange={(e) => patch({ textColor: e.target.value })}
+              onChange={(hex) => patch({ textColor: hex })}
             />
             <button
               type="button"
@@ -86,11 +86,10 @@ export function VisualStyleToolbar({
         <div className="field">
           <label htmlFor="vs-bg-color">배경 색</label>
           <div className="visual-style-color-row">
-            <input
+            <ColorSlider
               id="vs-bg-color"
-              type="color"
               value={bgPicker}
-              onChange={(e) => patch({ backgroundColor: e.target.value })}
+              onChange={(hex) => patch({ backgroundColor: hex })}
             />
             <button
               type="button"
