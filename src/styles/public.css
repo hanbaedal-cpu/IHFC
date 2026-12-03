@@ -78,6 +78,8 @@
   font-weight: 800;
   color: var(--rd-text);
   line-height: 1.25;
+  /* 제목: Enter 줄바꿈(\n)을 화면에 그대로 표시 */
+  white-space: pre-line;
 }
 
 .rd-lead {
@@ -728,6 +730,8 @@
   margin: 0.45rem 0 0;
   font-size: 1.5rem;
   color: var(--rd-text);
+  /* 상담 제목: Enter 줄바꿈(\n)을 화면에 그대로 표시 */
+  white-space: pre-line;
 }
 
 .rd-consult p,
@@ -1319,6 +1323,8 @@
   font-weight: 800;
   color: var(--rd-text);
   line-height: 1.25;
+  /* 제목: Enter 줄바꿈(\n)을 화면에 그대로 표시 */
+  white-space: pre-line;
 }
 
 .loc-lead {
@@ -1327,6 +1333,8 @@
   font-size: 1rem;
   line-height: 1.7;
   max-width: 40rem;
+  /* 설명: Enter 줄바꿈(\n)을 화면에 그대로 표시 */
+  white-space: pre-line;
 }
 
 .loc-consult {

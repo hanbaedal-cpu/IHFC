@@ -24,7 +24,7 @@ export const HOME_CMS_SLOTS: CmsSlotDef[] = [
   },
   { id: "phone", label: "상담 전화", kind: "text", field: "phone" },
   { id: "consultLabel", label: "상담 라벨", kind: "text", field: "consultLabel" },
-  { id: "consultTitle", label: "상담 제목", kind: "text", field: "consultTitle" },
+  { id: "consultTitle", label: "상담 제목", kind: "text", field: "consultTitle", multiline: true },
   {
     id: "consultLead",
     label: "상담 설명",
@@ -42,8 +42,8 @@ export const HOME_CMS_SLOTS: CmsSlotDef[] = [
 
 export const PAGE_CMS_SLOTS: CmsSlotDef[] = [
   { id: "pageImage", label: "대표 이미지", kind: "image", field: "imageUrl" },
-  { id: "title", label: "제목", kind: "text", field: "title" },
-  { id: "subtitle", label: "부제", kind: "text", field: "subtitle" },
+  { id: "title", label: "제목", kind: "text", field: "title", multiline: true },
+  { id: "subtitle", label: "부제", kind: "text", field: "subtitle", multiline: true },
   { id: "body", label: "본문", kind: "text", field: "body", multiline: true },
   { id: "textBlock", label: "본문 영역 스타일", kind: "style", styleKey: "textBlock" },
 ];
