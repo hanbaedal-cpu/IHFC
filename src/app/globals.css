@@ -1526,7 +1526,7 @@ th {
   border-bottom: 1.5px solid var(--rd-primary, #1f4a3c);
   border-radius: 0;
   background: transparent;
-  padding: 0.65rem 1rem;
+  padding: 0.35rem 0.2rem;
   color: #8a928c;
   font-size: 0.92rem;
 }
