@@ -312,6 +312,9 @@ export function CmsSlotPanel({
             onChange={(e) => onTextChange(e.target.value)}
             style={buildCmsSlotStyle(activeStyle)}
           />
+          {active?.multiline && (
+            <p className="cms-slot-hint">Enter를 누르면 줄바꿈됩니다.</p>
+          )}
         </div>
       )}
 

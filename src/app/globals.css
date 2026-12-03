@@ -1976,6 +1976,12 @@ th {
   min-height: 5rem;
 }
 
+.cms-slot-hint {
+  margin: 0.4rem 0 0;
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
 .cms-slot-save {
   width: 100%;
   margin-top: 1rem;

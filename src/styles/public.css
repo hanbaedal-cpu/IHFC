@@ -85,6 +85,8 @@
   color: var(--rd-text-soft);
   font-size: 1rem;
   line-height: 1.7;
+  /* 설명/본문: Enter 줄바꿈(\n)을 화면에 그대로 표시 (제목과 동일) */
+  white-space: pre-line;
 }
 
 .rd-section {
@@ -665,6 +667,8 @@
   font-size: 0.95rem;
   line-height: 1.85;
   word-break: keep-all;
+  /* 설명: Enter 줄바꿈(\n)을 화면에 그대로 표시 (제목과 동일) */
+  white-space: pre-line;
 }
 
 .rd-hero-cta {
@@ -737,7 +741,8 @@
 .rd-consult-lead {
   font-size: 0.84rem;
   line-height: 1.45;
-  white-space: nowrap;
+  /* 설명: Enter 줄바꿈(\n)을 화면에 그대로 표시 (제목과 동일) */
+  white-space: pre-line;
 }
 
 .rd-consult form {
