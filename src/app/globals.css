@@ -83,6 +83,51 @@ html[data-locale="zh"] [style*="font-family"] {
   font-family: var(--font-zh-sc), "Noto Sans SC", "PingFang SC", sans-serif !important;
 }
 
+/* Noto Sans SC는 800 미제공 → 합성 볼드로 글자마다 틀어짐 방지 */
+html[data-locale="zh"] {
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+}
+
+html[data-locale="zh"] :is(
+    .rd-title,
+    .rd-label,
+    .rd-eyebrow,
+    .rd-hero-title,
+    .about-title,
+    .about-stat strong,
+    .loc-title,
+    .loc-card-title,
+    .loc-address-title,
+    h1,
+    h2,
+    h3
+  ) {
+  font-family: var(--font-zh-sc), "Noto Sans SC", "PingFang SC", sans-serif !important;
+  font-synthesis: none;
+}
+
+html[data-locale="zh"] :where(.rd-title, .rd-label, .about-title) {
+  font-weight: 700 !important;
+}
+
+html[data-locale="zh"] .rd-hero-title {
+  font-weight: 500 !important;
+}
+
+html[data-locale="zh"] .rd-eyebrow,
+html[data-locale="zh"] .about-stat strong {
+  font-weight: 700 !important;
+}
+
+html[data-locale="zh"] .about-stat span,
+html[data-locale="zh"] .rd-lead,
+html[data-locale="zh"] .rd-hero-text,
+html[data-locale="zh"] body {
+  font-weight: 400;
+  font-synthesis: none;
+}
+
 a {
   color: inherit;
   text-decoration: none;
