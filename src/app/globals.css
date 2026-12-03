@@ -1506,7 +1506,7 @@ th {
 }
 
 .admin-visual-consult-row {
-  margin: 0 0.7rem 0 2.4rem;
+  margin: 0 0.7rem 0 0;
   display: flex;
   align-items: center;
 }
