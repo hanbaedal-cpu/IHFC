@@ -139,7 +139,7 @@ export default async function LocationPage() {
   const addressLine2 = t(locale, "location.addressLine2");
   const displaySiteName = publicSiteName(locale, settings.siteName);
   const fullAddress = publicAddress(locale, settings.address);
-  const { embed: googleEmbed, open: googleMap } = googleMapsUrls(locale);
+  const { open: googleMap } = googleMapsUrls(locale);
   const lead = page.body || t(locale, "location.lead");
   const pageRecord = pageRaw as unknown as Record<string, unknown>;
   const textStyle = pageTextBlockStyle(pageRecord);
@@ -222,12 +222,12 @@ export default async function LocationPage() {
                 >
                   {t(locale, "location.openMap")}
                 </a>
-                <iframe
-                  title={t(locale, "location.title")}
-                  src={googleEmbed}
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  className="loc-map-img"
+                  src="/images/location-guide-map.png"
+                  alt={t(locale, "location.title")}
                   loading="lazy"
-                  referrerPolicy="no-referrer-when-downgrade"
-                  allowFullScreen
                 />
               </div>
             </div>

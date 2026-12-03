@@ -57,7 +57,7 @@ export default async function HomePage() {
   const tel = phone.replace(/\D/g, "");
   const displaySiteName = publicSiteName(locale, settings.siteName);
   const address = publicAddress(locale, settings.address);
-  const { embed: googleEmbed, open: googleMap } = googleMapsUrls(locale);
+  const { open: googleMap } = googleMapsUrls(locale);
   const heroImg =
     (typeof settingsRaw.heroImageUrl === "string" && settingsRaw.heroImageUrl) ||
     HERO_IMAGE;
@@ -370,12 +370,12 @@ export default async function HomePage() {
                 >
                   {t(locale, "location.openMap")}
                 </a>
-                <iframe
-                  title={t(locale, "location.title")}
-                  src={googleEmbed}
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  className="loc-map-img"
+                  src="/images/location-guide-map.png"
+                  alt={t(locale, "location.title")}
                   loading="lazy"
-                  referrerPolicy="no-referrer-when-downgrade"
-                  allowFullScreen
                 />
               </div>
             </div>
