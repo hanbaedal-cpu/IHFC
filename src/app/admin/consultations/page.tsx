@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { formatPhone } from "@/lib/utils";
 import { formatKstDateTime } from "@/lib/time";
 
@@ -15,7 +15,6 @@ type Item = {
 
 export default function ConsultationsPage() {
   const [items, setItems] = useState<Item[]>([]);
-  const [selected, setSelected] = useState<string[]>([]);
   const [message, setMessage] = useState("");
 
   async function load() {
@@ -28,8 +27,6 @@ export default function ConsultationsPage() {
     load();
   }, []);
 
-  const allIds = useMemo(() => items.map((i) => i._id), [items]);
-
   async function updateStatus(id: string, status: Item["status"]) {
     await fetch("/api/consultations", {
       method: "PATCH",
@@ -39,46 +36,14 @@ export default function ConsultationsPage() {
     load();
   }
 
-  function toggle(id: string) {
-    setSelected((prev) =>
-      prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]
-    );
-  }
-
-  function goSms() {
-    const ids = selected.join(",");
-    window.location.href = `/admin/sms?ids=${ids}`;
-  }
-
   return (
     <div>
       <h1>상담 신청 리스트</h1>
-      <div className="panel inline-actions">
-        <button
-          className="btn btn-ghost"
-          type="button"
-          onClick={() => setSelected(allIds)}
-        >
-          전체 선택
-        </button>
-        <button className="btn btn-ghost" type="button" onClick={() => setSelected([])}>
-          선택 해제
-        </button>
-        <button
-          className="btn btn-primary"
-          type="button"
-          disabled={!selected.length}
-          onClick={goSms}
-        >
-          선택 건 문자 발송 ({selected.length})
-        </button>
-      </div>
       {message && <div className="msg ok">{message}</div>}
       <div className="table-wrap">
         <table>
           <thead>
             <tr>
-              <th>선택</th>
               <th>이름</th>
               <th>연락처</th>
               <th>상태</th>
@@ -89,13 +54,6 @@ export default function ConsultationsPage() {
           <tbody>
             {items.map((item) => (
               <tr key={item._id}>
-                <td>
-                  <input
-                    type="checkbox"
-                    checked={selected.includes(item._id)}
-                    onChange={() => toggle(item._id)}
-                  />
-                </td>
                 <td>{item.name}</td>
                 <td>{formatPhone(item.phone)}</td>
                 <td>

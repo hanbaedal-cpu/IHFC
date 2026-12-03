@@ -6,6 +6,11 @@ const SmsLogSchema = new Schema(
     text: { type: String, required: true },
     sentBy: { type: String, required: true },
     consultationIds: [{ type: Types.ObjectId, ref: "Consultation" }],
+    leaderIds: [{ type: Types.ObjectId, ref: "FuneralLeader" }],
+    /** SMS | MMS (이미지 없는 MMS는 LMS로 발송) */
+    kind: { type: String, enum: ["SMS", "MMS"], default: "SMS" },
+    subject: { type: String, default: "" },
+    hasImage: { type: Boolean, default: false },
     status: {
       type: String,
       enum: ["sent", "failed", "mocked"],
