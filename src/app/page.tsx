@@ -150,6 +150,14 @@ export default async function HomePage() {
               phone={phone}
               locale={locale}
               style={settingsSlotInlineStyle(settingsRecord, "consultCard")}
+              styles={{
+                label: settingsSlotInlineStyle(settingsRecord, "consultLabel"),
+                title: settingsSlotInlineStyle(settingsRecord, "consultTitle"),
+                lead: settingsSlotInlineStyle(settingsRecord, "consultLead"),
+                name: settingsSlotInlineStyle(settingsRecord, "consultName"),
+                phone: settingsSlotInlineStyle(settingsRecord, "consultPhone"),
+                submit: settingsSlotInlineStyle(settingsRecord, "consultSubmit"),
+              }}
               labels={{
                 label: pickLocalizedField(
                   settingsPlain,

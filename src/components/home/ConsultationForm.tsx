@@ -22,11 +22,20 @@ export function ConsultationForm({
   locale = "ko",
   labels,
   style,
+  styles,
 }: {
   phone?: string;
   locale?: Locale;
   labels: Labels;
   style?: React.CSSProperties;
+  styles?: {
+    label?: React.CSSProperties;
+    title?: React.CSSProperties;
+    lead?: React.CSSProperties;
+    name?: React.CSSProperties;
+    phone?: React.CSSProperties;
+    submit?: React.CSSProperties;
+  };
 }) {
   const [name, setName] = useState("");
   const [phoneValue, setPhoneValue] = useState("");
@@ -75,9 +84,13 @@ export function ConsultationForm({
 
   return (
     <div className="rd-consult" style={style}>
-      <p className="rd-label">{labels.label || "24H CONSULTATION"}</p>
-      <h2>{labels.title}</h2>
-      <p className="rd-consult-lead">{labels.lead}</p>
+      <p className="rd-label" style={styles?.label}>
+        {labels.label || "24H CONSULTATION"}
+      </p>
+      <h2 style={styles?.title}>{labels.title}</h2>
+      <p className="rd-consult-lead" style={styles?.lead}>
+        {labels.lead}
+      </p>
       {message && (
         <div
           className={`msg ${message.type} rd-consult-msg`}
@@ -99,6 +112,7 @@ export function ConsultationForm({
             onChange={(e) => setName(e.target.value)}
             required
             type="text"
+            style={styles?.name}
           />
         </div>
         <div className="rd-consult-row">
@@ -109,6 +123,7 @@ export function ConsultationForm({
             onChange={(e) => setPhoneValue(e.target.value)}
             required
             type="tel"
+            style={styles?.phone}
           />
         </div>
         <label className="rd-consult-agree">
@@ -120,7 +135,12 @@ export function ConsultationForm({
           />
           <span>{labels.agree}</span>
         </label>
-        <button type="submit" className="rd-consult-submit" disabled={loading}>
+        <button
+          type="submit"
+          className="rd-consult-submit"
+          disabled={loading}
+          style={styles?.submit}
+        >
           {loading ? labels.submitting : `${labels.submit.replace("→", "").trim()} ➜`}
         </button>
       </form>
