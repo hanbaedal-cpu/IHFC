@@ -146,15 +146,6 @@ export function CmsLocationPanel({
         >
           지도 이미지 선택
         </button>
-        <div className="field cms-slot-img-url">
-          <label>지도 이미지 주소 직접 입력</label>
-          <input
-            type="url"
-            value={mapImageUrl}
-            placeholder="https://… 또는 /images/…"
-            onChange={(e) => onMapImageChange(e.target.value)}
-          />
-        </div>
         <p className="cms-slot-hint">비어 있으면 기본 안내 지도가 표시됩니다.</p>
         <GalleryPickerModal
           open={galleryOpen}

@@ -96,15 +96,6 @@ export function CmsFacilityPanel({
             >
               갤러리에서 이미지 선택
             </button>
-            <div className="field cms-slot-img-url">
-              <label>이미지 주소 직접 입력</label>
-              <input
-                type="url"
-                value={item.image}
-                placeholder="https://… 이미지 주소"
-                onChange={(e) => onChange(index, { image: e.target.value })}
-              />
-            </div>
             <GalleryPickerModal
               open={galleryOpen}
               onClose={() => setGalleryOpen(false)}
