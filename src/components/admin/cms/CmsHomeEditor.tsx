@@ -363,7 +363,6 @@ export function CmsHomeEditor() {
                 </p>
                 <div className="admin-visual-consult-fields">
                   <div className="admin-visual-consult-row">
-                    <span className="admin-visual-consult-label">이름</span>
                     <span
                       className={slotClass("consultName", "admin-visual-consult-input")}
                       data-slot="consultName"
@@ -377,7 +376,6 @@ export function CmsHomeEditor() {
                     </span>
                   </div>
                   <div className="admin-visual-consult-row">
-                    <span className="admin-visual-consult-label">연락처</span>
                     <span
                       className={slotClass("consultPhone", "admin-visual-consult-input")}
                       data-slot="consultPhone"
@@ -401,7 +399,7 @@ export function CmsHomeEditor() {
                     style={{ textAlign: "center", ...slotStyle("consultSubmit") }}
                     onClick={selectSlot("consultSubmit")}
                   >
-                    {settings.consultSubmit} ➜
+                    {settings.consultSubmit} →
                   </button>
                 </div>
               </div>

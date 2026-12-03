@@ -1506,29 +1506,17 @@ th {
 }
 
 .admin-visual-consult-row {
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
-  padding-left: 4ch;
-}
-
-.admin-visual-consult-label {
-  flex: 0 0 3.2rem;
-  font-size: 0.92rem;
-  color: var(--rd-text, #1a3026);
+  margin-left: 1.8rem;
 }
 
 .admin-visual-consult-input {
-  flex: none;
-  width: 21ch;
-  max-width: calc(100% - 5rem);
-  min-width: 0;
+  width: 15rem;
+  max-width: 100%;
   min-height: 1.15rem;
-  border: 0;
-  border-bottom: 1.5px solid var(--rd-primary, #1f4a3c);
-  border-radius: 0;
-  background: transparent;
-  padding: 1rem 1.8rem;
+  border: 1.5px solid var(--rd-primary, #1f4a3c);
+  border-radius: 0.5rem;
+  background: #fff;
+  padding: 0.6rem 0.8rem;
   color: #8a928c;
   font-size: 0.92rem;
 }
@@ -1552,8 +1540,8 @@ th {
 
 .admin-visual-consult-submit {
   width: 100%;
-  margin-top: 0.4rem;
-  padding: 1rem 0.5rem;
+  margin-top: 3rem;
+  padding: 0.6rem 0.5rem;
   background: transparent;
   color: var(--rd-text, #1a3026);
   border: 0;

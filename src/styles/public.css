@@ -722,7 +722,7 @@
 .rd-consult {
   width: 100%;
   background: var(--rd-accent-soft);
-  padding: 1.8rem 2.2rem 2rem;
+  padding: 1rem 1.15rem 1.1rem;
   font-family: var(--font-display), serif;
 }
 
@@ -732,7 +732,7 @@
 
 .rd-consult h2 {
   margin: 0.6rem 0 0;
-  font-size: 1.35rem;
+  font-size: 1.45rem;
   font-weight: 800;
   color: var(--rd-text);
   /* 상담 제목: Enter 줄바꿈(\n)을 화면에 그대로 표시 */
@@ -743,7 +743,7 @@
 .rd-consult-lead {
   margin: 0.7rem 0 0;
   color: var(--rd-text);
-  font-size: 0.88rem;
+  font-size: 0.82rem;
   line-height: 1.55;
 }
 
@@ -755,27 +755,26 @@
 }
 
 .rd-consult form {
-  margin-top: 1.6rem;
+  margin-top: 0.9rem;
   display: grid;
-  gap: 1.1rem;
+  gap: 0.7rem;
 }
 
 .rd-consult input[type="text"],
 .rd-consult input[type="tel"] {
-  width: 100%;
-  border: 0;
-  border-bottom: 1.5px solid var(--rd-primary);
-  border-radius: 0;
-  background: transparent;
-  /* 박스 안쪽 위/아래 한 줄, 좌/우 두 글자 여백 */
-  padding: 1rem 1.8rem;
+  width: 15rem;
+  max-width: 100%;
+  border: 1.5px solid var(--rd-primary);
+  border-radius: 0.5rem;
+  background: #fff;
+  padding: 0.6rem 0.8rem;
   font-size: 0.92rem;
 }
 
 .rd-consult input[type="text"]:focus,
 .rd-consult input[type="tel"]:focus {
   outline: none;
-  border-bottom-width: 2.5px;
+  box-shadow: 0 0 0 2px rgba(31, 74, 60, 0.25);
 }
 
 .rd-consult label {
@@ -789,13 +788,13 @@
 
 .rd-consult button[type="submit"] {
   width: 100%;
-  margin-top: 0.4rem;
+  margin-top: 3rem;
   background: transparent;
   color: var(--rd-text);
   border: 0;
   font-weight: 800;
   font-size: 1rem;
-  padding: 1rem 0.5rem;
+  padding: 0.6rem 0.5rem;
   cursor: pointer;
 }
 
@@ -806,28 +805,7 @@
 
 /* 라벨(왼쪽) + 입력 박스(오른쪽) 행 */
 .rd-consult-row {
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
-  /* 라벨·입력 전체를 우측으로 이동 */
-  padding-left: 4ch;
-}
-
-.rd-consult-row label {
-  /* 두 줄의 밑줄 시작 위치가 같아지도록 라벨 폭 고정 */
-  flex: none;
-  width: 3.2rem;
-  font-size: 0.92rem;
-  color: var(--rd-text);
-  white-space: nowrap;
-}
-
-.rd-consult-row input {
-  /* 밑줄 끝을 위 설명의 '안내해'의 '해' 위치에 맞춤 (실측 21자분) */
-  flex: none;
-  width: 21ch;
-  max-width: calc(100% - 5rem);
-  min-width: 0;
+  margin-left: 1.8rem;
 }
 
 /* 동의 체크박스: 원형 */
