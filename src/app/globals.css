@@ -1522,7 +1522,7 @@ th {
 .admin-visual-consult-input {
   display: block;
   width: 70%;
-  margin-left: 4rem;
+  margin-left: 1rem;
   box-sizing: border-box;
   min-height: 1.15rem;
   border: 1.5px solid var(--rd-primary, #1f4a3c);
