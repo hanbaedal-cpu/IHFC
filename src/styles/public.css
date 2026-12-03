@@ -1476,7 +1476,7 @@
 .loc-map-open {
   position: absolute;
   top: 1rem;
-  left: 1rem;
+  left: 1.8rem;
   z-index: 2;
   display: inline-flex;
   align-items: center;
