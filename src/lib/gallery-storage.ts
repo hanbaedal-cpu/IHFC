@@ -18,7 +18,7 @@ const EXT_BY_MIME: Record<string, string> = {
 };
 
 /** 파일 앞부분(매직 바이트)으로 실제 이미지 형식을 판별합니다. */
-function sniffImageMime(buf: Buffer): string | null {
+export function sniffImageMime(buf: Buffer): string | null {
   if (buf.length >= 3 && buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff) {
     return "image/jpeg";
   }
