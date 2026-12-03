@@ -722,7 +722,8 @@
 .rd-consult {
   width: 100%;
   background: var(--rd-accent-soft);
-  padding: 1rem 1.15rem 1.1rem;
+  /* 참고 이미지 실측: 테두리 안쪽 좌우 여백 약 1.7rem, 위 약 0.75rem, 아래 약 0.9rem */
+  padding: 0.75rem 1.7rem 0.9rem;
   font-family: var(--font-display), serif;
 }
 
@@ -813,7 +814,8 @@
 
 /* 라벨(왼쪽) + 입력 박스(오른쪽) 행 */
 .rd-consult-row {
-  margin: 0 0.4rem 0 1.4rem;
+  /* 이미지 실측: 상자 왼쪽은 글자 시작선에서 약 2.4rem 안쪽, 오른쪽은 약 0.7rem 안쪽 */
+  margin: 0 0.7rem 0 2.4rem;
 }
 
 /* 동의 체크박스: 원형 */
