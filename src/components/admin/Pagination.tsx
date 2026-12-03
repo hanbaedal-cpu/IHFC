@@ -9,8 +9,10 @@ type Props = {
 };
 
 /**
- * 하단 페이지 번호: « 처음 · ‹ 이전 10 · 1 2 … 10 · 다음 10 › · 맨뒤 »
- * 숫자는 10개 단위(1~10, 11~20 …)로 묶어서 보여줍니다.
+ * 하단 페이지 번호:  «  ‹  1 2 3 … 10  11 ›  »
+ *  - « / » : 맨 처음 / 맨 뒤
+ *  - ‹ / ›  : 10페이지 단위 이동 (이동할 페이지 번호를 함께 표시, 예: "11 ›")
+ *  - 숫자는 10개 단위(1~10, 11~20 …)로 묶어서 보여줍니다.
  */
 export default function Pagination({
   page,
@@ -26,27 +28,30 @@ export default function Pagination({
   const numbers: number[] = [];
   for (let n = blockStart; n <= blockEnd; n++) numbers.push(n);
 
-  const hasPrevBlock = blockStart > 1;
-  const hasNextBlock = blockEnd < totalPages;
+  const prevTarget = blockStart > 1 ? blockStart - 1 : null;
+  const nextTarget = blockEnd < totalPages ? blockEnd + 1 : null;
 
   return (
     <nav className="admin-pager" aria-label="페이지 이동">
       <button
         type="button"
-        className="admin-pager-btn"
+        className="admin-pager-btn admin-pager-icon"
+        aria-label="맨 처음 페이지"
+        title="처음"
         disabled={current === 1}
         onClick={() => onChange(1)}
       >
-        « 처음
+        «
       </button>
       <button
         type="button"
-        className="admin-pager-btn"
-        disabled={!hasPrevBlock}
-        title={`이전 ${blockSize}페이지`}
-        onClick={() => onChange(blockStart - 1)}
+        className="admin-pager-btn admin-pager-icon"
+        aria-label={`이전 ${blockSize}페이지`}
+        title={prevTarget ? `${prevTarget}페이지로` : "이전"}
+        disabled={prevTarget === null}
+        onClick={() => prevTarget && onChange(prevTarget)}
       >
-        ‹ 이전{blockSize}
+        ‹{prevTarget ? <span className="admin-pager-target">{prevTarget}</span> : null}
       </button>
       {numbers.map((n) => (
         <button
@@ -61,20 +66,23 @@ export default function Pagination({
       ))}
       <button
         type="button"
-        className="admin-pager-btn"
-        disabled={!hasNextBlock}
-        title={`다음 ${blockSize}페이지`}
-        onClick={() => onChange(blockEnd + 1)}
+        className="admin-pager-btn admin-pager-icon"
+        aria-label={`다음 ${blockSize}페이지`}
+        title={nextTarget ? `${nextTarget}페이지로` : "다음"}
+        disabled={nextTarget === null}
+        onClick={() => nextTarget && onChange(nextTarget)}
       >
-        다음{blockSize} ›
+        {nextTarget ? <span className="admin-pager-target">{nextTarget}</span> : null}›
       </button>
       <button
         type="button"
-        className="admin-pager-btn"
+        className="admin-pager-btn admin-pager-icon"
+        aria-label="맨 뒤 페이지"
+        title="맨뒤"
         disabled={current === totalPages}
         onClick={() => onChange(totalPages)}
       >
-        맨뒤 »
+        »
       </button>
     </nav>
   );

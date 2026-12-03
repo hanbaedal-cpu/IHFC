@@ -2340,36 +2340,60 @@ th {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 0.3rem;
-  margin-top: 0.9rem;
+  align-items: center;
+  gap: 0.4rem;
+  margin-top: 1rem;
 }
 
 .admin-pager-btn {
-  min-width: 2.1rem;
-  padding: 0.35rem 0.6rem;
-  border: 1px solid rgba(26, 67, 53, 0.18);
-  border-radius: 0.5rem;
-  background: #fff;
-  color: var(--green-900);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3rem;
+  min-width: 2.6rem;
+  height: 2.6rem;
+  padding: 0 0.8rem;
+  border: 1px solid #ddd5c9;
+  border-radius: 0.8rem;
+  background: #ebe6df;
+  color: #1f1d1a;
   font: inherit;
-  font-size: 0.85rem;
+  font-size: 1rem;
+  line-height: 1;
   cursor: pointer;
 }
 
+.admin-pager-icon {
+  font-size: 1.15rem;
+}
+
+.admin-pager-target {
+  font-size: 1rem;
+}
+
 .admin-pager-btn:hover:not(:disabled):not(.is-current) {
-  background: #eef3f0;
+  background: #e0d9cf;
 }
 
 .admin-pager-btn.is-current {
-  background: var(--green-900);
-  border-color: var(--green-900);
+  background: #05305a;
+  border-color: #05305a;
   color: #fff;
   font-weight: 700;
 }
 
 .admin-pager-btn:disabled {
-  opacity: 0.4;
+  opacity: 0.45;
   cursor: default;
+}
+
+@media (max-width: 640px) {
+  .admin-pager-btn {
+    min-width: 2.2rem;
+    height: 2.3rem;
+    padding: 0 0.55rem;
+    font-size: 0.9rem;
+  }
 }
 
 /* 상조팀장 목록 — 중복/확인 배지 */
