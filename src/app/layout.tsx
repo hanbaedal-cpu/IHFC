@@ -17,10 +17,12 @@ const displayFont = Noto_Serif_KR({
   weight: ["500", "600", "700"],
 });
 
-/** 중국어(간체): 제목·본문·강조 모두 명조(Noto Serif SC) */
+/** 중국어(간체): 제목·본문·강조 모두 명조(Noto Serif SC)
+ * Next 16 타입은 SC에 latin 계열 subset만 허용한다( chinese-simplified 불가).
+ * CJK 글리프는 latin subset 로드 시에도 Google Fonts unicode-range 로 포함된다. */
 const zhFont = Noto_Serif_SC({
   variable: "--font-zh-serif",
-  subsets: ["latin", "chinese-simplified"],
+  subsets: ["latin"],
   weight: ["400", "500", "600", "700"],
 });
 
