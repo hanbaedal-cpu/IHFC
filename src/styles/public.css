@@ -767,7 +767,8 @@
   border-bottom: 1.5px solid var(--rd-primary);
   border-radius: 0;
   background: transparent;
-  padding: 0.35rem 0.2rem;
+  /* 박스 안쪽 위/아래 한 줄, 좌/우 두 글자 여백 */
+  padding: 1rem 1.8rem;
   font-size: 0.92rem;
 }
 
@@ -822,8 +823,10 @@
 }
 
 .rd-consult-row input {
-  /* 밑줄 끝이 위 설명 줄 끝과 같은 위치에 오도록 카드 끝까지 채움 */
-  flex: 1 1 auto;
+  /* 밑줄 끝을 위 설명의 '안내해'의 '해' 위치에 맞춤 (실측 21자분) */
+  flex: none;
+  width: 21ch;
+  max-width: calc(100% - 5rem);
   min-width: 0;
 }
 
