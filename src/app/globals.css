@@ -1671,6 +1671,15 @@ th {
   box-shadow: inset 0 0 0 3px #2f6fed;
 }
 
+.cms-editable-slot:focus-visible {
+  box-shadow: inset 0 0 0 2px rgba(47, 111, 237, 0.6);
+  outline: none;
+}
+
+.cms-slot-placeholder {
+  opacity: 0.55;
+}
+
 .cms-slot-panel {
   position: sticky;
   top: 0;

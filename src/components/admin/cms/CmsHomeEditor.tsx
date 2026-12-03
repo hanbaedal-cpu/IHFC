@@ -146,6 +146,23 @@ export function CmsHomeEditor() {
   const slotStyle = (id: string) =>
     buildCmsSlotStyle(getSlotStyle(settings.slotStyles, id), { paddingBg: true });
 
+  // 편집 영역(서브문구/제목/설명/전화) 각각에 실선 선택 표시를 붙이기 위한 공통 props
+  const slotClass = (id: string, base: string) =>
+    `${base} cms-editable-slot${activeSlotId === id ? " is-selected" : ""}`;
+  const selectSlot =
+    (id: string) => (e: React.MouseEvent) => {
+      e.stopPropagation();
+      setActiveSlotId(id);
+    };
+  const slotKeyDown =
+    (id: string) => (e: React.KeyboardEvent) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        e.stopPropagation();
+        setActiveSlotId(id);
+      }
+    };
+
   return (
     <CmsEditorStage
       preview={
@@ -176,47 +193,51 @@ export function CmsHomeEditor() {
               >
                 <div style={copyStyle}>
                   <p
-                    className="rd-eyebrow"
+                    className={slotClass("heroEyebrow", "rd-eyebrow")}
+                    data-slot="heroEyebrow"
+                    role="button"
+                    tabIndex={0}
                     style={slotStyle("heroEyebrow")}
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      setActiveSlotId("heroEyebrow");
-                    }}
+                    onClick={selectSlot("heroEyebrow")}
+                    onKeyDown={slotKeyDown("heroEyebrow")}
                   >
                     {eyebrow}
                   </p>
                   <h2
-                    className="rd-hero-title"
+                    className={slotClass("heroTitle", "rd-hero-title")}
+                    data-slot="heroTitle"
+                    role="button"
+                    tabIndex={0}
                     style={{
                       whiteSpace: "pre-line",
                       ...slotStyle("heroTitle"),
                     }}
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      setActiveSlotId("heroTitle");
-                    }}
+                    onClick={selectSlot("heroTitle")}
+                    onKeyDown={slotKeyDown("heroTitle")}
                   >
                     {heroTitle}
                   </h2>
                   <p
-                    className="rd-hero-text"
+                    className={slotClass("heroSubtitle", "rd-hero-text")}
+                    data-slot="heroSubtitle"
+                    role="button"
+                    tabIndex={0}
                     style={slotStyle("heroSubtitle")}
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      setActiveSlotId("heroSubtitle");
-                    }}
+                    onClick={selectSlot("heroSubtitle")}
+                    onKeyDown={slotKeyDown("heroSubtitle")}
                   >
                     {subtitle}
                   </p>
                   <div className="rd-hero-cta">
                     <span className="rd-btn-primary">빈소 현황 확인 →</span>
                     <span
-                      className="rd-btn-ghost"
+                      className={slotClass("phone", "rd-btn-ghost")}
+                      data-slot="phone"
+                      role="button"
+                      tabIndex={0}
                       style={slotStyle("phone")}
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        setActiveSlotId("phone");
-                      }}
+                      onClick={selectSlot("phone")}
+                      onKeyDown={slotKeyDown("phone")}
                     >
                       ☎ {phone}
                     </span>

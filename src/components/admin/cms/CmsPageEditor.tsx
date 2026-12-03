@@ -83,6 +83,23 @@ export function CmsPageEditor({ pageKey }: { pageKey: PageKey }) {
   const slotStyle = (id: string) =>
     buildCmsSlotStyle(getSlotStyle(form.slotStyles, id), { paddingBg: true });
 
+  // 편집 영역(제목/부제/본문) 각각에 실선 선택 표시를 붙이기 위한 공통 props
+  const slotClass = (id: string, base: string) =>
+    `${base} cms-editable-slot${activeSlotId === id ? " is-selected" : ""}`;
+  const selectSlot =
+    (id: string) => (e: React.MouseEvent) => {
+      e.stopPropagation();
+      setActiveSlotId(id);
+    };
+  const slotKeyDown =
+    (id: string) => (e: React.KeyboardEvent) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        e.stopPropagation();
+        setActiveSlotId(id);
+      }
+    };
+
   async function load(key: string) {
     const res = await fetch(`/api/pages?key=${key}`);
     const data = await res.json();
@@ -184,34 +201,38 @@ export function CmsPageEditor({ pageKey }: { pageKey: PageKey }) {
                     <div style={textBlockStyle}>
                       <p className="rd-label">ABOUT</p>
                       <h2
-                        className="rd-title"
+                        className={slotClass("title", "rd-title")}
+                        data-slot="title"
+                        role="button"
+                        tabIndex={0}
                         style={slotStyle("title")}
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          setActiveSlotId("title");
-                        }}
+                        onClick={selectSlot("title")}
+                        onKeyDown={slotKeyDown("title")}
                       >
                         {form.title || current.label}
                       </h2>
-                      {form.subtitle && (
-                        <p
-                          className="rd-lead"
-                          style={slotStyle("subtitle")}
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            setActiveSlotId("subtitle");
-                          }}
-                        >
-                          {form.subtitle}
-                        </p>
-                      )}
                       <p
-                        className="rd-lead"
+                        className={slotClass(
+                          "subtitle",
+                          `rd-lead${form.subtitle ? "" : " cms-slot-placeholder"}`
+                        )}
+                        data-slot="subtitle"
+                        role="button"
+                        tabIndex={0}
+                        style={slotStyle("subtitle")}
+                        onClick={selectSlot("subtitle")}
+                        onKeyDown={slotKeyDown("subtitle")}
+                      >
+                        {form.subtitle || "부제 — 클릭해 입력"}
+                      </p>
+                      <p
+                        className={slotClass("body", "rd-lead")}
+                        data-slot="body"
+                        role="button"
+                        tabIndex={0}
                         style={slotStyle("body")}
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          setActiveSlotId("body");
-                        }}
+                        onClick={selectSlot("body")}
+                        onKeyDown={slotKeyDown("body")}
                       >
                         {form.body}
                       </p>
@@ -229,34 +250,38 @@ export function CmsPageEditor({ pageKey }: { pageKey: PageKey }) {
                     <div style={textBlockStyle}>
                       <p className="rd-label">{current.label}</p>
                       <h2
-                        className="rd-title"
+                        className={slotClass("title", "rd-title")}
+                        data-slot="title"
+                        role="button"
+                        tabIndex={0}
                         style={slotStyle("title")}
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          setActiveSlotId("title");
-                        }}
+                        onClick={selectSlot("title")}
+                        onKeyDown={slotKeyDown("title")}
                       >
                         {form.title || current.label}
                       </h2>
-                      {form.subtitle && (
-                        <p
-                          className="rd-lead"
-                          style={slotStyle("subtitle")}
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            setActiveSlotId("subtitle");
-                          }}
-                        >
-                          {form.subtitle}
-                        </p>
-                      )}
                       <p
-                        className="rd-lead"
+                        className={slotClass(
+                          "subtitle",
+                          `rd-lead${form.subtitle ? "" : " cms-slot-placeholder"}`
+                        )}
+                        data-slot="subtitle"
+                        role="button"
+                        tabIndex={0}
+                        style={slotStyle("subtitle")}
+                        onClick={selectSlot("subtitle")}
+                        onKeyDown={slotKeyDown("subtitle")}
+                      >
+                        {form.subtitle || "부제 — 클릭해 입력"}
+                      </p>
+                      <p
+                        className={slotClass("body", "rd-lead")}
+                        data-slot="body"
+                        role="button"
+                        tabIndex={0}
                         style={slotStyle("body")}
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          setActiveSlotId("body");
-                        }}
+                        onClick={selectSlot("body")}
+                        onKeyDown={slotKeyDown("body")}
                       >
                         {form.body}
                       </p>
