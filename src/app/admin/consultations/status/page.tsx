@@ -330,11 +330,6 @@ export default function LeaderRegisterPage() {
       <div className="admin-gallery-head">
         <div>
           <h1>상조팀장 등록</h1>
-          <p className="admin-gallery-lead">
-            문자(SMS/MMS)를 받을 상조팀장을 등록합니다. 오른쪽 위 「신규등록」을
-            눌러 추가하고, 등록한 분들은 「상조팀장 리스트」에서 선택·전체
-            발송할 수 있습니다.
-          </p>
         </div>
         <div className="inline-actions">
           <button
