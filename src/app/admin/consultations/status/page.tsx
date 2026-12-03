@@ -388,20 +388,12 @@ export default function LeaderRegisterPage() {
       )}
 
       <div className="panel">
-        <h3 style={{ marginTop: 0 }}>
-          등록 목록 ({visible.length}
-          {visible.length !== items.length ? ` / 전체 ${items.length}` : ""})
-        </h3>
+        {/* 한 줄: 등록 목록 → 중복만 보기 → 검색창 */}
         <div className="leader-filter-row">
-          <input
-            type="search"
-            value={query}
-            placeholder="이름·상조회사·연락처·참고 검색"
-            onChange={(e) => {
-              setQuery(e.target.value);
-              setPage(1);
-            }}
-          />
+          <h3 className="leader-filter-title">
+            등록 목록 ({visible.length}
+            {visible.length !== items.length ? ` / 전체 ${items.length}` : ""})
+          </h3>
           <label className="admin-popup-check leader-filter-check">
             <input
               type="checkbox"
@@ -413,6 +405,15 @@ export default function LeaderRegisterPage() {
             />
             중복만 보기 ({dupCount})
           </label>
+          <input
+            type="search"
+            value={query}
+            placeholder="이름·상조회사·연락처·참고 검색"
+            onChange={(e) => {
+              setQuery(e.target.value);
+              setPage(1);
+            }}
+          />
         </div>
         <div className="table-wrap">
           <table className="leader-table">

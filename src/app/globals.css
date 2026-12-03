@@ -2418,6 +2418,12 @@ th {
   white-space: nowrap;
 }
 
+.leader-filter-title {
+  flex: 0 0 auto;
+  margin: 0;
+  white-space: nowrap;
+}
+
 /* 상조팀장 목록 — 중복/확인 배지 */
 .leader-badge {
   display: inline-block;
