@@ -2996,3 +2996,158 @@ th {
     display: none;
   }
 }
+
+/* ===== 팝업 관리 ===== */
+.admin-popup-page {
+  max-width: 52rem;
+}
+
+.admin-popup-note {
+  margin: 0.2rem 0 1rem;
+  color: #5f6f67;
+  font-size: 0.86rem;
+}
+
+.admin-popup-card {
+  background: #fff;
+  border: 1px solid rgba(26, 67, 53, 0.1);
+  border-radius: 1rem;
+  padding: 1.1rem 1.2rem 1.3rem;
+  margin-bottom: 1.2rem;
+}
+
+.admin-popup-card h2 {
+  margin: 0 0 0.8rem;
+  font-size: 1.05rem;
+  color: #12372c;
+}
+
+.admin-popup-poster {
+  display: flex;
+  gap: 0.9rem;
+  align-items: flex-start;
+}
+
+.admin-popup-preview {
+  flex: 0 0 8.6rem;
+  height: 5.8rem;
+  border-radius: 0.8rem;
+  background: #ece5da;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  text-align: center;
+  font-size: 0.78rem;
+  color: #5f6f67;
+}
+
+.admin-popup-preview img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.admin-popup-poster-actions {
+  display: grid;
+  gap: 0.4rem;
+}
+
+.admin-popup-hint {
+  margin: 0;
+  font-size: 0.74rem;
+  color: #6b7a72;
+}
+
+.admin-popup-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.2rem 1rem;
+  align-items: end;
+}
+
+.admin-popup-check {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.9rem;
+  padding-bottom: 0.9rem;
+}
+
+.admin-popup-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border: 1px solid rgba(26, 67, 53, 0.1);
+  border-radius: 0.8rem;
+  overflow: hidden;
+}
+
+.admin-popup-list li {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  padding: 0.5rem 0.6rem;
+  border-top: 1px solid rgba(26, 67, 53, 0.08);
+}
+
+.admin-popup-list li:first-child {
+  border-top: 0;
+}
+
+.admin-popup-thumb {
+  flex: 0 0 4.9rem;
+  height: 3.4rem;
+  border-radius: 0.45rem;
+  background: #ece5da;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  font-size: 0.7rem;
+  color: #6b7a72;
+}
+
+.admin-popup-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.admin-popup-info {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 0.15rem;
+}
+
+.admin-popup-info strong {
+  font-size: 0.92rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.admin-popup-info small {
+  color: #5f6f67;
+}
+
+.btn-danger {
+  background: #c28484;
+  color: #fff;
+  border: 0;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.btn-danger:hover {
+  background: #b07070;
+}
+
+@media (max-width: 640px) {
+  .admin-popup-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .admin-popup-poster {
+    flex-direction: column;
+  }
+}

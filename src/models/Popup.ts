@@ -6,6 +6,7 @@ const PopupSchema = new Schema(
     body: { type: String, default: "" },
     imageUrl: { type: String, default: "" },
     linkUrl: { type: String, default: "" },
+    linkLabel: { type: String, default: "" },
     active: { type: Boolean, default: true },
     startAt: { type: Date },
     endAt: { type: Date },
