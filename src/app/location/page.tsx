@@ -1,4 +1,4 @@
-import Link from "next/link";
+﻿import Link from "next/link";
 import { connectDB } from "@/lib/mongodb";
 import {
   docToPlain,
@@ -17,7 +17,8 @@ import {
   publicAddress,
   publicSiteName,
 } from "@/lib/i18n/location-display";
-import { pageSlotInlineStyle, pageTextBlockStyle } from "@/lib/page-visual";
+import { locationSlotInlineStyle, pageTextBlockStyle } from "@/lib/page-visual";
+import { pickSlotStyles } from "@/lib/cms-slot-style";
 
 export const dynamic = "force-dynamic";
 
@@ -140,8 +141,8 @@ export default async function LocationPage() {
   const hospitalPhone = settings.hospitalPhone || "032-500-0114";
   const tel = phone.replace(/\D/g, "");
   const loc = (field: string) => pickLocalizedField(record, field, locale);
-  const addressLine1 = loc("locAddressLine1");
-  const addressLine2 = loc("locAddressLine2");
+  
+  
   const displaySiteName = publicSiteName(locale, settings.siteName);
   const fullAddress = publicAddress(locale, settings.address);
   const { open: googleMap } = googleMapsUrls(locale);
@@ -155,8 +156,11 @@ export default async function LocationPage() {
     String(record.locLead ?? "").trim() || page.body || t(locale, "location.lead");
   const pageRecord = pageRaw as unknown as Record<string, unknown>;
   const textStyle = pageTextBlockStyle(pageRecord);
-  const titleStyle = pageSlotInlineStyle(pageRecord, "title");
-  const bodyStyle = pageSlotInlineStyle(pageRecord, "body");
+  const slotMap = pickSlotStyles(pageRecord);
+  const ls = (field: string) => locationSlotInlineStyle(slotMap, field);
+  const L = (field: string) => <span style={ls(field)}>{loc(field)}</span>;
+  const titleStyle = ls("locTitle");
+  const bodyStyle = ls("locLead");
 
   return (
     <main>
@@ -165,7 +169,7 @@ export default async function LocationPage() {
           <div className="loc-wrap">
             <div className="loc-head">
               <div style={textStyle}>
-                <p className="loc-label">{loc("locLabel")}</p>
+                <p className="loc-label">{L("locLabel")}</p>
                 <h1 className="loc-title" style={titleStyle}>
                   {locTitle}
                 </h1>
@@ -175,14 +179,14 @@ export default async function LocationPage() {
               </div>
               <a className="loc-consult" href={`tel:${tel}`}>
                 <PhoneIcon />
-                {loc("locConsultLabel")} {phone}
+                {L("locConsultLabel")} {phone}
               </a>
             </div>
 
             <div className="loc-main">
               <div className="loc-address">
                 <div>
-                  <p className="loc-address-label">{loc("locAddressLabel")}</p>
+                  <p className="loc-address-label">{L("locAddressLabel")}</p>
                   <h2 className="loc-address-title">{displaySiteName}</h2>
                   <div className="loc-rows">
                     <div className="loc-row">
@@ -190,11 +194,11 @@ export default async function LocationPage() {
                         <PinIcon />
                       </span>
                       <p className="loc-row-text">
-                        {addressLine1}
+                        {L("locAddressLine1")}
                         <br />
-                        {addressLine2}
+                        {L("locAddressLine2")}
                         <span className="loc-row-muted">
-                          {loc("locZip")} 21417
+                          {L("locZip")} 21417
                         </span>
                       </p>
                     </div>
@@ -203,9 +207,9 @@ export default async function LocationPage() {
                         <ServiceIcon />
                       </span>
                       <p className="loc-row-text">
-                        {loc("locHallPhone")} {phone}
+                        {L("locHallPhone")} {phone}
                         <span className="loc-row-muted">
-                          {loc("locHospitalPhone")} {hospitalPhone}
+                          {L("locHospitalPhone")} {hospitalPhone}
                         </span>
                       </p>
                     </div>
@@ -220,7 +224,7 @@ export default async function LocationPage() {
                   />
                   <a className="loc-call-btn" href={`tel:${tel}`}>
                     <PhoneIcon />
-                    {loc("locCallLabel")}
+                    {L("locCallLabel")}
                   </a>
                 </div>
               </div>
@@ -232,7 +236,7 @@ export default async function LocationPage() {
                   target="_blank"
                   rel="noreferrer"
                 >
-                  {loc("locOpenMapLabel")}
+                  {L("locOpenMapLabel")}
                 </a>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
@@ -250,12 +254,12 @@ export default async function LocationPage() {
                   <div className="loc-card-icon">
                     <item.Icon />
                   </div>
-                  <h3 className="loc-card-title">{loc(item.titleField)}</h3>
+                  <h3 className="loc-card-title">{L(item.titleField)}</h3>
                   <ul className="loc-card-list">
                     {item.lines.map((field) => (
                       <li key={field}>
                         <span className="loc-dot" />
-                        <span>{loc(field)}</span>
+                        <span>{L(field)}</span>
                       </li>
                     ))}
                   </ul>
@@ -266,10 +270,10 @@ export default async function LocationPage() {
             <div className="loc-foot">
               <p className="loc-note">
                 <span aria-hidden>ⓘ</span>
-                {loc("locNote")}
+                {L("locNote")}
               </p>
               <Link href={`tel:${tel}`} className="loc-inquiry">
-                → {loc("locInquiry")}
+                → {L("locInquiry")}
               </Link>
             </div>
           </div>

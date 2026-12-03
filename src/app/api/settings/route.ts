@@ -102,12 +102,19 @@ export async function PUT(request: Request) {
       en: {
         ...((previousPlain.translations as { en?: Record<string, string> })?.en ?? {}),
         ...fresh.en,
-      },
+      } as Record<string, string>,
       zh: {
         ...((previousPlain.translations as { zh?: Record<string, string> })?.zh ?? {}),
         ...fresh.zh,
-      },
+      } as Record<string, string>,
     };
+    // 비워진(기본값 복구) 필드는 이전 번역도 함께 제거
+    for (const key of SETTINGS_TRANSLATABLE_KEYS) {
+      if (!String(plain[key] ?? "").trim()) {
+        delete translations.en[key];
+        delete translations.zh[key];
+      }
+    }
     const updated = await SiteSettings.findOneAndUpdate(
       { key: "main" },
       { $set: { translations } },

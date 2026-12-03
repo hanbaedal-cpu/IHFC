@@ -4,6 +4,7 @@ import {
   buildCmsSlotStyle,
   getSlotStyle,
   pickSlotStyles,
+  type CmsSlotStyle,
 } from "@/lib/cms-slot-style";
 import { buildVisualStyle, pickVisualStyle, type VisualStyle } from "@/lib/visual-style";
 import type { CSSProperties } from "react";
@@ -48,6 +49,18 @@ export function pageSlotInlineStyle(
 ): CSSProperties {
   const map = pickSlotStyles(page);
   return buildCmsSlotStyle(getSlotStyle(map, slotId), { paddingBg: true });
+}
+
+/** 오시는길 요소 스타일 (예전 title/body 슬롯 스타일을 locTitle/locLead가 이어받음) */
+export function locationSlotInlineStyle(
+  map: Record<string, CmsSlotStyle>,
+  field: string
+): CSSProperties {
+  const legacy =
+    field === "locTitle" ? "title" : field === "locLead" ? "body" : null;
+  const style =
+    map[field] ?? (legacy ? map[legacy] : undefined) ?? getSlotStyle(map, field);
+  return buildCmsSlotStyle(style, { paddingBg: true });
 }
 
 export function pageVisualStyle(page: PageLike): VisualStyle {

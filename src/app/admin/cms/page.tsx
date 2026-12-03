@@ -5,6 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { CmsWorkbench } from "@/components/admin/CmsWorkbench";
 import { CmsHomeEditor } from "@/components/admin/cms/CmsHomeEditor";
 import { CmsPageEditor } from "@/components/admin/cms/CmsPageEditor";
+import { CmsLocationEditor } from "@/components/admin/cms/CmsLocationEditor";
 import { resolveCmsSlug } from "@/lib/cms-slug";
 import type { SitePageKey } from "@/lib/site-menu";
 
@@ -16,6 +17,8 @@ function CmsPageInner() {
     <CmsWorkbench>
       {activeKey === "home" ? (
         <CmsHomeEditor />
+      ) : activeKey === "location" ? (
+        <CmsLocationEditor />
       ) : (
         <CmsPageEditor pageKey={activeKey as Exclude<SitePageKey, "home">} />
       )}
