@@ -763,8 +763,8 @@
 
 .rd-consult input[type="text"],
 .rd-consult input[type="tel"] {
-  width: 70%;
-  max-width: 70%;
+  width: 49%;
+  max-width: 49%;
   margin-left: 1rem;
   box-sizing: border-box;
   border: 1.5px solid var(--rd-primary);
@@ -811,7 +811,7 @@
 
 /* 라벨(왼쪽) + 입력 박스(오른쪽) 행 */
 .rd-consult-row {
-  margin: 0 0.7rem 0 0;
+  margin: 0 0.7rem 0 2rem;
   display: flex;
   align-items: center;
 }
