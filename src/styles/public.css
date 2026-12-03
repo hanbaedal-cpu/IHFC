@@ -771,6 +771,8 @@
   background: #fff;
   color: var(--rd-text);
   padding: 0.5rem 0.8rem;
+  padding-left: 0.3rem;
+  text-align: left;
   font-size: 1rem;
 }
 

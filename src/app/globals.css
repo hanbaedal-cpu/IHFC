@@ -1518,6 +1518,8 @@ th {
   border-radius: 0.5rem;
   background: #fff;
   padding: 0.5rem 0.8rem;
+  padding-left: 0.3rem;
+  text-align: left;
   color: var(--rd-text, #1a3026);
   font-size: 1rem;
 }
