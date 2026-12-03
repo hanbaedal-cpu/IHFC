@@ -8,6 +8,8 @@ import {
 import { PublicShell } from "@/components/home/PublicShell";
 import { SiteFooter } from "@/components/home/SiteFooter";
 import { CopyAddressButton } from "@/components/home/CopyAddressButton";
+import { getSiteSettings } from "@/models/SiteSettings";
+import { pickLocalizedField } from "@/lib/i18n/locale-fields";
 import { getLocale } from "@/lib/i18n/locale";
 import { t } from "@/lib/i18n/dictionaries";
 import {
@@ -99,29 +101,29 @@ function ParkingIcon() {
 const TRANSPORT = [
   {
     key: "subway",
-    titleKey: "location.subway.use",
-    lines: ["location.subway.l1", "location.subway.l2"],
+    titleField: "locSubwayTitle",
+    lines: ["locSubwayL1", "locSubwayL2"],
     Icon: TrainIcon,
   },
   {
     key: "bus",
-    titleKey: "location.bus.use",
-    lines: ["location.bus.l1", "location.bus.l2", "location.bus.l3"],
+    titleField: "locBusTitle",
+    lines: ["locBusL1", "locBusL2", "locBusL3"],
     Icon: BusIcon,
   },
   {
     key: "car",
-    titleKey: "location.car.use",
-    lines: ["location.car.l1", "location.car.l2"],
+    titleField: "locCarTitle",
+    lines: ["locCarL1", "locCarL2"],
     Icon: CarIcon,
   },
   {
     key: "parking",
-    titleKey: "location.parking.use",
-    lines: ["location.parking.l1", "location.parking.l2"],
+    titleField: "locParkingTitle",
+    lines: ["locParkingL1", "locParkingL2"],
     Icon: ParkingIcon,
   },
-] as const;
+];
 
 export default async function LocationPage() {
   await connectDB();
@@ -131,16 +133,26 @@ export default async function LocationPage() {
     loadPageContentForLocale("location", locale),
   ]);
   const pageRaw = docToPlain(page);
+  const settingsRaw = docToPlain(await getSiteSettings());
+  const record = settingsRaw as Record<string, unknown>;
 
   const phone = settings.phone || "032-500-0444";
   const hospitalPhone = settings.hospitalPhone || "032-500-0114";
   const tel = phone.replace(/\D/g, "");
-  const addressLine1 = t(locale, "location.addressLine1");
-  const addressLine2 = t(locale, "location.addressLine2");
+  const loc = (field: string) => pickLocalizedField(record, field, locale);
+  const addressLine1 = loc("locAddressLine1");
+  const addressLine2 = loc("locAddressLine2");
   const displaySiteName = publicSiteName(locale, settings.siteName);
   const fullAddress = publicAddress(locale, settings.address);
   const { open: googleMap } = googleMapsUrls(locale);
-  const lead = page.body || t(locale, "location.lead");
+  const mapImg =
+    (typeof record.locationMapUrl === "string" && record.locationMapUrl) ||
+    "/images/location-guide-map.png";
+  // 제목·설명은 홈페이지 편집기(settings) → 전용 페이지(PageContent) → 사전 순
+  const locTitle =
+    String(record.locTitle ?? "").trim() || page.title || t(locale, "location.title");
+  const locLead =
+    String(record.locLead ?? "").trim() || page.body || t(locale, "location.lead");
   const pageRecord = pageRaw as unknown as Record<string, unknown>;
   const textStyle = pageTextBlockStyle(pageRecord);
   const titleStyle = pageSlotInlineStyle(pageRecord, "title");
@@ -153,24 +165,24 @@ export default async function LocationPage() {
           <div className="loc-wrap">
             <div className="loc-head">
               <div style={textStyle}>
-                <p className="loc-label">{t(locale, "location.label")}</p>
+                <p className="loc-label">{loc("locLabel")}</p>
                 <h1 className="loc-title" style={titleStyle}>
-                  {page.title || t(locale, "location.title")}
+                  {locTitle}
                 </h1>
                 <p className="loc-lead" style={bodyStyle}>
-                  {lead}
+                  {locLead}
                 </p>
               </div>
               <a className="loc-consult" href={`tel:${tel}`}>
                 <PhoneIcon />
-                {t(locale, "nav.consult24")} {phone}
+                {loc("locConsultLabel")} {phone}
               </a>
             </div>
 
             <div className="loc-main">
               <div className="loc-address">
                 <div>
-                  <p className="loc-address-label">{t(locale, "location.addressLabel")}</p>
+                  <p className="loc-address-label">{loc("locAddressLabel")}</p>
                   <h2 className="loc-address-title">{displaySiteName}</h2>
                   <div className="loc-rows">
                     <div className="loc-row">
@@ -182,7 +194,7 @@ export default async function LocationPage() {
                         <br />
                         {addressLine2}
                         <span className="loc-row-muted">
-                          {t(locale, "location.zip")} 21417
+                          {loc("locZip")} 21417
                         </span>
                       </p>
                     </div>
@@ -191,9 +203,9 @@ export default async function LocationPage() {
                         <ServiceIcon />
                       </span>
                       <p className="loc-row-text">
-                        {t(locale, "location.hallPhone")} {phone}
+                        {loc("locHallPhone")} {phone}
                         <span className="loc-row-muted">
-                          {t(locale, "location.hospitalPhone")} {hospitalPhone}
+                          {loc("locHospitalPhone")} {hospitalPhone}
                         </span>
                       </p>
                     </div>
@@ -202,13 +214,13 @@ export default async function LocationPage() {
                 <div className="loc-actions">
                   <CopyAddressButton
                     address={fullAddress}
-                    label={t(locale, "location.copy")}
+                    label={loc("locCopyLabel")}
                     doneLabel={t(locale, "location.copied")}
                     className="loc-copy-btn"
                   />
                   <a className="loc-call-btn" href={`tel:${tel}`}>
                     <PhoneIcon />
-                    {t(locale, "location.call")}
+                    {loc("locCallLabel")}
                   </a>
                 </div>
               </div>
@@ -220,13 +232,13 @@ export default async function LocationPage() {
                   target="_blank"
                   rel="noreferrer"
                 >
-                  {t(locale, "location.openMap")}
+                  {loc("locOpenMapLabel")}
                 </a>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   className="loc-map-img"
-                  src="/images/location-guide-map.png"
-                  alt={t(locale, "location.title")}
+                  src={mapImg}
+                  alt={locTitle}
                   loading="lazy"
                 />
               </div>
@@ -238,12 +250,12 @@ export default async function LocationPage() {
                   <div className="loc-card-icon">
                     <item.Icon />
                   </div>
-                  <h3 className="loc-card-title">{t(locale, item.titleKey)}</h3>
+                  <h3 className="loc-card-title">{loc(item.titleField)}</h3>
                   <ul className="loc-card-list">
-                    {item.lines.map((line) => (
-                      <li key={line}>
+                    {item.lines.map((field) => (
+                      <li key={field}>
                         <span className="loc-dot" />
-                        <span>{t(locale, line)}</span>
+                        <span>{loc(field)}</span>
                       </li>
                     ))}
                   </ul>
@@ -254,10 +266,10 @@ export default async function LocationPage() {
             <div className="loc-foot">
               <p className="loc-note">
                 <span aria-hidden>ⓘ</span>
-                {t(locale, "location.note")}
+                {loc("locNote")}
               </p>
               <Link href={`tel:${tel}`} className="loc-inquiry">
-                → {t(locale, "location.inquiry")}
+                → {loc("locInquiry")}
               </Link>
             </div>
           </div>

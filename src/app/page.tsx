@@ -62,6 +62,13 @@ export default async function HomePage() {
   const heroImg =
     (typeof settingsRaw.heroImageUrl === "string" && settingsRaw.heroImageUrl) ||
     HERO_IMAGE;
+  const aboutImg =
+    (typeof settingsRaw.aboutImageUrl === "string" && settingsRaw.aboutImageUrl) ||
+    ABOUT_IMAGE;
+  const mapImg =
+    (typeof settingsRaw.locationMapUrl === "string" && settingsRaw.locationMapUrl) ||
+    "/images/location-guide-map.png";
+  const loc = (field: string) => pickLocalizedField(settingsRecord, field, locale);
   const settingsRecord = settingsPlain;
   const heroCopyStyle = settingsHeroCopyStyle(settingsRecord);
   const heroEyebrowStyle = settingsSlotInlineStyle(settingsRecord, "heroEyebrow");
@@ -76,30 +83,26 @@ export default async function HomePage() {
   const transport = [
     {
       key: "subway",
-      title: t(locale, "location.subway.use"),
-      lines: [t(locale, "location.subway.l1"), t(locale, "location.subway.l2")],
+      title: loc("locSubwayTitle"),
+      lines: [loc("locSubwayL1"), loc("locSubwayL2")],
       icon: t(locale, "transport.icon.subway"),
     },
     {
       key: "bus",
-      title: t(locale, "location.bus.use"),
-      lines: [
-        t(locale, "location.bus.l1"),
-        t(locale, "location.bus.l2"),
-        t(locale, "location.bus.l3"),
-      ],
+      title: loc("locBusTitle"),
+      lines: [loc("locBusL1"), loc("locBusL2"), loc("locBusL3")],
       icon: t(locale, "transport.icon.bus"),
     },
     {
       key: "car",
-      title: t(locale, "location.car.use"),
-      lines: [t(locale, "location.car.l1"), t(locale, "location.car.l2")],
+      title: loc("locCarTitle"),
+      lines: [loc("locCarL1"), loc("locCarL2")],
       icon: t(locale, "transport.icon.car"),
     },
     {
       key: "parking",
-      title: t(locale, "location.parking.use"),
-      lines: [t(locale, "location.parking.l1"), t(locale, "location.parking.l2")],
+      title: loc("locParkingTitle"),
+      lines: [loc("locParkingL1"), loc("locParkingL2")],
       icon: "P",
     },
   ];
@@ -216,7 +219,7 @@ export default async function HomePage() {
           <div className="rd-wrap rd-about-grid">
             <div className="rd-about-photo">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={ABOUT_IMAGE} alt={`${t(locale, "defaults.siteName")}`} />
+              <img src={aboutImg} alt={`${t(locale, "defaults.siteName")}`} />
             </div>
             <div>
               <p className="rd-label">{t(locale, "about.label")}</p>
@@ -364,38 +367,38 @@ export default async function HomePage() {
           <div className="loc-wrap">
             <div className="loc-head">
               <div>
-                <p className="loc-label">{t(locale, "location.label")}</p>
-                <h2 className="loc-title">{t(locale, "location.title")}</h2>
-                <p className="loc-lead">{t(locale, "location.lead")}</p>
+                <p className="loc-label">{loc("locLabel")}</p>
+                <h2 className="loc-title">{loc("locTitle")}</h2>
+                <p className="loc-lead">{loc("locLead")}</p>
               </div>
               <a className="loc-consult" href={`tel:${tel}`}>
-                ☎ {t(locale, "nav.consult24")} {phone}
+                ☎ {loc("locConsultLabel")} {phone}
               </a>
             </div>
 
             <div className="loc-main">
               <div className="loc-address">
                 <div>
-                  <p className="loc-address-label">{t(locale, "location.addressLabel")}</p>
+                  <p className="loc-address-label">{loc("locAddressLabel")}</p>
                   <h3 className="loc-address-title">{displaySiteName}</h3>
                   <div className="loc-rows">
                     <div className="loc-row">
                       <span className="loc-row-icon">📍</span>
                       <p className="loc-row-text">
-                        {t(locale, "location.addressLine1")}
+                        {loc("locAddressLine1")}
                         <br />
-                        {t(locale, "location.addressLine2")}
+                        {loc("locAddressLine2")}
                         <span className="loc-row-muted">
-                          {t(locale, "location.zip")} 21417
+                          {loc("locZip")} 21417
                         </span>
                       </p>
                     </div>
                     <div className="loc-row">
                       <span className="loc-row-icon">☎</span>
                       <p className="loc-row-text">
-                        {t(locale, "location.hallPhone")} {phone}
+                        {loc("locHallPhone")} {phone}
                         <span className="loc-row-muted">
-                          {t(locale, "location.hospitalPhone")} {hospitalPhone}
+                          {loc("locHospitalPhone")} {hospitalPhone}
                         </span>
                       </p>
                     </div>
@@ -404,12 +407,12 @@ export default async function HomePage() {
                 <div className="loc-actions">
                   <CopyAddressButton
                     address={address}
-                    label={t(locale, "location.copy")}
+                    label={loc("locCopyLabel")}
                     doneLabel={t(locale, "location.copied")}
                     className="loc-copy-btn"
                   />
                   <a className="loc-call-btn" href={`tel:${tel}`}>
-                    ☎ {t(locale, "location.call")}
+                    ☎ {loc("locCallLabel")}
                   </a>
                 </div>
               </div>
@@ -420,13 +423,13 @@ export default async function HomePage() {
                   target="_blank"
                   rel="noreferrer"
                 >
-                  {t(locale, "location.openMap")}
+                  {loc("locOpenMapLabel")}
                 </a>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   className="loc-map-img"
-                  src="/images/location-guide-map.png"
-                  alt={t(locale, "location.title")}
+                  src={mapImg}
+                  alt={loc("locTitle")}
                   loading="lazy"
                 />
               </div>
@@ -452,10 +455,10 @@ export default async function HomePage() {
             <div className="loc-foot">
               <p className="loc-note">
                 <span aria-hidden>ⓘ</span>
-                {t(locale, "location.note")}
+                {loc("locNote")}
               </p>
               <a href={`tel:${tel}`} className="loc-inquiry">
-                → {t(locale, "location.inquiry")}
+                → {loc("locInquiry")}
               </a>
             </div>
           </div>

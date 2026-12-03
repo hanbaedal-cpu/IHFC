@@ -1,3 +1,5 @@
+"use client";
+
 import { t } from "@/lib/i18n/dictionaries";
 import { footerAddress, footerSiteName } from "@/lib/i18n/footer-display";
 import type { Locale } from "@/lib/i18n/types";

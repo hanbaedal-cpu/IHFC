@@ -12,11 +12,20 @@ type PageLike = Record<string, unknown> & { key?: string };
 
 export function resolvePageImageUrl(
   page: PageLike,
-  key: string
+  key: string,
+  settings?: PageLike | null
 ): string {
   const visual = pickVisualStyle(page);
   if (visual.imageUrl) return visual.imageUrl;
-  if (key === "about") return ABOUT_IMAGE_LOCAL;
+  if (key === "about") {
+    // 전용 페이지가 사진을 지정하지 않다면 홈페이지 편집기(settings)를 따름
+    const settingsImage =
+      settings && typeof settings.aboutImageUrl === "string"
+        ? settings.aboutImageUrl
+        : "";
+    if (settingsImage) return settingsImage;
+    return ABOUT_IMAGE_LOCAL;
+  }
   return getManagePreviewImage(key);
 }
 

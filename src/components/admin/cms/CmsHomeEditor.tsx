@@ -11,7 +11,28 @@ import {
   pickSlotStyles,
   type CmsSlotStyle,
 } from "@/lib/cms-slot-style";
-import { HERO_IMAGE } from "@/lib/site-content";
+import {
+  ABOUT_IMAGE,
+  FACILITIES,
+  GUIDE_STEPS,
+  HERO_IMAGE,
+} from "@/lib/site-content";
+import {
+  CmsFacilityPanel,
+  type FacilityCard,
+} from "@/components/admin/cms/CmsFacilityPanel";
+import { CmsGuidePanel, type GuideCard } from "@/components/admin/cms/CmsGuidePanel";
+import {
+  CmsLocationPanel,
+  LOCATION_FIELD_DEFS,
+  LOCATION_FIELD_IDS,
+  displayLocValue,
+  type LocationFieldId,
+} from "@/components/admin/cms/CmsLocationPanel";
+import { SiteFooter } from "@/components/home/SiteFooter";
+import { CopyAddressButton } from "@/components/home/CopyAddressButton";
+import { googleMapsUrls } from "@/lib/i18n/location-display";
+import { t } from "@/lib/i18n/dictionaries";
 import {
   buildHeroMaskStyle,
   buildVisualStyle,
@@ -19,8 +40,13 @@ import {
   type FontFamily,
 } from "@/lib/visual-style";
 
+const GUIDE_ICONS = ["☎", "🏥", "♥", "🚗", "⚱"];
+
 type Settings = {
+  siteName: string;
+  address: string;
   phone: string;
+  hospitalPhone: string;
   heroEyebrow: string;
   heroTitle: string;
   heroSubtitle: string;
@@ -31,6 +57,10 @@ type Settings = {
   consultPhone: string;
   consultSubmit: string;
   heroImageUrl: string;
+  aboutTitle: string;
+  aboutBody: string;
+  aboutImageUrl: string;
+  locationMapUrl: string;
   fontFamily: FontFamily;
   fontSize: string;
   textColor: string;
@@ -41,10 +71,17 @@ type Settings = {
   heroMaskEnd: number;
   fontSizePercent: number;
   slotStyles: Record<string, CmsSlotStyle>;
-};
+} & Record<LocationFieldId, string>;
 
 const empty: Settings = {
+  ...Object.fromEntries(LOCATION_FIELD_IDS.map((id) => [id, ""])) as Record<
+    LocationFieldId,
+    string
+  >,
+  siteName: "",
+  address: "",
   phone: "",
+  hospitalPhone: "",
   heroEyebrow: "",
   heroTitle: "",
   heroSubtitle: "",
@@ -55,6 +92,10 @@ const empty: Settings = {
   consultPhone: "연락처 010-0000-0000",
   consultSubmit: "상담 신청하기",
   heroImageUrl: "",
+  aboutTitle: "",
+  aboutBody: "",
+  aboutImageUrl: "",
+  locationMapUrl: "",
   fontFamily: "noto-sans",
   fontSize: "md",
   textColor: "",
@@ -72,15 +113,122 @@ export function CmsHomeEditor() {
   const [activeSlotId, setActiveSlotId] = useState("heroTitle");
   const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(false);
+  const [facilities, setFacilities] = useState<FacilityCard[]>([]);
+  const [facIndex, setFacIndex] = useState(0);
+  const [guideSteps, setGuideSteps] = useState<GuideCard[]>([]);
+  const [guideIndex, setGuideIndex] = useState(0);
+  const facilityMode = activeSlotId.startsWith("facility:");
+  const guideMode = activeSlotId.startsWith("guide:");
+  const locationMode = activeSlotId === "location";
+
+  async function loadFacilities() {
+    const res = await fetch("/api/facilities");
+    const data = await res.json();
+    setFacilities(
+      Array.isArray(data.items) && data.items.length
+        ? data.items
+        : (FACILITIES as unknown as FacilityCard[]).map((f) => ({ ...f }))
+    );
+  }
+
+  async function loadGuideSteps() {
+    const res = await fetch("/api/guide-steps");
+    const data = await res.json();
+    setGuideSteps(
+      Array.isArray(data.items) && data.items.length
+        ? data.items
+        : (GUIDE_STEPS as unknown as GuideCard[]).map((s) => ({
+            ...s,
+            items: [...s.items],
+          }))
+    );
+  }
+
+  function selectFacility(i: number) {
+    setFacIndex(i);
+    setActiveSlotId(`facility:${i}`);
+  }
+
+  function patchFacility(i: number, patch: Partial<FacilityCard>) {
+    setFacilities((list) =>
+      list.map((item, idx) => (idx === i ? { ...item, ...patch } : item))
+    );
+  }
+
+  function addFacility() {
+    setFacilities((list) => [
+      ...list,
+      { name: "새 시설", size: "", desc: "", image: "" },
+    ]);
+    selectFacility(facilities.length);
+  }
+
+  function removeFacility(i: number) {
+    setFacilities((list) => list.filter((_, idx) => idx !== i));
+    selectFacility(Math.max(0, i - 1));
+  }
+
+  function moveFacility(i: number, delta: -1 | 1) {
+    const j = i + delta;
+    setFacilities((list) => {
+      if (j < 0 || j >= list.length) return list;
+      const next = [...list];
+      [next[i], next[j]] = [next[j], next[i]];
+      return next;
+    });
+    selectFacility(j);
+  }
+
+  function selectGuide(i: number) {
+    setGuideIndex(i);
+    setActiveSlotId(`guide:${i}`);
+  }
+
+  function patchGuide(i: number, patch: Partial<GuideCard>) {
+    setGuideSteps((list) =>
+      list.map((item, idx) => (idx === i ? { ...item, ...patch } : item))
+    );
+  }
+
+  function addGuide() {
+    setGuideSteps((list) => [
+      ...list,
+      {
+        meta: `${String(list.length + 1).padStart(2, "0")} · 새 단계`,
+        title: "새 단계",
+        items: [],
+      },
+    ]);
+    selectGuide(guideSteps.length);
+  }
+
+  function removeGuide(i: number) {
+    setGuideSteps((list) => list.filter((_, idx) => idx !== i));
+    selectGuide(Math.max(0, i - 1));
+  }
+
+  function moveGuide(i: number, delta: -1 | 1) {
+    const j = i + delta;
+    setGuideSteps((list) => {
+      if (j < 0 || j >= list.length) return list;
+      const next = [...list];
+      [next[i], next[j]] = [next[j], next[i]];
+      return next;
+    });
+    selectGuide(j);
+  }
 
   useEffect(() => {
     fetch("/api/settings")
       .then((r) => r.json())
       .then((data) => {
         const raw = data.settings || {};
-        setSettings({
+        const next: Settings = {
           ...empty,
+          siteName: raw.siteName || "",
+          address: raw.address || "",
           phone: raw.phone || "",
+          hospitalPhone: raw.hospitalPhone || "",
           heroEyebrow: raw.heroEyebrow || "",
           heroTitle: raw.heroTitle || "",
           heroSubtitle: raw.heroSubtitle || "",
@@ -91,6 +239,10 @@ export function CmsHomeEditor() {
           consultPhone: raw.consultPhone || empty.consultPhone,
           consultSubmit: raw.consultSubmit || empty.consultSubmit,
           heroImageUrl: raw.heroImageUrl || "",
+          aboutTitle: raw.aboutTitle || "",
+          aboutBody: raw.aboutBody || "",
+          aboutImageUrl: raw.aboutImageUrl || "",
+          locationMapUrl: raw.locationMapUrl || "",
           fontFamily: raw.fontFamily || "noto-sans",
           fontSize: raw.fontSize || "md",
           textColor: raw.textColor || "",
@@ -104,7 +256,18 @@ export function CmsHomeEditor() {
           fontSizePercent:
             typeof raw.fontSizePercent === "number" ? raw.fontSizePercent : 100,
           slotStyles: pickSlotStyles(raw as Record<string, unknown>),
-        });
+        };
+        for (const def of LOCATION_FIELD_DEFS) {
+          next[def.id] = String(raw[def.id] ?? "");
+        }
+        setSettings(next);
+        if (next.phone) {
+          /* 전화번호는 히어로 버튼 미리보기에 그대로 표시 */
+        }
+      })
+      .finally(() => {
+        loadFacilities();
+        loadGuideSteps();
       });
   }, []);
 
@@ -165,6 +328,13 @@ export function CmsHomeEditor() {
         consultPhone: settings.consultPhone,
         consultSubmit: settings.consultSubmit,
         heroImageUrl: settings.heroImageUrl,
+        aboutTitle: settings.aboutTitle,
+        aboutBody: settings.aboutBody,
+        aboutImageUrl: settings.aboutImageUrl,
+        locationMapUrl: settings.locationMapUrl,
+        ...Object.fromEntries(
+          LOCATION_FIELD_DEFS.map((def) => [def.id, settings[def.id] ?? ""])
+        ),
         fontFamily: settings.fontFamily,
         fontSize: settings.fontSize,
         textColor: settings.textColor,
@@ -177,8 +347,34 @@ export function CmsHomeEditor() {
         slotStyles: settings.slotStyles,
       }),
     });
+    let ok = res.ok;
+    if (ok) {
+      const facRes = await fetch("/api/facilities", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ items: facilities }),
+      });
+      ok = facRes.ok;
+      if (!facRes.ok) {
+        const err = await facRes.json().catch(() => null);
+        setLoading(false);
+        setMessage(err?.error || "시설 카드 저장 실패 (이름은 필수입니다)");
+        return;
+      }
+      const guideRes = await fetch("/api/guide-steps", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ items: guideSteps }),
+      });
+      if (!guideRes.ok) {
+        const err = await guideRes.json().catch(() => null);
+        setLoading(false);
+        setMessage(err?.error || "이용안내 저장 실패 (단계 제목은 필수입니다)");
+        return;
+      }
+    }
     setLoading(false);
-    setMessage(res.ok ? "저장되었습니다." : "저장에 실패했습니다.");
+    setMessage(ok ? "저장되었습니다." : "저장에 실패했습니다.");
   }
 
   const phone = settings.phone || "032-500-0444";
@@ -273,7 +469,7 @@ export function CmsHomeEditor() {
                   >
                     {eyebrow}
                   </p>
-                  <h2
+                  <h1
                     className={slotClass("heroTitle", "rd-hero-title")}
                     data-slot="heroTitle"
                     role="button"
@@ -286,7 +482,7 @@ export function CmsHomeEditor() {
                     onKeyDown={slotKeyDown("heroTitle")}
                   >
                     {heroTitle}
-                  </h2>
+                  </h1>
                   <p
                     className={slotClass("heroSubtitle", "rd-hero-text")}
                     data-slot="heroSubtitle"
@@ -409,9 +605,353 @@ export function CmsHomeEditor() {
               </div>
             </div>
           </section>
+
+          {/* 장례식장안내 — 공개 홈페이지와 동일 구조 */}
+          <section id="about" className="rd-section rd-about admin-visual-section">
+            <div className="rd-wrap rd-about-grid">
+              <CmsEditableSlot
+                slotId="aboutImage"
+                selected={activeSlotId === "aboutImage"}
+                onSelect={setActiveSlotId}
+                className="rd-about-photo"
+              >
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={settings.aboutImageUrl || ABOUT_IMAGE}
+                  alt="장례식장안내 사진 미리보기"
+                />
+              </CmsEditableSlot>
+              <div>
+                <p className="rd-label">{t("ko", "about.label")}</p>
+                <h2
+                  className={slotClass("aboutTitle", "rd-title")}
+                  data-slot="aboutTitle"
+                  role="button"
+                  tabIndex={0}
+                  style={slotStyle("aboutTitle")}
+                  onClick={selectSlot("aboutTitle")}
+                  onKeyDown={slotKeyDown("aboutTitle")}
+                >
+                  {settings.aboutTitle ||
+                    "공공의료기관의 신뢰로 정직하고 투명하게 모십니다"}
+                </h2>
+                <p
+                  className={slotClass("aboutBody", "rd-lead")}
+                  data-slot="aboutBody"
+                  role="button"
+                  tabIndex={0}
+                  style={slotStyle("aboutBody")}
+                  onClick={selectSlot("aboutBody")}
+                  onKeyDown={slotKeyDown("aboutBody")}
+                >
+                  {settings.aboutBody ||
+                    "근로복지공단 인천병원 장례식장은 합리적인 요금과 투명한 운영을 원칙으로 합니다."}
+                </p>
+                <div className="rd-about-stats">
+                  <div className="rd-about-stat">
+                    <strong>24h</strong>
+                    <span>{t("ko", "about.stat1")}</span>
+                  </div>
+                  <div className="rd-about-stat">
+                    <strong>4</strong>
+                    <span>{t("ko", "about.stat2")}</span>
+                  </div>
+                  <div className="rd-about-stat">
+                    <strong>100%</strong>
+                    <span>{t("ko", "about.stat3")}</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          {/* 시설안내 — 공개 홈페이지와 동일 구조 */}
+          <section id="facilities" className="rd-section rd-facilities admin-visual-section">
+            <div className="rd-wrap">
+              <p className="rd-label">{t("ko", "facilities.label")}</p>
+              <h2 className="rd-title">{t("ko", "facilities.title")}</h2>
+              <p className="rd-lead" style={{ marginInline: "auto", maxWidth: "40rem" }}>
+                {t("ko", "facilities.lead")}
+              </p>
+              <p style={{ marginTop: "0.5rem", color: "var(--rd-text-muted)", fontSize: "0.86rem" }}>
+                {t("ko", "facilities.click")}
+              </p>
+              <div className="rd-fac-grid">
+                {facilities.map((item, i) => (
+                  <article
+                    key={i}
+                    className={`rd-fac-card cms-editable-slot${
+                      facilityMode && facIndex === i ? " is-selected" : ""
+                    }`}
+                    data-slot={`facility:${i}`}
+                    role="button"
+                    tabIndex={0}
+                    onClick={() => selectFacility(i)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" || e.key === " ") {
+                        e.preventDefault();
+                        selectFacility(i);
+                      }
+                    }}
+                  >
+                    <div className="rd-fac-media">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      {item.image ? (
+                        <img src={item.image} alt={item.name} />
+                      ) : (
+                        <span className="cms-slot-placeholder">이미지를 선택하세요</span>
+                      )}
+                    </div>
+                    <div className="rd-fac-body">
+                      <p className="size">{item.size}</p>
+                      <h3>{item.name}</h3>
+                      <p>{item.desc}</p>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            </div>
+          </section>
+
+          {/* 이용안내 — 공개 홈페이지와 동일 구조 */}
+          <section id="guide" className="rd-section rd-guide admin-visual-section">
+            <div className="rd-guide-inner">
+              <p className="rd-label">{t("ko", "guide.label")}</p>
+              <h2 className="rd-title">{t("ko", "guide.title")}</h2>
+              <p className="rd-lead">{t("ko", "guide.lead")}</p>
+              <div className="rd-guide-steps">
+                {guideSteps.map((step, i) => (
+                  <article
+                    key={i}
+                    className={`rd-guide-step cms-editable-slot${
+                      guideMode && guideIndex === i ? " is-selected" : ""
+                    }`}
+                    data-slot={`guide:${i}`}
+                    role="button"
+                    tabIndex={0}
+                    onClick={() => selectGuide(i)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" || e.key === " ") {
+                        e.preventDefault();
+                        selectGuide(i);
+                      }
+                    }}
+                  >
+                    <div className="rd-guide-head">
+                      <div className="rd-guide-icon" aria-hidden>
+                        {GUIDE_ICONS[i] || "·"}
+                      </div>
+                      <div>
+                        <p className="rd-guide-meta">{step.meta}</p>
+                        <h3>{step.title}</h3>
+                      </div>
+                    </div>
+                    <ul>
+                      {step.items
+                        .filter((line) => line.trim())
+                        .map((line, k) => (
+                          <li key={k}>
+                            <span className="dot" />
+                            <span>{line}</span>
+                          </li>
+                        ))}
+                    </ul>
+                  </article>
+                ))}
+              </div>
+              <div className="rd-guide-cta">
+                <div>
+                  <p>{t("ko", "guide.help")}</p>
+                  <strong>{t("ko", "guide.help2")}</strong>
+                </div>
+                <a
+                  href={`tel:${phone.replace(/\D/g, "")}`}
+                  onClick={(e) => e.preventDefault()}
+                >
+                  ☎ {phone}
+                </a>
+              </div>
+            </div>
+          </section>
+
+          {/* 빈소현황 — 실시간 데이터이므로 구조만 안내 */}
+          <section id="status" className="rd-section rd-status admin-visual-section">
+            <div className="rd-status-inner">
+              <p className="rd-status-note">
+                ⓘ 빈소현황 표는 실시간 데이터입니다. 업무관리 › 빈소현황에서 관리합니다.
+              </p>
+            </div>
+          </section>
+
+          {/* 오시는길 — 공개 홈페이지와 동일 구조 */}
+          <section id="location" className="loc-page admin-visual-section">
+            <div
+              className={`loc-wrap cms-editable-slot${locationMode ? " is-selected" : ""}`}
+              data-slot="location"
+              role="button"
+              tabIndex={0}
+              onClick={(e) => {
+                e.stopPropagation();
+                setActiveSlotId("location");
+              }}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" || e.key === " ") {
+                  e.preventDefault();
+                  setActiveSlotId("location");
+                }
+              }}
+            >
+              <div className="loc-head">
+                <div>
+                  <p className="loc-label">{displayLocValue(settings, "locLabel")}</p>
+                  <h2 className="loc-title">{displayLocValue(settings, "locTitle")}</h2>
+                  <p className="loc-lead">{displayLocValue(settings, "locLead")}</p>
+                </div>
+                <a className="loc-consult" href={`tel:${phone.replace(/\D/g, "")}`} onClick={(e) => e.preventDefault()}>
+                  ☎ {displayLocValue(settings, "locConsultLabel")} {phone}
+                </a>
+              </div>
+              <div className="loc-main">
+                <div className="loc-address">
+                  <div>
+                    <p className="loc-address-label">{displayLocValue(settings, "locAddressLabel")}</p>
+                    <h3 className="loc-address-title">{settings.siteName || "근로복지공단 인천병원 장례식장"}</h3>
+                    <div className="loc-rows">
+                      <div className="loc-row">
+                        <span className="loc-row-icon">📍</span>
+                        <p className="loc-row-text">
+                          {displayLocValue(settings, "locAddressLine1")}
+                          <br />
+                          {displayLocValue(settings, "locAddressLine2")}
+                          <span className="loc-row-muted">
+                            {displayLocValue(settings, "locZip")} 21417
+                          </span>
+                        </p>
+                      </div>
+                      <div className="loc-row">
+                        <span className="loc-row-icon">☎</span>
+                        <p className="loc-row-text">
+                          {displayLocValue(settings, "locHallPhone")} {phone}
+                          <span className="loc-row-muted">
+                            {displayLocValue(settings, "locHospitalPhone")}{" "}
+                            {settings.hospitalPhone || "032-500-0114"}
+                          </span>
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="loc-actions">
+                    <CopyAddressButton
+                      address={settings.address || ""}
+                      label={displayLocValue(settings, "locCopyLabel")}
+                      doneLabel={t("ko", "location.copied")}
+                      className="loc-copy-btn"
+                    />
+                    <a className="loc-call-btn" href={`tel:${phone.replace(/\D/g, "")}`} onClick={(e) => e.preventDefault()}>
+                      ☎ {displayLocValue(settings, "locCallLabel")}
+                    </a>
+                  </div>
+                </div>
+                <div className="loc-map">
+                  <a className="loc-map-open" href={googleMapsUrls("ko").open} target="_blank" rel="noreferrer">
+                    {displayLocValue(settings, "locOpenMapLabel")}
+                  </a>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    className="loc-map-img"
+                    src={settings.locationMapUrl || "/images/location-guide-map.png"}
+                    alt="오시는길 지도"
+                  />
+                </div>
+              </div>
+              <div className="loc-transport">
+                {(
+                  [
+                    { key: "subway", title: "locSubwayTitle", lines: ["locSubwayL1", "locSubwayL2"], icon: t("ko", "transport.icon.subway") },
+                    { key: "bus", title: "locBusTitle", lines: ["locBusL1", "locBusL2", "locBusL3"], icon: t("ko", "transport.icon.bus") },
+                    { key: "car", title: "locCarTitle", lines: ["locCarL1", "locCarL2"], icon: t("ko", "transport.icon.car") },
+                    { key: "parking", title: "locParkingTitle", lines: ["locParkingL1", "locParkingL2"], icon: "P" },
+                  ] as const
+                ).map((item) => (
+                  <article key={item.key} className="loc-card">
+                    <div className="loc-card-icon">{item.icon}</div>
+                    <h3 className="loc-card-title">{displayLocValue(settings, item.title)}</h3>
+                    <ul className="loc-card-list">
+                      {item.lines.map((field) => (
+                        <li key={field}>
+                          <span className="loc-dot" />
+                          <span>{displayLocValue(settings, field)}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </article>
+                ))}
+              </div>
+              <div className="loc-foot">
+                <p className="loc-note">
+                  <span aria-hidden>ⓘ</span>
+                  {displayLocValue(settings, "locNote")}
+                </p>
+                <a href={`tel:${phone.replace(/\D/g, "")}`} className="loc-inquiry" onClick={(e) => e.preventDefault()}>
+                  → {displayLocValue(settings, "locInquiry")}
+                </a>
+              </div>
+            </div>
+          </section>
+
+          <SiteFooter
+            siteName={settings.siteName || "근로복지공단 인천병원 장례식장"}
+            address={settings.address || ""}
+            phone={phone}
+            locale="ko"
+          />
         </div>
       }
       panel={
+        guideMode ? (
+          <CmsGuidePanel
+            steps={guideSteps}
+            index={Math.min(guideIndex, Math.max(0, guideSteps.length - 1))}
+            onSelect={selectGuide}
+            onChange={patchGuide}
+            onAdd={addGuide}
+            onRemove={removeGuide}
+            onMove={moveGuide}
+            onBack={() => setActiveSlotId("heroTitle")}
+            onSave={save}
+            saving={loading}
+            message={message}
+          />
+        ) : facilityMode ? (
+          <CmsFacilityPanel
+            items={facilities}
+            index={Math.min(facIndex, Math.max(0, facilities.length - 1))}
+            onSelect={selectFacility}
+            onChange={patchFacility}
+            onAdd={addFacility}
+            onRemove={removeFacility}
+            onMove={moveFacility}
+            onBack={() => setActiveSlotId("heroTitle")}
+            onSave={save}
+            saving={loading}
+            message={message}
+          />
+        ) : locationMode ? (
+          <CmsLocationPanel
+            values={settings}
+            mapImageUrl={settings.locationMapUrl}
+            onChange={(field, value) =>
+              setSettings((s) => ({ ...s, [field]: value }))
+            }
+            onMapImageChange={(url) =>
+              setSettings((s) => ({ ...s, locationMapUrl: url }))
+            }
+            onBack={() => setActiveSlotId("heroTitle")}
+            onSave={save}
+            saving={loading}
+            message={message}
+          />
+        ) : (
         <CmsSlotPanel
           pathLabel={slotPath("home", activeSlotId)}
           slots={HOME_CMS_SLOTS}
@@ -423,9 +963,13 @@ export function CmsHomeEditor() {
           }
           textValue={fieldText(activeSlotId)}
           onTextChange={(v) => setFieldText(activeSlotId, v)}
-          imageUrl={settings.heroImageUrl}
+          imageUrl={activeSlotId === "aboutImage" ? settings.aboutImageUrl : settings.heroImageUrl}
           onImageUrlChange={(url) =>
-            setSettings((s) => ({ ...s, heroImageUrl: url }))
+            setSettings((s) =>
+              activeSlotId === "aboutImage"
+                ? { ...s, aboutImageUrl: url }
+                : { ...s, heroImageUrl: url }
+            )
           }
           blockStyle={blockStyle}
           onBlockStyleChange={(next) =>
@@ -445,6 +989,7 @@ export function CmsHomeEditor() {
           saving={loading}
           message={message}
         />
+        )
       }
     />
   );
