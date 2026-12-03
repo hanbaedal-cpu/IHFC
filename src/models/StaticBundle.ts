@@ -4,6 +4,8 @@ import { FACILITIES, GUIDE_STEPS } from "@/lib/site-content";
 import { connectDB } from "@/lib/mongodb";
 import { translateFieldMap, translateStringList } from "@/lib/i18n/persist-translate";
 import type { LocaleTranslations } from "@/lib/i18n/locale-fields";
+import { guideStepsFromCatalog } from "@/lib/i18n/guide-steps-locales";
+import type { Locale } from "@/lib/i18n/types";
 
 export type FacilityBundleItem = {
   name: string;
@@ -47,6 +49,17 @@ function facilitiesSourceHash() {
 
 function guideSourceHash() {
   return createHash("sha1").update(JSON.stringify(GUIDE_STEPS)).digest("hex");
+}
+
+function guideStepsNeedDbTranslation(
+  items: GuideBundleItem[] | undefined,
+  locale: "en" | "zh"
+): boolean {
+  if (!items?.length) return true;
+  return items.some((step) => {
+    const tr = step.translations?.[locale];
+    return !tr?.title?.trim() || !tr?.meta?.trim() || !tr?.items?.length;
+  });
 }
 
 async function buildFacilitiesBundle(): Promise<FacilityBundleItem[]> {
@@ -98,7 +111,14 @@ export async function ensureStaticBundles(force = false) {
   }
 
   const guideDoc = await StaticBundle.findOne({ key: "guide_steps" });
-  if (force || !guideDoc || guideDoc.sourceHash !== guideHash) {
+  const guideItems = guideDoc?.items as GuideBundleItem[] | undefined;
+  const guideStale =
+    force ||
+    !guideDoc ||
+    guideDoc.sourceHash !== guideHash ||
+    guideStepsNeedDbTranslation(guideItems, "en") ||
+    guideStepsNeedDbTranslation(guideItems, "zh");
+  if (guideStale) {
     const items = await buildGuideBundle();
     await StaticBundle.findOneAndUpdate(
       { key: "guide_steps" },
@@ -130,17 +150,7 @@ export async function getFacilitiesForLocale(locale: "ko" | "en" | "zh") {
   });
 }
 
-export async function getGuideStepsForLocale(locale: "ko" | "en" | "zh") {
-  await connectDB();
-  let doc = await StaticBundle.findOne({ key: "guide_steps" });
-  if (!doc) {
-    await ensureStaticBundles();
-    doc = await StaticBundle.findOne({ key: "guide_steps" });
-  }
-  const items = (doc?.items as GuideBundleItem[]) || GUIDE_STEPS;
-  if (locale === "ko") {
-    return items.map(({ meta, title, items: list }) => ({ meta, title, items: list }));
-  }
+function mapGuideFromBundle(items: GuideBundleItem[], locale: "en" | "zh") {
   return items.map((step) => {
     const tr = step.translations?.[locale];
     return {
@@ -149,4 +159,41 @@ export async function getGuideStepsForLocale(locale: "ko" | "en" | "zh") {
       items: tr?.items?.length ? tr.items : step.items,
     };
   });
+}
+
+function stepTextLooksKorean(text: string) {
+  return /[\u3131-\uD79D]/.test(text);
+}
+
+export async function getGuideStepsForLocale(locale: Locale) {
+  if (locale === "ko") {
+    await connectDB();
+    const doc = await StaticBundle.findOne({ key: "guide_steps" });
+    const items = (doc?.items as GuideBundleItem[]) || GUIDE_STEPS;
+    return items.map(({ meta, title, items: list }) => ({ meta, title, items: list }));
+  }
+
+  const catalog = guideStepsFromCatalog(locale);
+  if (catalog) {
+    await connectDB();
+    const doc = await StaticBundle.findOne({ key: "guide_steps" });
+    const items = doc?.items as GuideBundleItem[] | undefined;
+    if (items?.length && !guideStepsNeedDbTranslation(items, locale)) {
+      const mapped = mapGuideFromBundle(items, locale);
+      if (!stepTextLooksKorean(mapped[0]?.title ?? "")) return mapped;
+    }
+    void ensureStaticBundles().catch((err) =>
+      console.error("ensureStaticBundles guide", err)
+    );
+    return catalog;
+  }
+
+  await connectDB();
+  let doc = await StaticBundle.findOne({ key: "guide_steps" });
+  if (!doc || guideStepsNeedDbTranslation(doc.items as GuideBundleItem[], locale as "en" | "zh")) {
+    await ensureStaticBundles();
+    doc = await StaticBundle.findOne({ key: "guide_steps" });
+  }
+  const items = (doc?.items as GuideBundleItem[]) || GUIDE_STEPS;
+  return mapGuideFromBundle(items, locale as "en" | "zh");
 }
