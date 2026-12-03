@@ -22,6 +22,10 @@ export const SETTINGS_TRANSLATABLE_KEYS = [
 export const PAGE_TRANSLATABLE_KEYS = ["title", "subtitle", "body"] as const;
 
 /** DB 번역 없을 때 사전 폴백 (기본 홈·소개 문구) */
+export function containsHangul(text: string): boolean {
+  return /[\u3131-\uD79D]/.test(text);
+}
+
 export const SETTINGS_DICTIONARY_FALLBACK: Partial<
   Record<(typeof SETTINGS_TRANSLATABLE_KEYS)[number], string>
 > = {
@@ -48,11 +52,15 @@ export function pickLocalizedField(
     return ko || (dictKey ? t("ko", dictKey) : "");
   }
 
+  const dictValue = dictKey ? t(locale, dictKey) : "";
   const translations = doc.translations as LocaleTranslations | undefined;
   const translated = translations?.[locale as TargetLocale]?.[field]?.trim();
-  if (translated && translated !== ko) return translated;
+  if (translated && translated !== ko) {
+    if (containsHangul(translated)) return dictValue || translated;
+    return translated;
+  }
 
-  if (dictKey) return t(locale, dictKey);
+  if (dictKey) return dictValue;
   return ko;
 }
 

@@ -141,7 +141,7 @@ const ko: Dict = {
   "defaults.aboutBody":
     "근로복지공단 인천병원 장례식장은 합리적인 요금과 투명한 운영을 원칙으로 합니다. 유가족께서 오직 고인을 추모하는 일에만 마음을 쓰실 수 있도록 모든 절차를 세심하게 돕겠습니다.",
   "location.addressLabel": "주소",
-  "location.mapQuery": "근로복지공단 인천병원",
+  "location.mapQuery": "근로복지공단 인천병원 장례식장",
   "location.addressLine1": "인천광역시 부평구 무네미로 446",
   "location.addressLine2": "근로복지공단 인천병원 (구산동 47-3)",
 };
@@ -282,7 +282,7 @@ const en: Dict = {
   "location.note":
     "Transit routes and shuttle times may change. Please call before visiting.",
   "location.addressLabel": "ADDRESS",
-  "location.mapQuery": "KCOMWEL Incheon Hospital",
+  "location.mapQuery": "KCOMWEL Incheon Hospital Funeral Center",
   "location.addressLine1": "446 Muneami-ro, Bupyeong-gu, Incheon",
   "location.addressLine2": "KCOMWEL Incheon Hospital (Gusan-dong 47-3)",
 };
@@ -419,7 +419,7 @@ const zh: Dict = {
   "location.parking.l2": "吊唁停车请在殡仪馆服务台咨询",
   "location.note": "公交线路与班车时间可能变动，来访前请致电确认。",
   "location.addressLabel": "地址",
-  "location.mapQuery": "勤劳福祉公团仁川医院",
+  "location.mapQuery": "勤劳福祉公团仁川医院殡仪馆",
   "location.addressLine1": "仁川广域市富平区文内美路446",
   "location.addressLine2": "勤劳福祉公团仁川医院 (龟山洞47-3)",
 };

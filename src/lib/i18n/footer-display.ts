@@ -1,4 +1,5 @@
 import { t } from "./dictionaries";
+import { containsHangul } from "./locale-fields";
 import type { Locale } from "./types";
 
 /** 푸터 주소: en/zh는 사전 주소, ko는 DB·기본 한글 */
@@ -17,6 +18,9 @@ export function footerSiteName(locale: Locale, siteName: string): string {
   const trimmed = siteName.trim();
   const defaultKo = t("ko", "defaults.siteName");
   if (locale === "ko") return trimmed || defaultKo;
-  if (trimmed && trimmed !== defaultKo) return trimmed;
-  return t(locale, "defaults.siteName");
+  const localizedDefault = t(locale, "defaults.siteName");
+  if (!trimmed || trimmed === defaultKo || containsHangul(trimmed)) {
+    return localizedDefault;
+  }
+  return trimmed;
 }
