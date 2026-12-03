@@ -1474,16 +1474,22 @@
 }
 
 .loc-map-open {
-  position: absolute;
-  top: 0.75rem;
-  right: 0.75rem;
-  z-index: 2;
-  background: #fff;
-  color: #1a3026;
-  padding: 0.45rem 0.75rem;
-  font-size: 0.8rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  background: transparent;
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  padding: 0.55rem 1rem;
+  font-size: 0.78rem;
   font-weight: 800;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12);
+  white-space: nowrap;
+  box-shadow: none;
+  text-decoration: none;
+}
+
+.loc-map-open:hover {
+  background: rgba(255, 255, 255, 0.1);
 }
 
 .loc-transport {

@@ -359,17 +359,17 @@ export default async function HomePage() {
                   <a className="loc-call-btn" href={`tel:${tel}`}>
                     ☎ {t(locale, "location.call")}
                   </a>
+                  <a
+                    className="loc-map-open"
+                    href={googleMap}
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    {t(locale, "location.openMap")}
+                  </a>
                 </div>
               </div>
               <div className="loc-map">
-                <a
-                  className="loc-map-open"
-                  href={googleMap}
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  {t(locale, "location.openMap")}
-                </a>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   className="loc-map-img"
