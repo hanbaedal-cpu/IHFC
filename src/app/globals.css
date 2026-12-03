@@ -2307,6 +2307,71 @@ th {
   font-size: 1.15rem;
 }
 
+/* 상조팀장 목록 — 한 줄 표시 / 선택 행 / 페이지 번호 */
+.leader-table th,
+.leader-table td {
+  padding: 0.6rem 0.8rem;
+  white-space: nowrap;
+}
+
+.leader-table .leader-cell {
+  max-width: 14rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.leader-table .leader-actions {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 0.35rem;
+}
+
+.leader-pick-row {
+  cursor: pointer;
+}
+
+.leader-pick-row:hover,
+.leader-pick-row:focus-visible {
+  background: #f1f6f3;
+  outline: none;
+}
+
+.admin-pager {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.3rem;
+  margin-top: 0.9rem;
+}
+
+.admin-pager-btn {
+  min-width: 2.1rem;
+  padding: 0.35rem 0.6rem;
+  border: 1px solid rgba(26, 67, 53, 0.18);
+  border-radius: 0.5rem;
+  background: #fff;
+  color: var(--green-900);
+  font: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.admin-pager-btn:hover:not(:disabled):not(.is-current) {
+  background: #eef3f0;
+}
+
+.admin-pager-btn.is-current {
+  background: var(--green-900);
+  border-color: var(--green-900);
+  color: #fff;
+  font-weight: 700;
+}
+
+.admin-pager-btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
 /* 상조팀장 목록 — 중복/확인 배지 */
 .leader-badge {
   display: inline-block;

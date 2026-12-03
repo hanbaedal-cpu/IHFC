@@ -4,6 +4,12 @@ import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { formatPhone } from "@/lib/utils";
 import LeaderImportModal from "@/components/admin/LeaderImportModal";
+import LeaderPickerModal from "@/components/admin/LeaderPickerModal";
+import Pagination from "@/components/admin/Pagination";
+
+/** 엑셀 일괄 등록 버튼 표시 여부 (최초 명단 등록 후 숨김. 필요하면 true 로) */
+const SHOW_EXCEL_IMPORT = false;
+const PAGE_SIZE = 10;
 
 type Leader = {
   _id: string;
@@ -45,6 +51,8 @@ export default function LeaderRegisterPage() {
   const [saving, setSaving] = useState(false);
   const [modalOpen, setModalOpen] = useState(false);
   const [importOpen, setImportOpen] = useState(false);
+  const [pickerOpen, setPickerOpen] = useState(false);
+  const [page, setPage] = useState(1);
   const [query, setQuery] = useState("");
   const [dupOnly, setDupOnly] = useState(false);
   const [message, setMessage] = useState("");
@@ -181,6 +189,12 @@ export default function LeaderRegisterPage() {
     );
   });
   const dupCount = items.filter((i) => i.duplicate).length;
+  const totalPages = Math.max(1, Math.ceil(visible.length / PAGE_SIZE));
+  const safePage = Math.min(page, totalPages);
+  const pageItems = visible.slice(
+    (safePage - 1) * PAGE_SIZE,
+    safePage * PAGE_SIZE
+  );
 
   const modal = modalOpen
     ? createPortal(
@@ -328,22 +342,45 @@ export default function LeaderRegisterPage() {
             className="btn btn-ghost"
             onClick={() => {
               notify("");
-              setImportOpen(true);
+              setPickerOpen(true);
             }}
           >
-            엑셀 등록
+            조회
           </button>
+          {SHOW_EXCEL_IMPORT && (
+            <button
+              type="button"
+              className="btn btn-ghost"
+              onClick={() => {
+                notify("");
+                setImportOpen(true);
+              }}
+            >
+              엑셀 등록
+            </button>
+          )}
           <button type="button" className="btn btn-primary" onClick={openCreate}>
             신규등록
           </button>
         </div>
       </div>
 
-      {!modalOpen && !importOpen && message && (
+      {!modalOpen && !importOpen && !pickerOpen && message && (
         <div className={`msg ${error ? "err" : "ok"}`}>{message}</div>
       )}
 
       {modal}
+      {pickerOpen && (
+        <LeaderPickerModal
+          leaders={items}
+          onClose={() => setPickerOpen(false)}
+          onPick={(leader) => {
+            setPickerOpen(false);
+            const full = items.find((i) => i._id === leader._id);
+            if (full) edit(full);
+          }}
+        />
+      )}
       {importOpen && (
         <LeaderImportModal
           onClose={() => setImportOpen(false)}
@@ -369,19 +406,25 @@ export default function LeaderRegisterPage() {
             value={query}
             placeholder="이름·상조회사·연락처·참고 검색"
             style={{ maxWidth: 320 }}
-            onChange={(e) => setQuery(e.target.value)}
+            onChange={(e) => {
+              setQuery(e.target.value);
+              setPage(1);
+            }}
           />
           <label className="admin-popup-check" style={{ margin: 0 }}>
             <input
               type="checkbox"
               checked={dupOnly}
-              onChange={(e) => setDupOnly(e.target.checked)}
+              onChange={(e) => {
+                setDupOnly(e.target.checked);
+                setPage(1);
+              }}
             />
             중복만 보기 ({dupCount})
           </label>
         </div>
         <div className="table-wrap">
-          <table>
+          <table className="leader-table">
             <thead>
               <tr>
                 <th>이름</th>
@@ -403,7 +446,7 @@ export default function LeaderRegisterPage() {
                   </td>
                 </tr>
               ) : (
-                visible.map((item) => (
+                pageItems.map((item) => (
                   <tr key={item._id}>
                     <td>
                       {item.name}
@@ -422,27 +465,27 @@ export default function LeaderRegisterPage() {
                       )}
                     </td>
                     <td>{formatPhone(item.phone)}</td>
-                    <td style={{ whiteSpace: "normal", maxWidth: 220 }}>
+                    <td className="leader-cell" title={item.company || ""}>
                       {item.company || "-"}
                     </td>
-                    <td style={{ whiteSpace: "normal", maxWidth: 260 }}>
+                    <td className="leader-cell" title={item.reference || ""}>
                       {item.reference || "-"}
                     </td>
-                    <td style={{ whiteSpace: "normal", maxWidth: 200 }}>
+                    <td className="leader-cell" title={item.memo || ""}>
                       {item.memo || "-"}
                     </td>
                     <td>{item.active === false ? "사용 안 함" : "사용"}</td>
                     <td>
-                      <div className="inline-actions">
+                      <div className="leader-actions">
                         <button
-                          className="btn btn-ghost"
+                          className="btn btn-ghost btn-sm"
                           type="button"
                           onClick={() => edit(item)}
                         >
                           수정
                         </button>
                         <button
-                          className="btn btn-ghost"
+                          className="btn btn-ghost btn-sm"
                           type="button"
                           onClick={() => remove(item)}
                         >
@@ -456,6 +499,11 @@ export default function LeaderRegisterPage() {
             </tbody>
           </table>
         </div>
+        <Pagination
+          page={safePage}
+          totalPages={totalPages}
+          onChange={setPage}
+        />
       </div>
     </div>
   );
