@@ -722,7 +722,7 @@
 .rd-consult {
   width: 100%;
   background: var(--rd-accent-soft);
-  padding: 1.6rem 1.5rem 1.8rem;
+  padding: 1.25rem 1.3rem 1.35rem;
   font-family: var(--font-display), serif;
 }
 
@@ -731,8 +731,8 @@
 }
 
 .rd-consult h2 {
-  margin: 0.45rem 0 0;
-  font-size: 1.5rem;
+  margin: 0.35rem 0 0;
+  font-size: 1.35rem;
   font-weight: 800;
   color: var(--rd-text);
   /* 상담 제목: Enter 줄바꿈(\n)을 화면에 그대로 표시 */
@@ -741,10 +741,10 @@
 
 .rd-consult p,
 .rd-consult-lead {
-  margin: 0.5rem 0 0;
+  margin: 0.35rem 0 0;
   color: var(--rd-text);
-  font-size: 0.9rem;
-  line-height: 1.6;
+  font-size: 0.88rem;
+  line-height: 1.55;
 }
 
 .rd-consult-lead {
@@ -755,9 +755,9 @@
 }
 
 .rd-consult form {
-  margin-top: 1.3rem;
+  margin-top: 0.85rem;
   display: grid;
-  gap: 0.7rem;
+  gap: 0.55rem;
 }
 
 .rd-consult input[type="text"],
@@ -765,7 +765,7 @@
   width: 100%;
   border: 1px solid var(--rd-primary);
   background: #fff;
-  padding: 0.9rem 1rem;
+  padding: 0.65rem 0.8rem;
   font-size: 0.92rem;
 }
 
@@ -780,13 +780,13 @@
 
 .rd-consult button[type="submit"] {
   width: 100%;
-  margin-top: 0.25rem;
+  margin-top: 0.15rem;
   background: transparent;
   color: var(--rd-text);
   border: 0;
   font-weight: 800;
   font-size: 1rem;
-  padding: 0.9rem 0.5rem;
+  padding: 0.7rem 0.5rem;
   cursor: pointer;
 }
 
@@ -799,7 +799,7 @@
 .rd-consult-row {
   display: flex;
   align-items: center;
-  gap: 0.7rem;
+  gap: 0.6rem;
 }
 
 .rd-consult-row label {
