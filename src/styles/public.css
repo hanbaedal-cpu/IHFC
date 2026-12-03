@@ -826,7 +826,20 @@
 }
 
 .rd-consult-submit {
+  width: 100%;
+  margin-top: 0.25rem;
+  background: var(--rd-primary);
+  color: #fff;
+  border: 0;
   font-size: 1rem;
+  font-weight: 800;
+  padding: 1rem;
+  cursor: pointer;
+}
+
+.rd-consult-submit:disabled {
+  opacity: 0.65;
+  cursor: default;
 }
 
 .rd-consult .hint {
