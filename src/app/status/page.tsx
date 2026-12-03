@@ -53,7 +53,7 @@ export default async function StatusPage() {
                 )}
               </div>
               <p className="rd-status-date">
-                {formatKstDate(new Date())} {t(locale, "status.asOf")}
+                {formatKstDate(new Date(), locale)} {t(locale, "status.asOf")}
               </p>
             </div>
             <div className="rd-table-wrap">
@@ -83,7 +83,9 @@ export default async function StatusPage() {
                         {t(locale, "host.prefix")} {maskName(room.hostName)}
                       </td>
                       <td>
-                        {room.farewellAt ? formatKstMonthDayTime(room.farewellAt) : "-"}
+                        {room.farewellAt
+                          ? formatKstMonthDayTime(room.farewellAt, locale)
+                          : "-"}
                       </td>
                       <td>{burialPlaces[index] || "-"}</td>
                     </tr>

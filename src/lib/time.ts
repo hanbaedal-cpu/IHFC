@@ -25,11 +25,20 @@ function getKstParts(date: Date) {
   return map;
 }
 
-/** 예: 2026년 11월 19일 */
-export function formatKstDate(value?: Date | string | number | null) {
+function intlLocale(locale?: string) {
+  if (locale === "zh") return "zh-CN";
+  if (locale === "en") return "en-US";
+  return "ko-KR";
+}
+
+/** 예: 2026년 11월 19일 / 2026年11月19日 / Nov 19, 2026 */
+export function formatKstDate(
+  value?: Date | string | number | null,
+  locale?: string
+) {
   const date = toDate(value);
   if (!date) return "-";
-  return new Intl.DateTimeFormat("ko-KR", {
+  return new Intl.DateTimeFormat(intlLocale(locale), {
     timeZone: KST_TZ,
     year: "numeric",
     month: "long",
@@ -37,11 +46,14 @@ export function formatKstDate(value?: Date | string | number | null) {
   }).format(date);
 }
 
-/** 예: 11월 19일 15:30 */
-export function formatKstMonthDayTime(value?: Date | string | number | null) {
+/** 예: 11월 19일 15:30 / 11月19日 15:30 */
+export function formatKstMonthDayTime(
+  value?: Date | string | number | null,
+  locale?: string
+) {
   const date = toDate(value);
   if (!date) return "-";
-  return new Intl.DateTimeFormat("ko-KR", {
+  return new Intl.DateTimeFormat(intlLocale(locale), {
     timeZone: KST_TZ,
     month: "long",
     day: "numeric",

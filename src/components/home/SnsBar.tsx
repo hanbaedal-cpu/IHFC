@@ -5,6 +5,7 @@ type Props = {
   instagramUrl?: string;
   youtubeUrl?: string;
   naverBlogUrl?: string;
+  unregisteredLabel?: string;
 };
 
 function FacebookIcon() {
@@ -91,7 +92,7 @@ export function SnsBar(props: Props) {
             <span
               key={item.key}
               className={`sns-btn sns-${item.brand} muted`}
-              title={`${item.label} (미등록)`}
+              title={`${item.label} (${props.unregisteredLabel ?? "미등록"})`}
             >
               <Icon />
             </span>

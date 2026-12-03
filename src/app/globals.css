@@ -71,6 +71,23 @@ html[data-locale="zh"] :is(
     .rd-hero-title,
     .rd-hero-text,
     .rd-lead,
+    .rd-hero-points,
+    .rd-btn-primary,
+    .rd-btn-ghost,
+    .rd-consult,
+    .rd-consult-lead,
+    .rd-header,
+    .rd-nav,
+    .rd-brand,
+    .rd-fac-card,
+    .rd-guide-step,
+    .rd-guide-meta,
+    .rd-guide-cta,
+    .rd-status-date,
+    .rd-status-note,
+    .rd-table,
+    .rd-footer,
+    .rd-footer-inner,
     .about-title,
     .about-body,
     .about-stat strong,
@@ -90,13 +107,33 @@ html[data-locale="zh"] :is(
     .loc-copy-btn,
     .loc-call-btn,
     .loc-map-open,
-    .rd-consult,
+    .loc-consult,
     h1,
     h2,
-    h3
+    h3,
+    h4,
+    p,
+    span,
+    li,
+    a,
+    button,
+    label,
+    input,
+    textarea,
+    select,
+    td,
+    th,
+    strong,
+    em,
+    small
   ) {
   font-family: var(--font-zh-serif), "Noto Serif SC", "Songti SC", serif !important;
   font-synthesis: none;
+}
+
+html[data-locale="zh"] input::placeholder,
+html[data-locale="zh"] textarea::placeholder {
+  font-family: var(--font-zh-serif), "Noto Serif SC", "Songti SC", serif !important;
 }
 
 html[data-locale="zh"] :where(.rd-title, .rd-label, .about-title, .loc-title) {

@@ -111,7 +111,7 @@ export default async function HomePage() {
           <img
             className="rd-hero-img"
             src={heroImg}
-            alt="흰 국화 - 근로복지공단 인천병원 장례식장"
+            alt={`${t(locale, "defaults.siteName")}`}
           />
           <div className="rd-hero-mask" />
           <div className="site-container rd-hero-inner">
@@ -164,7 +164,7 @@ export default async function HomePage() {
           <div className="rd-wrap rd-about-grid">
             <div className="rd-about-photo">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={ABOUT_IMAGE} alt="근로복지공단 인천병원 장례식장 전경" />
+              <img src={ABOUT_IMAGE} alt={`${t(locale, "defaults.siteName")}`} />
             </div>
             <div>
               <p className="rd-label">{t(locale, "about.label")}</p>
@@ -264,7 +264,7 @@ export default async function HomePage() {
                 <h2 className="rd-title">{t(locale, "status.title")}</h2>
               </div>
               <p className="rd-status-date">
-                {formatKstDate(new Date())} {t(locale, "status.asOf")}
+                {formatKstDate(new Date(), locale)} {t(locale, "status.asOf")}
               </p>
             </div>
             <div className="rd-table-wrap">
@@ -294,7 +294,9 @@ export default async function HomePage() {
                         {t(locale, "host.prefix")} {maskName(room.hostName)}
                       </td>
                       <td>
-                        {room.farewellAt ? formatKstMonthDayTime(room.farewellAt) : "-"}
+                        {room.farewellAt
+                          ? formatKstMonthDayTime(room.farewellAt, locale)
+                          : "-"}
                       </td>
                       <td>{burialPlaces[index] || "-"}</td>
                     </tr>

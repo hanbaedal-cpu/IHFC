@@ -56,6 +56,7 @@ export function PublicShell({
         instagramUrl={settings.instagramUrl}
         youtubeUrl={settings.youtubeUrl}
         naverBlogUrl={settings.naverBlogUrl}
+        unregisteredLabel={t(locale, "sns.unregistered")}
       />
       <SitePopup
         labels={{
