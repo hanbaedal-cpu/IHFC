@@ -1,5 +1,17 @@
 import type { Metadata } from "next";
-import { Noto_Sans_KR, Noto_Serif_KR, Noto_Serif_SC } from "next/font/google";
+import {
+  Black_Han_Sans,
+  Do_Hyeon,
+  Gowun_Batang,
+  Gugi,
+  Jua,
+  Nanum_Gothic,
+  Nanum_Myeongjo,
+  Noto_Sans_KR,
+  Noto_Serif_KR,
+  Noto_Serif_SC,
+  Song_Myung,
+} from "next/font/google";
 import { VisitTracker } from "@/components/home/VisitTracker";
 import { getLocale } from "@/lib/i18n/locale";
 import "./globals.css";
@@ -24,6 +36,54 @@ const zhFont = Noto_Serif_SC({
   variable: "--font-zh-serif",
   subsets: ["latin"],
   weight: ["400", "500", "600", "700"],
+});
+
+/** CMS 폰트 모달용 웹폰트 (레거시 HY/휴먼 폰트의 Google Fonts 대응 폰트) */
+const nanumGothicFont = Nanum_Gothic({
+  variable: "--font-nanum-gothic",
+  subsets: ["latin"],
+  weight: ["400", "700", "800"],
+});
+
+const gugiFont = Gugi({
+  variable: "--font-gugi",
+  subsets: ["latin"],
+  weight: ["400"],
+});
+
+const blackHanFont = Black_Han_Sans({
+  variable: "--font-black-han",
+  subsets: ["latin"],
+  weight: ["400"],
+});
+
+const doHyeonFont = Do_Hyeon({
+  variable: "--font-do-hyeon",
+  subsets: ["latin"],
+  weight: ["400"],
+});
+
+const juaFont = Jua({
+  variable: "--font-jua",
+  subsets: ["latin"],
+  weight: ["400"],
+});
+
+const gowunBatangFont = Gowun_Batang({
+  variable: "--font-gowun-batang",
+  subsets: ["latin"],
+  weight: ["400", "700"],
+});
+
+const nanumMyeongjoFont = Nanum_Myeongjo({
+  variable: "--font-nanum-myeongjo",
+  subsets: ["latin"],
+  weight: ["400", "700", "800"],
+});
+
+const songMyungFont = Song_Myung({
+  variable: "--font-song-myung",
+  weight: ["400"],
 });
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://ichfuneral.com";
@@ -81,7 +141,7 @@ export default async function RootLayout({
     <html
       lang={htmlLang}
       data-locale={locale}
-      className={`${bodyFont.variable} ${displayFont.variable} ${zhFont.variable} h-full`}
+      className={`${bodyFont.variable} ${displayFont.variable} ${zhFont.variable} ${nanumGothicFont.variable} ${gugiFont.variable} ${blackHanFont.variable} ${doHyeonFont.variable} ${juaFont.variable} ${gowunBatangFont.variable} ${nanumMyeongjoFont.variable} ${songMyungFont.variable} h-full`}
     >
       <body className="min-h-full antialiased">
         <VisitTracker />
