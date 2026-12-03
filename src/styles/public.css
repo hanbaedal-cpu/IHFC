@@ -722,8 +722,8 @@
 .rd-consult {
   width: 100%;
   background: var(--rd-accent-soft);
-  /* 참고 이미지 실측: 테두리 안쪽 좌우 여백 약 1.7rem, 위 약 0.75rem, 아래 약 0.9rem */
-  padding: 0.75rem 1.7rem 0.9rem;
+  /* 카드 안쪽 여백 (실측값의 2배): 위 1.5rem, 좌우 3.4rem, 아래 1.8rem */
+  padding: 1.5rem 3.4rem 1.8rem;
   font-family: var(--font-display), serif;
 }
 
