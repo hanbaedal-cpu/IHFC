@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { formatKstDateTime, toKstDatetimeLocal } from "@/lib/time";
 
 type Item = {
   _id: string;
@@ -9,9 +10,19 @@ type Item = {
   imageUrl?: string;
   linkUrl?: string;
   active?: boolean;
+  startAt?: string | null;
+  endAt?: string | null;
 };
 
-const empty = { title: "", body: "", imageUrl: "", linkUrl: "", active: true };
+const empty = {
+  title: "",
+  body: "",
+  imageUrl: "",
+  linkUrl: "",
+  active: true,
+  startAt: "",
+  endAt: "",
+};
 
 export default function AdminPopupsPage() {
   const [items, setItems] = useState<Item[]>([]);
@@ -31,10 +42,19 @@ export default function AdminPopupsPage() {
 
   async function save(e: React.FormEvent) {
     e.preventDefault();
+    if (form.startAt && form.endAt && form.endAt < form.startAt) {
+      setMessage("종료 일시가 시작 일시보다 빠릅니다.");
+      return;
+    }
+    const payload = {
+      ...form,
+      startAt: form.startAt || null,
+      endAt: form.endAt || null,
+    };
     const res = await fetch("/api/popups", {
       method: editingId ? "PUT" : "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(editingId ? { id: editingId, ...form } : form),
+      body: JSON.stringify(editingId ? { id: editingId, ...payload } : payload),
     });
     setMessage(res.ok ? "저장되었습니다." : "저장 실패");
     setForm(empty);
@@ -83,6 +103,25 @@ export default function AdminPopupsPage() {
             onChange={(e) => setForm((f) => ({ ...f, linkUrl: e.target.value }))}
           />
         </div>
+        <div className="field">
+          <label>노출 시작 일시</label>
+          <input
+            type="datetime-local"
+            value={form.startAt}
+            onChange={(e) => setForm((f) => ({ ...f, startAt: e.target.value }))}
+          />
+        </div>
+        <div className="field">
+          <label>노출 종료 일시</label>
+          <input
+            type="datetime-local"
+            value={form.endAt}
+            onChange={(e) => setForm((f) => ({ ...f, endAt: e.target.value }))}
+          />
+          <p className="cms-slot-hint">
+            비워 두면 기간 제한 없이 (활성인 동안) 항상 표시됩니다.
+          </p>
+        </div>
         <label className="agree-row">
           <input
             type="checkbox"
@@ -115,6 +154,7 @@ export default function AdminPopupsPage() {
             <tr>
               <th>제목</th>
               <th>상태</th>
+              <th>노출 기간</th>
               <th>관리</th>
             </tr>
           </thead>
@@ -123,6 +163,13 @@ export default function AdminPopupsPage() {
               <tr key={item._id}>
                 <td>{item.title}</td>
                 <td>{item.active ? "활성" : "비활성"}</td>
+                <td>
+                  {item.startAt || item.endAt
+                    ? `${item.startAt ? formatKstDateTime(item.startAt) : "시작 ~"}${
+                        item.endAt ? ` ~ ${formatKstDateTime(item.endAt)}` : ""
+                      }`
+                    : "상시"}
+                </td>
                 <td>
                   <div className="inline-actions">
                     <button
@@ -136,6 +183,8 @@ export default function AdminPopupsPage() {
                           imageUrl: item.imageUrl || "",
                           linkUrl: item.linkUrl || "",
                           active: item.active ?? true,
+                          startAt: toKstDatetimeLocal(item.startAt),
+                          endAt: toKstDatetimeLocal(item.endAt),
                         });
                       }}
                     >
