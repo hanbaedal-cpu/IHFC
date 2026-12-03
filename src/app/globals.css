@@ -2341,7 +2341,8 @@ th {
   flex-wrap: wrap;
   justify-content: center;
   align-items: center;
-  gap: 0.4rem;
+  row-gap: 0.4rem;
+  column-gap: 0.4rem;
   margin-top: 1rem;
 }
 

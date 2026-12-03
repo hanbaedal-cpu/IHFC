@@ -4,32 +4,20 @@ type Props = {
   page: number;
   totalPages: number;
   onChange: (page: number) => void;
-  /** 숫자를 한 번에 보여줄 개수 (기본 10) */
-  blockSize?: number;
 };
 
 /**
- * 하단 페이지 번호:  «  ‹  1 2 3 … 10  11 ›  »
+ * 하단 페이지 번호:  «  ‹  1 2 3 … N  ›  »
  *  - « / » : 맨 처음 / 맨 뒤
- *  - ‹ / ›  : 10페이지 단위 이동 (이동할 페이지 번호를 함께 표시, 예: "11 ›")
- *  - 숫자는 10개 단위(1~10, 11~20 …)로 묶어서 보여줍니다.
+ *  - ‹ / ›  : 이전/다음 페이지 (한 페이지씩)
+ *  - 숫자 : 1부터 차례대로 모두 표시 (10단위 블록이 아님)
  */
-export default function Pagination({
-  page,
-  totalPages,
-  onChange,
-  blockSize = 10,
-}: Props) {
+export default function Pagination({ page, totalPages, onChange }: Props) {
   if (totalPages <= 1) return null;
 
   const current = Math.min(Math.max(page, 1), totalPages);
-  const blockStart = Math.floor((current - 1) / blockSize) * blockSize + 1;
-  const blockEnd = Math.min(blockStart + blockSize - 1, totalPages);
   const numbers: number[] = [];
-  for (let n = blockStart; n <= blockEnd; n++) numbers.push(n);
-
-  const prevTarget = blockStart > 1 ? blockStart - 1 : null;
-  const nextTarget = blockEnd < totalPages ? blockEnd + 1 : null;
+  for (let n = 1; n <= totalPages; n++) numbers.push(n);
 
   return (
     <nav className="admin-pager" aria-label="페이지 이동">
@@ -46,12 +34,12 @@ export default function Pagination({
       <button
         type="button"
         className="admin-pager-btn admin-pager-icon"
-        aria-label={`이전 ${blockSize}페이지`}
-        title={prevTarget ? `${prevTarget}페이지로` : "이전"}
-        disabled={prevTarget === null}
-        onClick={() => prevTarget && onChange(prevTarget)}
+        aria-label="이전 페이지"
+        title="이전"
+        disabled={current === 1}
+        onClick={() => onChange(current - 1)}
       >
-        ‹{prevTarget ? <span className="admin-pager-target">{prevTarget}</span> : null}
+        ‹
       </button>
       {numbers.map((n) => (
         <button
@@ -67,12 +55,12 @@ export default function Pagination({
       <button
         type="button"
         className="admin-pager-btn admin-pager-icon"
-        aria-label={`다음 ${blockSize}페이지`}
-        title={nextTarget ? `${nextTarget}페이지로` : "다음"}
-        disabled={nextTarget === null}
-        onClick={() => nextTarget && onChange(nextTarget)}
+        aria-label="다음 페이지"
+        title="다음"
+        disabled={current === totalPages}
+        onClick={() => onChange(current + 1)}
       >
-        {nextTarget ? <span className="admin-pager-target">{nextTarget}</span> : null}›
+        ›
       </button>
       <button
         type="button"
