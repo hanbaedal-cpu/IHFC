@@ -722,8 +722,8 @@
 .rd-consult {
   width: 100%;
   background: var(--rd-accent-soft);
-  /* 카드 안쪽 여백: 위 2rem, 좌우 4rem, 아래 2rem */
-  padding: 2rem 4rem 2rem;
+  /* 카드 안쪽 여백: 위·좌우·아래 모두 1.5rem */
+  padding: 1.5rem;
   font-family: var(--font-display), serif;
 }
 
@@ -907,13 +907,13 @@
     max-width: 34rem;
   }
   .rd-consult {
-    /* 내용 폭 400px 유지 + 좌우 여백 4rem씩 → 카드 폭 = 400px + 8rem */
+    /* 내용 폭 400px 유지 + 좌우 여백 1.5rem씩 → 카드 폭 = 400px + 3rem */
     box-sizing: content-box;
     width: 400px;
     max-width: 100%;
     flex-shrink: 0;
-    margin-left: max(0px, calc((100% - 34rem - 400px - 8rem - 2.5rem) / 2));
-    padding: 2rem 4rem 2rem;
+    margin-left: max(0px, calc((100% - 34rem - 400px - 3rem - 2.5rem) / 2));
+    padding: 1.5rem;
   }
 }
 
