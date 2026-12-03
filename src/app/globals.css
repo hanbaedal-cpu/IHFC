@@ -43,6 +43,46 @@ body {
   line-height: 1.65;
 }
 
+/* 중국어: 명조·고딕 혼용 방지, Noto Sans SC 단일 적용 */
+html[data-locale="zh"] {
+  --font-body: var(--font-zh-sc);
+  --font-display: var(--font-zh-sc);
+}
+
+html[data-locale="zh"] body {
+  font-family: var(--font-zh-sc), "Noto Sans SC", "PingFang SC", "Microsoft YaHei",
+    sans-serif;
+}
+
+html[data-locale="zh"]
+  body
+  :where(
+    h1,
+    h2,
+    h3,
+    h4,
+    h5,
+    h6,
+    p,
+    span,
+    li,
+    a,
+    button,
+    label,
+    input,
+    textarea,
+    td,
+    th,
+    strong,
+    em
+  ) {
+  font-family: inherit;
+}
+
+html[data-locale="zh"] [style*="font-family"] {
+  font-family: var(--font-zh-sc), "Noto Sans SC", "PingFang SC", sans-serif !important;
+}
+
 a {
   color: inherit;
   text-decoration: none;

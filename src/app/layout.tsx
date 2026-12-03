@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
-import { Noto_Sans_KR, Noto_Serif_KR } from "next/font/google";
+import { Noto_Sans_KR, Noto_Sans_SC, Noto_Serif_KR } from "next/font/google";
 import { VisitTracker } from "@/components/home/VisitTracker";
+import { getLocale } from "@/lib/i18n/locale";
 import "./globals.css";
 import "@/styles/public.css";
 
@@ -14,6 +15,13 @@ const displayFont = Noto_Serif_KR({
   variable: "--font-display",
   subsets: ["latin"],
   weight: ["500", "600", "700"],
+});
+
+/** 중국어(간체) 공개 페이지: 제목·본문 동일 고딕 */
+const zhFont = Noto_Sans_SC({
+  variable: "--font-zh-sc",
+  subsets: ["latin", "chinese-simplified"],
+  weight: ["300", "400", "500", "700", "900"],
 });
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://ichfuneral.com";
@@ -59,13 +67,20 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const locale = await getLocale();
+  const htmlLang = locale === "zh" ? "zh-CN" : locale === "en" ? "en" : "ko";
+
   return (
-    <html lang="ko" className={`${bodyFont.variable} ${displayFont.variable} h-full`}>
+    <html
+      lang={htmlLang}
+      data-locale={locale}
+      className={`${bodyFont.variable} ${displayFont.variable} ${zhFont.variable} h-full`}
+    >
       <body className="min-h-full antialiased">
         <VisitTracker />
         {children}
