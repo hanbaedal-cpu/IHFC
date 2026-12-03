@@ -9,10 +9,15 @@ const CATEGORIES = [
   "시설",
   "외관·전경",
   "빈소",
+  "입관실",
+  "안치실",
   "영정·제단",
   "입관·안치",
   "접객·식당",
   "편의시설",
+  "샤워실",
+  "유족 휴게실",
+  "조리실",
   "장례용품",
   "오시는 길",
   "행사·소식",
@@ -55,7 +60,6 @@ export default function AdminGalleryPage() {
   const [editingId, setEditingId] = useState<string | null>(null);
   const [modalOpen, setModalOpen] = useState(false);
   const [saving, setSaving] = useState(false);
-  const [seeding, setSeeding] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState(false);
 
@@ -156,41 +160,6 @@ export default function AdminGalleryPage() {
       notify("저장 중 오류가 발생했습니다. 네트워크 상태를 확인해 주세요.", true);
     } finally {
       setSaving(false);
-    }
-  }
-
-  async function seedHomepageImages() {
-    if (!confirm("홈페이지에서 사용하는 이미지(장례식장 안내 표지, 오시는 길 안내지도, 시설 안내 9장)를 갤러리에 등록할까요?"))
-      return;
-    setSeeding(true);
-    notify("");
-    try {
-      const res = await fetch("/api/gallery/seed-homepage", {
-        method: "POST",
-      });
-      const data = await res.json().catch(() => null);
-      if (!res.ok) {
-        notify(
-          res.status === 401
-            ? "로그인이 만료되었습니다. 다시 로그인해 주세요."
-            : data?.error || "등록에 실패했습니다.",
-          true
-        );
-        return;
-      }
-      const s = data.summary;
-      const failedTitles = (data.results || [])
-        .filter((r: { status: string }) => r.status === "failed")
-        .map((r: { title: string }) => r.title)
-        .join(", ");
-      notify(
-        `홈페이지 이미지 등록 완료 — 새로 등록 ${s.registered}건 · 이미 있음 ${s.skipped}건${s.failed ? ` · 실패 ${s.failed}건(${failedTitles})` : ""}`
-      );
-      await load();
-    } catch {
-      notify("등록 중 오류가 발생했습니다. 네트워크 상태를 확인해 주세요.", true);
-    } finally {
-      setSeeding(false);
     }
   }
 
@@ -364,19 +333,9 @@ export default function AdminGalleryPage() {
             사진으로 선택할 수 있습니다.
           </p>
         </div>
-        <div className="inline-actions">
-          <button
-            type="button"
-            className="btn btn-ghost"
-            disabled={seeding}
-            onClick={seedHomepageImages}
-          >
-            {seeding ? "등록 중…" : "홈페이지 이미지 등록"}
-          </button>
-          <button type="button" className="btn btn-primary" onClick={openCreate}>
-            사진 등록
-          </button>
-        </div>
+        <button type="button" className="btn btn-primary" onClick={openCreate}>
+          사진 등록
+        </button>
       </div>
 
       {!modalOpen && message && (
