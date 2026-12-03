@@ -21,6 +21,8 @@ async function readSession(request: NextRequest) {
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
+  // TEMP: 이전에 잘못 캐시된 빈 이미지 응답(immutable)을 비우기 위한 임시 조치.
+  // 확인 후 제거 예정.
   if (pathname.startsWith("/admin") && pathname !== "/admin/login") {
     const session = await readSession(request);
     const ok =
@@ -34,11 +36,15 @@ export async function middleware(request: NextRequest) {
       url.pathname = "/admin/login";
       url.search = "";
       url.searchParams.set("next", nextPath);
-      return NextResponse.redirect(url);
+      const redirect = NextResponse.redirect(url);
+      redirect.headers.set("Clear-Site-Data", '"cache"');
+      return redirect;
     }
   }
 
-  return NextResponse.next();
+  const response = NextResponse.next();
+  response.headers.set("Clear-Site-Data", '"cache"');
+  return response;
 }
 
 export const config = {
