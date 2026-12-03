@@ -242,6 +242,17 @@ export function CmsHomeEditor() {
               onClick={selectSlot("heroMask")}
               onKeyDown={slotKeyDown("heroMask")}
             />
+            {/* 배경 이미지는 그라데이션·텍스트에 덮여 클릭 선택이 어려워 전용 버튼을 둡니다 */}
+            <button
+              type="button"
+              className={`cms-slot-hero-image-btn${activeSlotId === "heroImage" ? " is-selected" : ""}`}
+              onClick={(e) => {
+                e.stopPropagation();
+                setActiveSlotId("heroImage");
+              }}
+            >
+              배경 이미지 변경
+            </button>
             <div className="site-container rd-hero-inner">
               <CmsEditableSlot
                 slotId="heroCopy"

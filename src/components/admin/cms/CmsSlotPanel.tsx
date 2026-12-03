@@ -109,6 +109,15 @@ export function CmsSlotPanel({
           >
             갤러리에서 이미지 선택
           </button>
+          <div className="field cms-slot-img-url">
+            <label>이미지 주소 직접 입력</label>
+            <input
+              type="url"
+              value={imageUrl}
+              placeholder="https://… 이미지 주소"
+              onChange={(e) => onImageUrlChange(e.target.value)}
+            />
+          </div>
           <p className="cms-slot-img-path" title={imageUrl}>
             {imageUrl || "(기본 이미지)"}
           </p>

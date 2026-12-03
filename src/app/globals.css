@@ -1661,6 +1661,35 @@ th {
   height: 100%;
 }
 
+.cms-slot-hero-image-btn {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.75rem;
+  z-index: 3;
+  padding: 0.45rem 0.8rem;
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  border-radius: 999px;
+  background: rgba(22, 53, 44, 0.85);
+  color: #fff;
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.cms-slot-hero-image-btn.is-selected {
+  background: #2f6fed;
+  border-color: #2f6fed;
+}
+
+.cms-slot-img-url {
+  margin-top: 0.75rem;
+}
+
+.cms-slot-img-url input {
+  width: 100%;
+}
+
 .cms-preview-about {
   margin: 0;
   border-radius: 0;
