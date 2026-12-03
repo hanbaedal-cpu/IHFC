@@ -732,7 +732,7 @@
 
 .rd-consult h2 {
   margin: 0.6rem 0 0;
-  font-size: 1.45rem;
+  font-size: 1.2rem;
   font-weight: 800;
   color: var(--rd-text);
   /* 상담 제목: Enter 줄바꿈(\n)을 화면에 그대로 표시 */
@@ -755,20 +755,28 @@
 }
 
 .rd-consult form {
-  margin-top: 0.9rem;
+  margin-top: 1.6rem;
   display: grid;
-  gap: 0.7rem;
+  gap: 0.4rem;
 }
 
 .rd-consult input[type="text"],
 .rd-consult input[type="tel"] {
-  width: 15rem;
+  width: 100%;
   max-width: 100%;
+  box-sizing: border-box;
   border: 1.5px solid var(--rd-primary);
   border-radius: 0.5rem;
   background: #fff;
-  padding: 0.6rem 0.8rem;
-  font-size: 0.92rem;
+  color: var(--rd-text);
+  padding: 0.5rem 0.8rem;
+  font-size: 1rem;
+}
+
+.rd-consult input[type="text"]::placeholder,
+.rd-consult input[type="tel"]::placeholder {
+  color: var(--rd-text);
+  opacity: 1;
 }
 
 .rd-consult input[type="text"]:focus,
@@ -780,15 +788,15 @@
 .rd-consult label {
   display: flex;
   gap: 0.5rem;
-  align-items: flex-start;
-  color: var(--rd-text-soft);
-  font-size: 0.78rem;
+  align-items: center;
+  color: var(--rd-text);
+  font-size: 0.8rem;
   line-height: 1.5;
 }
 
 .rd-consult button[type="submit"] {
   width: 100%;
-  margin-top: 3rem;
+  margin-top: 0.3rem;
   background: transparent;
   color: var(--rd-text);
   border: 0;
@@ -805,7 +813,7 @@
 
 /* 라벨(왼쪽) + 입력 박스(오른쪽) 행 */
 .rd-consult-row {
-  margin-left: 1.8rem;
+  margin: 0 0.4rem 0 1.4rem;
 }
 
 /* 동의 체크박스: 원형 */

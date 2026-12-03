@@ -143,7 +143,7 @@ export function ConsultationForm({
           disabled={loading}
           style={styles?.submit}
         >
-          {loading ? labels.submitting : `${labels.submit.replace("→", "").trim()} →`}
+          {loading ? labels.submitting : `${labels.submit.replace("→", "").trim()} ➜`}
         </button>
       </form>
       <span className="sr-only">{locale}</span>

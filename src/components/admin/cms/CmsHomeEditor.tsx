@@ -399,7 +399,7 @@ export function CmsHomeEditor() {
                     style={{ textAlign: "center", ...slotStyle("consultSubmit") }}
                     onClick={selectSlot("consultSubmit")}
                   >
-                    {settings.consultSubmit} →
+                    {settings.consultSubmit} ➜
                   </button>
                 </div>
               </div>
