@@ -51,6 +51,7 @@ export default function LeaderRegisterPage() {
   const [modalOpen, setModalOpen] = useState(false);
   const [importOpen, setImportOpen] = useState(false);
   const [page, setPage] = useState(1);
+  const [selectedNo, setSelectedNo] = useState(1);
   const [query, setQuery] = useState("");
   const [dupOnly, setDupOnly] = useState(false);
   const [message, setMessage] = useState("");
@@ -189,10 +190,28 @@ export default function LeaderRegisterPage() {
   const dupCount = items.filter((i) => i.duplicate).length;
   const totalPages = Math.max(1, Math.ceil(visible.length / PAGE_SIZE));
   const safePage = Math.min(page, totalPages);
+  const firstRowNo = (safePage - 1) * PAGE_SIZE + 1;
   const pageItems = visible.slice(
     (safePage - 1) * PAGE_SIZE,
     safePage * PAGE_SIZE
   );
+  // 선택된 리스트 번호: 현재 페이지 범위를 벗어나면 첫 번호로 보정
+  const selectedRow =
+    selectedNo >= firstRowNo && selectedNo < firstRowNo + pageItems.length
+      ? selectedNo
+      : firstRowNo;
+
+  /** ‹ › « » 로 페이지 이동 — 그 페이지의 첫 번호가 선택됨 */
+  function goPage(next: number) {
+    setPage(next);
+    setSelectedNo((next - 1) * PAGE_SIZE + 1);
+  }
+
+  /** 검색/필터가 바뀌면 처음으로 */
+  function resetPaging() {
+    setPage(1);
+    setSelectedNo(1);
+  }
 
   const modal = modalOpen
     ? createPortal(
@@ -377,7 +396,7 @@ export default function LeaderRegisterPage() {
               checked={dupOnly}
               onChange={(e) => {
                 setDupOnly(e.target.checked);
-                setPage(1);
+                resetPaging();
               }}
             />
             중복만 보기 ({dupCount})
@@ -389,7 +408,7 @@ export default function LeaderRegisterPage() {
             placeholder="이름·상조회사·연락처·참고 검색"
             onChange={(e) => {
               setQuery(e.target.value);
-              setPage(1);
+              resetPaging();
             }}
           />
         </div>
@@ -397,6 +416,7 @@ export default function LeaderRegisterPage() {
           <table className="leader-table">
             <thead>
               <tr>
+                <th className="leader-no">번호</th>
                 <th>이름</th>
                 <th>연락처</th>
                 <th>소속(상조회사)</th>
@@ -409,15 +429,23 @@ export default function LeaderRegisterPage() {
             <tbody>
               {visible.length === 0 ? (
                 <tr>
-                  <td colSpan={7}>
+                  <td colSpan={8}>
                     {items.length === 0
                       ? "등록된 상조팀장이 없습니다."
                       : "조건에 맞는 상조팀장이 없습니다."}
                   </td>
                 </tr>
               ) : (
-                pageItems.map((item) => (
-                  <tr key={item._id}>
+                pageItems.map((item, idx) => {
+                  const rowNo = firstRowNo + idx;
+                  return (
+                  <tr
+                    key={item._id}
+                    className={rowNo === selectedRow ? "leader-row-selected" : ""}
+                    aria-selected={rowNo === selectedRow}
+                    onClick={() => setSelectedNo(rowNo)}
+                  >
+                    <td className="leader-no">{rowNo}</td>
                     <td>
                       {item.name}
                       {item.duplicate && (
@@ -464,7 +492,8 @@ export default function LeaderRegisterPage() {
                       </div>
                     </td>
                   </tr>
-                ))
+                  );
+                })
               )}
             </tbody>
           </table>
@@ -473,7 +502,9 @@ export default function LeaderRegisterPage() {
           page={safePage}
           totalItems={visible.length}
           pageSize={PAGE_SIZE}
-          onChange={setPage}
+          selected={selectedRow}
+          onPageChange={goPage}
+          onSelect={setSelectedNo}
         />
       </div>
     </div>

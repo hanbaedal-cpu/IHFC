@@ -2397,7 +2397,12 @@ th {
   }
 }
 
-/* 상조팀장 목록 — 한 줄: 등록 목록 | 중복만 보기 | 검색창 (같은 높이로 정렬) */
+/*
+ * 상조팀장 목록 — 한 줄: 등록 목록 | 중복만 보기 | 검색창
+ * 세 항목 모두 같은 글자 크기(1rem)·같은 높이(2.75rem)·세로 가운데 정렬.
+ * (.admin-popup-check 가 파일 뒤쪽에서 font-size/padding-bottom 을 덮어쓰므로
+ *  .leader-filter-row 로 우선순위를 높여 둠)
+ */
 .leader-filter-row {
   display: flex;
   flex-wrap: nowrap;
@@ -2406,33 +2411,70 @@ th {
   margin-bottom: 1.5rem;
 }
 
-.leader-filter-title {
-  flex: 0 0 auto;
-  margin: 0;
-  white-space: nowrap;
+.leader-filter-row .leader-filter-title,
+.leader-filter-row .leader-filter-check,
+.leader-filter-row .leader-search-input {
+  box-sizing: border-box;
   height: 2.75rem;
-  line-height: 2.75rem;
+  margin: 0;
+  font-family: inherit;
+  font-size: 1rem;
+  font-weight: 500;
+  line-height: 1.2;
 }
 
-.leader-filter-check {
+.leader-filter-row .leader-filter-title {
   flex: 0 0 auto;
-  margin: 0;
-  padding-bottom: 0;
+  display: flex;
+  align-items: center;
   white-space: nowrap;
-  height: 2.75rem;
-  line-height: 2.75rem;
 }
 
-.leader-search-input {
+.leader-filter-row .leader-filter-check {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0;
+  white-space: nowrap;
+}
+
+.leader-filter-row .leader-filter-check input[type="checkbox"] {
+  width: 1.05rem;
+  height: 1.05rem;
+  margin: 0;
+}
+
+.leader-filter-row .leader-search-input {
   flex: 1 1 auto;
   min-width: 0;
   max-width: 30rem;
-  height: 2.75rem;
   border: 1px solid var(--line);
   border-radius: 0.8rem;
   padding: 0 1rem;
   background: #f7f8f7;
-  font: inherit;
+  font-weight: 400;
+}
+
+/* 상조팀장 목록 — 번호 열 / 선택된 번호의 행 표시 */
+.leader-table .leader-no {
+  width: 3.5rem;
+  text-align: center;
+  color: var(--muted);
+}
+
+.leader-table tbody tr {
+  cursor: pointer;
+}
+
+.leader-table tbody tr.leader-row-selected td {
+  background: #e4eee9;
+}
+
+.leader-table tbody tr.leader-row-selected td:first-child {
+  box-shadow: inset 4px 0 0 #05305a;
+  color: #05305a;
+  font-weight: 700;
 }
 
 /* 상조팀장 목록 — 중복/확인 배지 */
