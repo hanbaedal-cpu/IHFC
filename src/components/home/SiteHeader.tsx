@@ -6,8 +6,10 @@ import { useEffect, useRef, useState } from "react";
 import { LanguageSwitcher } from "@/components/home/LanguageSwitcher";
 import type { Locale } from "@/lib/i18n/types";
 import { SiteManageMenuPanel } from "@/components/home/SiteManageMenuPanel";
+import { WorkManageMenuPanel } from "@/components/home/WorkManageMenuPanel";
 
 type NavItem = { href: string; label: string };
+type StaffMenu = "site" | "work";
 
 function LoginIcon() {
   return (
@@ -58,30 +60,32 @@ export function SiteHeader({
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [staff, setStaff] = useState(false);
-  const [siteManageOpen, setSiteManageOpen] = useState(false);
-  const [mobileSiteManageOpen, setMobileSiteManageOpen] = useState(false);
-  const siteManageRef = useRef<HTMLDivElement>(null);
-  const siteManageCloseTimer = useRef<ReturnType<typeof setTimeout> | null>(
-    null
-  );
+  /** 데스크톱 소메뉴: 한 번에 하나만 열림 */
+  const [openMenu, setOpenMenu] = useState<StaffMenu | null>(null);
+  const [mobileOpenMenu, setMobileOpenMenu] = useState<StaffMenu | null>(null);
+  const staffUtilsRef = useRef<HTMLDivElement>(null);
+  const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const siteManageOpen = openMenu === "site";
+  const workManageOpen = openMenu === "work";
+  const anyMenuOpen = openMenu !== null;
 
-  function clearSiteManageCloseTimer() {
-    if (siteManageCloseTimer.current) {
-      clearTimeout(siteManageCloseTimer.current);
-      siteManageCloseTimer.current = null;
+  function clearCloseTimer() {
+    if (closeTimer.current) {
+      clearTimeout(closeTimer.current);
+      closeTimer.current = null;
     }
   }
 
-  function openSiteManage() {
-    clearSiteManageCloseTimer();
-    setSiteManageOpen(true);
+  function openStaffMenu(menu: StaffMenu) {
+    clearCloseTimer();
+    setOpenMenu(menu);
   }
 
-  function scheduleCloseSiteManage() {
-    clearSiteManageCloseTimer();
-    siteManageCloseTimer.current = setTimeout(() => {
-      setSiteManageOpen(false);
-      siteManageCloseTimer.current = null;
+  function scheduleCloseStaffMenu(menu: StaffMenu) {
+    clearCloseTimer();
+    closeTimer.current = setTimeout(() => {
+      setOpenMenu((cur) => (cur === menu ? null : cur));
+      closeTimer.current = null;
     }, 140);
   }
 
@@ -99,34 +103,34 @@ export function SiteHeader({
     await fetch("/api/auth/logout", { method: "POST" });
     setStaff(false);
     setOpen(false);
-    setSiteManageOpen(false);
-    setMobileSiteManageOpen(false);
+    setOpenMenu(null);
+    setMobileOpenMenu(null);
     router.refresh();
   }
 
   useEffect(() => {
-    return () => clearSiteManageCloseTimer();
+    return () => clearCloseTimer();
   }, []);
 
   useEffect(() => {
-    if (!siteManageOpen) return;
+    if (!anyMenuOpen) return;
     function onKey(e: KeyboardEvent) {
-      if (e.key === "Escape") setSiteManageOpen(false);
+      if (e.key === "Escape") setOpenMenu(null);
     }
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [siteManageOpen]);
+  }, [anyMenuOpen]);
 
   useEffect(() => {
-    if (!siteManageOpen) return;
+    if (!anyMenuOpen) return;
     function onPointerDown(e: MouseEvent) {
-      if (!siteManageRef.current?.contains(e.target as Node)) {
-        setSiteManageOpen(false);
+      if (!staffUtilsRef.current?.contains(e.target as Node)) {
+        setOpenMenu(null);
       }
     }
     document.addEventListener("mousedown", onPointerDown);
     return () => document.removeEventListener("mousedown", onPointerDown);
-  }, [siteManageOpen]);
+  }, [anyMenuOpen]);
 
   /* 모바일 전체 메뉴만 body 스크롤 잠금 (데스크톱 소메뉴는 호버로 유지) */
   useEffect(() => {
@@ -140,10 +144,10 @@ export function SiteHeader({
 
   return (
     <header
-      className={`rd-header-wrap${open || siteManageOpen ? " rd-header-wrap--menu-open" : ""}`}
+      className={`rd-header-wrap${open || anyMenuOpen ? " rd-header-wrap--menu-open" : ""}`}
     >
       <div
-        className={`rd-header${siteManageOpen ? " rd-header--staff-open" : ""}`}
+        className={`rd-header${anyMenuOpen ? " rd-header--staff-open" : ""}`}
       >
         <div className="site-container site-container--header">
         <div className="rd-nav">
@@ -178,57 +182,74 @@ export function SiteHeader({
           <div className="rd-nav-actions">
             <div className="rd-header-utils">
               {staff && (
-                <div className="rd-staff-utils">
-                  <div
-                    ref={siteManageRef}
-                    className={`rd-staff-dropdown${siteManageOpen ? " is-open" : ""}`}
-                    onMouseEnter={openSiteManage}
-                    onMouseLeave={scheduleCloseSiteManage}
-                    onBlur={(e) => {
-                      /* 키보드 포커스가 드롭다운 밖으로 나가면 닫기 */
-                      if (
-                        !e.currentTarget.contains(
-                          e.relatedTarget as Node | null
-                        )
-                      ) {
-                        setSiteManageOpen(false);
-                      }
-                    }}
-                  >
-                    <button
-                      type="button"
-                      className="rd-staff-link rd-staff-dropdown-trigger"
-                      aria-haspopup="menu"
-                      aria-expanded={siteManageOpen}
-                      onFocus={openSiteManage}
-                      onClick={(e) => {
-                        e.preventDefault();
-                        clearSiteManageCloseTimer();
-                        setSiteManageOpen((v) => !v);
+                <div className="rd-staff-utils" ref={staffUtilsRef}>
+                  {(
+                    [
+                      {
+                        menu: "site",
+                        label: labels.siteManage,
+                        isOpen: siteManageOpen,
+                        panel: (
+                          <SiteManageMenuPanel
+                            onNavigate={() => setOpenMenu(null)}
+                          />
+                        ),
+                      },
+                      {
+                        menu: "work",
+                        label: labels.workManage,
+                        isOpen: workManageOpen,
+                        panel: (
+                          <WorkManageMenuPanel
+                            onNavigate={() => setOpenMenu(null)}
+                          />
+                        ),
+                      },
+                    ] as const
+                  ).map(({ menu, label, isOpen, panel }) => (
+                    <div
+                      key={menu}
+                      className={`rd-staff-dropdown${isOpen ? " is-open" : ""}`}
+                      onMouseEnter={() => openStaffMenu(menu)}
+                      onMouseLeave={() => scheduleCloseStaffMenu(menu)}
+                      onBlur={(e) => {
+                        /* 키보드 포커스가 드롭다운 밖으로 나가면 닫기 */
+                        if (
+                          !e.currentTarget.contains(
+                            e.relatedTarget as Node | null
+                          )
+                        ) {
+                          setOpenMenu((cur) => (cur === menu ? null : cur));
+                        }
                       }}
                     >
-                      {labels.siteManage}
-                      <span className="rd-staff-dropdown-caret" aria-hidden>
-                        ▾
-                      </span>
-                    </button>
-                    <div
-                      className="rd-staff-dropdown-menu"
-                      role="menu"
-                      aria-label={labels.siteManage}
-                      onMouseEnter={openSiteManage}
-                    >
-                      <SiteManageMenuPanel
-                        onNavigate={() => setSiteManageOpen(false)}
-                      />
+                      <button
+                        type="button"
+                        className="rd-staff-link rd-staff-dropdown-trigger"
+                        aria-haspopup="menu"
+                        aria-expanded={isOpen}
+                        onFocus={() => openStaffMenu(menu)}
+                        onClick={(e) => {
+                          e.preventDefault();
+                          clearCloseTimer();
+                          setOpenMenu((cur) => (cur === menu ? null : menu));
+                        }}
+                      >
+                        {label}
+                        <span className="rd-staff-dropdown-caret" aria-hidden>
+                          ▾
+                        </span>
+                      </button>
+                      <div
+                        className="rd-staff-dropdown-menu"
+                        role="menu"
+                        aria-label={label}
+                        onMouseEnter={() => openStaffMenu(menu)}
+                      >
+                        {panel}
+                      </div>
                     </div>
-                  </div>
-                  <Link
-                    href="/admin/consultations"
-                    className="rd-staff-link"
-                  >
-                    {labels.workManage}
-                  </Link>
+                  ))}
                 </div>
               )}
               <LanguageSwitcher locale={locale} />
@@ -276,34 +297,45 @@ export function SiteHeader({
             ))}
             {staff && (
               <div className="rd-mobile-staff-block">
-                <button
-                  type="button"
-                  className="rd-staff-link rd-mobile-staff-toggle"
-                  aria-expanded={mobileSiteManageOpen}
-                  onClick={() => setMobileSiteManageOpen((v) => !v)}
-                >
-                  {labels.siteManage}
-                  <span aria-hidden>{mobileSiteManageOpen ? " ▴" : " ▾"}</span>
-                </button>
-                {mobileSiteManageOpen && (
-                  <SiteManageMenuPanel
-                    className="rd-mobile-staff-panel"
-                    onNavigate={() => {
-                      setOpen(false);
-                      setMobileSiteManageOpen(false);
-                    }}
-                  />
-                )}
-                <Link
-                  href="/admin/consultations"
-                  className="rd-staff-link"
-                  onClick={() => {
+                {(
+                  [
+                    { menu: "site", label: labels.siteManage },
+                    { menu: "work", label: labels.workManage },
+                  ] as const
+                ).map(({ menu, label }) => {
+                  const isOpen = mobileOpenMenu === menu;
+                  const closeAll = () => {
                     setOpen(false);
-                    setMobileSiteManageOpen(false);
-                  }}
-                >
-                  {labels.workManage}
-                </Link>
+                    setMobileOpenMenu(null);
+                  };
+                  return (
+                    <div key={menu}>
+                      <button
+                        type="button"
+                        className="rd-staff-link rd-mobile-staff-toggle"
+                        aria-expanded={isOpen}
+                        onClick={() =>
+                          setMobileOpenMenu((cur) => (cur === menu ? null : menu))
+                        }
+                      >
+                        {label}
+                        <span aria-hidden>{isOpen ? " ▴" : " ▾"}</span>
+                      </button>
+                      {isOpen &&
+                        (menu === "site" ? (
+                          <SiteManageMenuPanel
+                            className="rd-mobile-staff-panel"
+                            onNavigate={closeAll}
+                          />
+                        ) : (
+                          <WorkManageMenuPanel
+                            className="rd-mobile-staff-panel"
+                            onNavigate={closeAll}
+                          />
+                        ))}
+                    </div>
+                  );
+                })}
               </div>
             )}
             <Link href="/sitemap" onClick={() => setOpen(false)}>
