@@ -1511,7 +1511,7 @@ th {
 
 .admin-visual-consult-input {
   display: block;
-  width: 100%;
+  width: 70%;
   box-sizing: border-box;
   min-height: 1.15rem;
   border: 1.5px solid var(--rd-primary, #1f4a3c);

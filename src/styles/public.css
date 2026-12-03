@@ -763,8 +763,8 @@
 
 .rd-consult input[type="text"],
 .rd-consult input[type="tel"] {
-  width: 100%;
-  max-width: 100%;
+  width: 70%;
+  max-width: 70%;
   box-sizing: border-box;
   border: 1.5px solid var(--rd-primary);
   border-radius: 0.5rem;
