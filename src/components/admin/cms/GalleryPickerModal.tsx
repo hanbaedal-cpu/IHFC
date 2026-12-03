@@ -30,9 +30,10 @@ export function GalleryPickerModal({
   useEffect(() => {
     if (!open) return;
     setLoading(true);
-    fetch("/api/gallery")
+    fetch("/api/gallery", { cache: "no-store" })
       .then((r) => r.json())
       .then((data) => setItems(data.items || []))
+      .catch(() => setItems([]))
       .finally(() => setLoading(false));
   }, [open]);
 

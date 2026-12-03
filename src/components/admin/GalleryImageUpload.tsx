@@ -30,9 +30,13 @@ export function GalleryImageUpload({
         method: "POST",
         body,
       });
-      const data = await res.json();
-      if (!res.ok) {
-        setError(data.error || "업로드에 실패했습니다.");
+      const data = await res.json().catch(() => null);
+      if (!res.ok || !data?.url) {
+        setError(
+          res.status === 401
+            ? "로그인이 만료되었습니다. 다시 로그인해 주세요."
+            : data?.error || "업로드에 실패했습니다."
+        );
         return;
       }
       onUploaded(data.url as string, data.fileName as string);
