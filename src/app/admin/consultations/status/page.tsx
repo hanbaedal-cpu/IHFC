@@ -493,7 +493,8 @@ export default function LeaderRegisterPage() {
         </div>
         <Pagination
           page={safePage}
-          totalPages={totalPages}
+          totalItems={visible.length}
+          pageSize={PAGE_SIZE}
           onChange={setPage}
         />
       </div>

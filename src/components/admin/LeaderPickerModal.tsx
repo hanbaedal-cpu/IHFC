@@ -131,7 +131,12 @@ export default function LeaderPickerModal({ leaders, onPick, onClose }: Props) {
         <p className="admin-gallery-lead" style={{ margin: "0.6rem 0 0" }}>
           총 {filtered.length.toLocaleString()}명 · 행을 누르면 선택됩니다.
         </p>
-        <Pagination page={current} totalPages={totalPages} onChange={setPage} />
+        <Pagination
+          page={current}
+          totalItems={filtered.length}
+          pageSize={PAGE_SIZE}
+          onChange={setPage}
+        />
       </div>
     </div>,
     document.body
