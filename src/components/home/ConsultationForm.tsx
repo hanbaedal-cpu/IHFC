@@ -97,7 +97,6 @@ export function ConsultationForm({
             id="rd-consult-name"
             value={name}
             onChange={(e) => setName(e.target.value)}
-            placeholder={labels.name}
             required
             type="text"
           />
@@ -108,7 +107,6 @@ export function ConsultationForm({
             id="rd-consult-phone"
             value={phoneValue}
             onChange={(e) => setPhoneValue(e.target.value)}
-            placeholder={labels.phone}
             required
             type="tel"
           />
