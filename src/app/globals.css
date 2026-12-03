@@ -1501,17 +1501,63 @@ th {
 
 .admin-visual-consult-fields {
   display: grid;
-  gap: 0.45rem;
-  margin: 0.8rem 0 1rem;
+  gap: 0.7rem;
+  margin: 1rem 0 0.4rem;
 }
 
-.admin-visual-consult-fields span {
-  display: block;
-  background: #f4f6f5;
-  border-radius: 0.55rem;
-  padding: 0.7rem 0.85rem;
+.admin-visual-consult-row {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+}
+
+.admin-visual-consult-label {
+  flex: 0 0 3.2rem;
+  font-size: 0.92rem;
+  color: var(--rd-text, #1a3026);
+}
+
+.admin-visual-consult-input {
+  flex: 1;
+  min-height: 1.15rem;
+  border: 1px solid #cfd8d2;
+  border-radius: 0.35rem;
+  background: #fff;
+  padding: 0.75rem 0.9rem;
   color: #8a928c;
-  font-size: 0.9rem;
+  font-size: 0.92rem;
+}
+
+.admin-visual-consult-agree {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-size: 0.8rem;
+  line-height: 1.45;
+  color: #5a655e;
+}
+
+.admin-visual-consult-check {
+  flex: none;
+  width: 1.05rem;
+  height: 1.05rem;
+  border: 1.5px solid #8a928c;
+  border-radius: 50%;
+}
+
+.admin-visual-consult-submit {
+  width: 100%;
+  margin-top: 0.2rem;
+  padding: 0.95rem 1rem;
+  background: #14342b;
+  color: #fff;
+  border: 0;
+  border-radius: 0.35rem;
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 800;
+  text-align: center;
+  cursor: pointer;
 }
 
 .admin-visual-notice {

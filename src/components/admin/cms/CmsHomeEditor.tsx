@@ -362,39 +362,47 @@ export function CmsHomeEditor() {
                   {settings.consultLead}
                 </p>
                 <div className="admin-visual-consult-fields">
-                  <span
-                    className={slotClass("consultName", "")}
-                    data-slot="consultName"
-                    role="button"
-                    tabIndex={0}
-                    style={slotStyle("consultName")}
-                    onClick={selectSlot("consultName")}
-                    onKeyDown={slotKeyDown("consultName")}
-                  >
-                    {settings.consultName}
-                  </span>
-                  <span
-                    className={slotClass("consultPhone", "")}
-                    data-slot="consultPhone"
-                    role="button"
-                    tabIndex={0}
-                    style={slotStyle("consultPhone")}
-                    onClick={selectSlot("consultPhone")}
-                    onKeyDown={slotKeyDown("consultPhone")}
-                  >
-                    {settings.consultPhone}
-                  </span>
-                  <span
-                    className={slotClass("consultSubmit", "rd-btn-primary")}
+                  <div className="admin-visual-consult-row">
+                    <span className="admin-visual-consult-label">이름</span>
+                    <span
+                      className={slotClass("consultName", "admin-visual-consult-input")}
+                      data-slot="consultName"
+                      role="button"
+                      tabIndex={0}
+                      style={slotStyle("consultName")}
+                      onClick={selectSlot("consultName")}
+                      onKeyDown={slotKeyDown("consultName")}
+                    >
+                      {settings.consultName}
+                    </span>
+                  </div>
+                  <div className="admin-visual-consult-row">
+                    <span className="admin-visual-consult-label">연락처</span>
+                    <span
+                      className={slotClass("consultPhone", "admin-visual-consult-input")}
+                      data-slot="consultPhone"
+                      role="button"
+                      tabIndex={0}
+                      style={slotStyle("consultPhone")}
+                      onClick={selectSlot("consultPhone")}
+                      onKeyDown={slotKeyDown("consultPhone")}
+                    >
+                      {settings.consultPhone}
+                    </span>
+                  </div>
+                  <div className="admin-visual-consult-agree" aria-hidden="true">
+                    <span className="admin-visual-consult-check" />
+                    <span>상담을 위한 개인정보 수집 및 이용에 동의합니다.</span>
+                  </div>
+                  <button
+                    type="button"
+                    className={slotClass("consultSubmit", "admin-visual-consult-submit")}
                     data-slot="consultSubmit"
-                    role="button"
-                    tabIndex={0}
                     style={{ textAlign: "center", ...slotStyle("consultSubmit") }}
                     onClick={selectSlot("consultSubmit")}
-                    onKeyDown={slotKeyDown("consultSubmit")}
                   >
-                    {settings.consultSubmit} →
-                  </span>
+                    {settings.consultSubmit} ➜
+                  </button>
                 </div>
               </div>
             </div>
