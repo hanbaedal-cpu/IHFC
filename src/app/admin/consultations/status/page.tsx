@@ -394,19 +394,26 @@ export default function LeaderRegisterPage() {
         </h3>
         <div
           className="inline-actions"
-          style={{ marginBottom: "0.75rem", alignItems: "center" }}
+          style={{
+            marginBottom: "0.75rem",
+            alignItems: "center",
+            flexWrap: "nowrap",
+          }}
         >
           <input
             type="search"
             value={query}
             placeholder="이름·상조회사·연락처·참고 검색"
-            style={{ maxWidth: 320 }}
+            style={{ maxWidth: 320, flexShrink: 1, minWidth: 0 }}
             onChange={(e) => {
               setQuery(e.target.value);
               setPage(1);
             }}
           />
-          <label className="admin-popup-check" style={{ margin: 0 }}>
+          <label
+            className="admin-popup-check"
+            style={{ margin: 0, whiteSpace: "nowrap", flexShrink: 0 }}
+          >
             <input
               type="checkbox"
               checked={dupOnly}
