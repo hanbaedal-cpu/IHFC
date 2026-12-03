@@ -149,7 +149,14 @@ export default async function HomePage() {
             <ConsultationForm
               phone={phone}
               locale={locale}
-              style={settingsSlotInlineStyle(settingsRecord, "consultCard")}
+              style={(() => {
+                // 카드는 CSS 여백(.rd-consult padding)을 쓰므로 인라인 padding/borderRadius는 제외
+                const { padding, borderRadius, ...cardStyle } =
+                  settingsSlotInlineStyle(settingsRecord, "consultCard");
+                void padding;
+                void borderRadius;
+                return cardStyle;
+              })()}
               styles={{
                 label: settingsSlotInlineStyle(settingsRecord, "consultLabel"),
                 title: settingsSlotInlineStyle(settingsRecord, "consultTitle"),

@@ -324,7 +324,13 @@ export function CmsHomeEditor() {
                 data-slot="consultCard"
                 role="button"
                 tabIndex={0}
-                style={slotStyle("consultCard")}
+                style={(() => {
+                  const { padding, borderRadius, ...cardStyle } =
+                    slotStyle("consultCard");
+                  void padding;
+                  void borderRadius;
+                  return cardStyle;
+                })()}
                 onClick={selectSlot("consultCard")}
                 onKeyDown={slotKeyDown("consultCard")}
               >

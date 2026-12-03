@@ -722,8 +722,8 @@
 .rd-consult {
   width: 100%;
   background: var(--rd-accent-soft);
-  /* 카드 안쪽 여백 (실측값의 2배): 위 1.5rem, 좌우 3.4rem, 아래 1.8rem */
-  padding: 1.5rem 3.4rem 1.8rem;
+  /* 카드 안쪽 여백: 위 4rem, 좌우 6rem, 아래 4rem */
+  padding: 4rem 6rem 4rem;
   font-family: var(--font-display), serif;
 }
 
@@ -907,16 +907,22 @@
     max-width: 34rem;
   }
   .rd-consult {
-    /* 오른쪽 남는 공간의 절반만큼 우측으로 이동 */
+    /* 내용 폭 400px 유지 + 좌우 여백 6rem씩 → 카드 폭 = 400px + 12rem */
+    box-sizing: content-box;
     width: 400px;
     max-width: 100%;
     flex-shrink: 0;
-    margin-left: max(0px, calc((100% - 34rem - 400px - 2.5rem) / 2));
-    padding: 2rem 2.1rem;
+    margin-left: max(0px, calc((100% - 34rem - 400px - 12rem - 2.5rem) / 2));
+    padding: 4rem 6rem 4rem;
   }
 }
 
 @media (max-width: 1023px) {
+  .rd-consult {
+    /* 작은 화면: 좌우 6rem은 화면을 넘으므로 줄임 */
+    padding: 2.5rem 1.6rem 2.5rem;
+  }
+
   .rd-consult-lead {
     white-space: normal;
     font-size: 0.88rem;
