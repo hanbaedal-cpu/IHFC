@@ -2307,6 +2307,28 @@ th {
   font-size: 1.15rem;
 }
 
+/* 상조팀장 목록 — 중복/확인 배지 */
+.leader-badge {
+  display: inline-block;
+  margin-left: 0.4rem;
+  padding: 0.05rem 0.45rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1.5;
+  vertical-align: middle;
+}
+
+.leader-badge-dup {
+  background: #e7f0ff;
+  color: #1c4ea0;
+}
+
+.leader-badge-warn {
+  background: #fff1d6;
+  color: #9a5b00;
+}
+
 .admin-gallery-modal select {
   width: 100%;
 }

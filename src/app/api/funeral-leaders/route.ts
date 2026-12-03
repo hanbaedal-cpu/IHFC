@@ -3,6 +3,7 @@ import { connectDB } from "@/lib/mongodb";
 import { requireAdmin } from "@/lib/auth";
 import { FuneralLeader } from "@/models/FuneralLeader";
 import { jsonError, normalizePhone } from "@/lib/utils";
+import { isPlaceholderName } from "@/lib/leader-import";
 
 export const runtime = "nodejs";
 
@@ -11,6 +12,9 @@ const schema = z.object({
   phone: z.string().min(1, "연락처를 입력해 주세요.").max(20),
   company: z.string().trim().max(100).optional(),
   memo: z.string().max(500).optional(),
+  reference: z.string().max(1000).optional(),
+  /** 확인 후 중복 표시를 끄거나 켤 때 */
+  duplicate: z.boolean().optional(),
   active: z.boolean().optional(),
 });
 
@@ -49,6 +53,8 @@ export async function POST(request: Request) {
       phone,
       company: body.company || "",
       memo: body.memo || "",
+      reference: body.reference || "",
+      duplicate: body.duplicate ?? false,
       active: body.active ?? true,
     });
     return Response.json({ ok: true, item });
@@ -66,15 +72,26 @@ export async function PUT(request: Request) {
     const phone = validPhone(body.phone);
     if (!phone) return jsonError("연락처 형식이 올바르지 않습니다.");
     await connectDB();
+    const update: Record<string, unknown> = {
+      name: body.name,
+      phone,
+      company: body.company || "",
+      memo: body.memo || "",
+      reference: body.reference || "",
+      active: body.active ?? true,
+    };
+    if (body.duplicate !== undefined) {
+      update.duplicate = body.duplicate;
+      // 중복 표시를 끄면(확인 완료) 이름 상이/이름 확인 표시도 함께 해제
+      if (!body.duplicate) {
+        update.nameConflict = false;
+      }
+    }
+    // 'ㅇㅇㅇ' 등을 실제 이름으로 고쳤다면 '이름 확인' 표시 해제
+    if (!isPlaceholderName(body.name)) update.nameMissing = false;
     const item = await FuneralLeader.findByIdAndUpdate(
       body.id,
-      {
-        name: body.name,
-        phone,
-        company: body.company || "",
-        memo: body.memo || "",
-        active: body.active ?? true,
-      },
+      update,
       { returnDocument: "after" }
     );
     if (!item) return jsonError("상조팀장을 찾을 수 없습니다.", 404);

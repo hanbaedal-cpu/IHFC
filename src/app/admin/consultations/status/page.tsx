@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { formatPhone } from "@/lib/utils";
+import LeaderImportModal from "@/components/admin/LeaderImportModal";
 
 type Leader = {
   _id: string;
@@ -10,6 +11,10 @@ type Leader = {
   phone: string;
   company?: string;
   memo?: string;
+  reference?: string;
+  duplicate?: boolean;
+  nameConflict?: boolean;
+  nameMissing?: boolean;
   active?: boolean;
 };
 
@@ -18,6 +23,8 @@ type Form = {
   phone: string;
   company: string;
   memo: string;
+  reference: string;
+  duplicate: boolean;
   active: boolean;
 };
 
@@ -26,6 +33,8 @@ const empty: Form = {
   phone: "",
   company: "",
   memo: "",
+  reference: "",
+  duplicate: false,
   active: true,
 };
 
@@ -35,6 +44,9 @@ export default function LeaderRegisterPage() {
   const [editingId, setEditingId] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [modalOpen, setModalOpen] = useState(false);
+  const [importOpen, setImportOpen] = useState(false);
+  const [query, setQuery] = useState("");
+  const [dupOnly, setDupOnly] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState(false);
 
@@ -148,11 +160,27 @@ export default function LeaderRegisterPage() {
       phone: formatPhone(item.phone),
       company: item.company || "",
       memo: item.memo || "",
+      reference: item.reference || "",
+      duplicate: item.duplicate ?? false,
       active: item.active ?? true,
     });
     notify("");
     setModalOpen(true);
   }
+
+  const keyword = query.trim().toLowerCase();
+  const keywordDigits = keyword.replace(/\D/g, "");
+  const visible = items.filter((item) => {
+    if (dupOnly && !item.duplicate) return false;
+    if (!keyword) return true;
+    return (
+      item.name.toLowerCase().includes(keyword) ||
+      (item.company || "").toLowerCase().includes(keyword) ||
+      (item.reference || "").toLowerCase().includes(keyword) ||
+      (keywordDigits.length >= 3 && item.phone.includes(keywordDigits))
+    );
+  });
+  const dupCount = items.filter((i) => i.duplicate).length;
 
   const modal = modalOpen
     ? createPortal(
@@ -217,6 +245,17 @@ export default function LeaderRegisterPage() {
                 />
               </div>
               <div className="field">
+                <label>참고 (이전 소속 등)</label>
+                <textarea
+                  rows={2}
+                  value={form.reference}
+                  placeholder="예: 이전: 프리드(25.6월), 보람(25.11월)"
+                  onChange={(e) =>
+                    setForm((f) => ({ ...f, reference: e.target.value }))
+                  }
+                />
+              </div>
+              <div className="field">
                 <label>메모</label>
                 <textarea
                   rows={2}
@@ -226,6 +265,18 @@ export default function LeaderRegisterPage() {
                   }
                 />
               </div>
+              {editingId && (
+                <label className="admin-popup-check">
+                  <input
+                    type="checkbox"
+                    checked={form.duplicate}
+                    onChange={(e) =>
+                      setForm((f) => ({ ...f, duplicate: e.target.checked }))
+                    }
+                  />
+                  중복 표시 (확인이 끝났다면 해제)
+                </label>
+              )}
               <label className="admin-popup-check">
                 <input
                   type="checkbox"
@@ -271,41 +322,113 @@ export default function LeaderRegisterPage() {
             발송할 수 있습니다.
           </p>
         </div>
-        <button type="button" className="btn btn-primary" onClick={openCreate}>
-          신규등록
-        </button>
+        <div className="inline-actions">
+          <button
+            type="button"
+            className="btn btn-ghost"
+            onClick={() => {
+              notify("");
+              setImportOpen(true);
+            }}
+          >
+            엑셀 등록
+          </button>
+          <button type="button" className="btn btn-primary" onClick={openCreate}>
+            신규등록
+          </button>
+        </div>
       </div>
 
-      {!modalOpen && message && (
+      {!modalOpen && !importOpen && message && (
         <div className={`msg ${error ? "err" : "ok"}`}>{message}</div>
       )}
 
+      {modal}
+      {importOpen && (
+        <LeaderImportModal
+          onClose={() => setImportOpen(false)}
+          onDone={async (text) => {
+            setImportOpen(false);
+            notify(text);
+            await load();
+          }}
+        />
+      )}
+
       <div className="panel">
-        <h3 style={{ marginTop: 0 }}>등록 목록 ({items.length})</h3>
+        <h3 style={{ marginTop: 0 }}>
+          등록 목록 ({visible.length}
+          {visible.length !== items.length ? ` / 전체 ${items.length}` : ""})
+        </h3>
+        <div
+          className="inline-actions"
+          style={{ marginBottom: "0.75rem", alignItems: "center" }}
+        >
+          <input
+            type="search"
+            value={query}
+            placeholder="이름·상조회사·연락처·참고 검색"
+            style={{ maxWidth: 320 }}
+            onChange={(e) => setQuery(e.target.value)}
+          />
+          <label className="admin-popup-check" style={{ margin: 0 }}>
+            <input
+              type="checkbox"
+              checked={dupOnly}
+              onChange={(e) => setDupOnly(e.target.checked)}
+            />
+            중복만 보기 ({dupCount})
+          </label>
+        </div>
         <div className="table-wrap">
           <table>
             <thead>
               <tr>
                 <th>이름</th>
                 <th>연락처</th>
-                <th>소속</th>
+                <th>소속(상조회사)</th>
+                <th>참고</th>
                 <th>메모</th>
                 <th>상태</th>
                 <th>처리</th>
               </tr>
             </thead>
             <tbody>
-              {items.length === 0 ? (
+              {visible.length === 0 ? (
                 <tr>
-                  <td colSpan={6}>등록된 상조팀장이 없습니다.</td>
+                  <td colSpan={7}>
+                    {items.length === 0
+                      ? "등록된 상조팀장이 없습니다."
+                      : "조건에 맞는 상조팀장이 없습니다."}
+                  </td>
                 </tr>
               ) : (
-                items.map((item) => (
+                visible.map((item) => (
                   <tr key={item._id}>
-                    <td>{item.name}</td>
+                    <td>
+                      {item.name}
+                      {item.duplicate && (
+                        <span className="leader-badge leader-badge-dup">중복</span>
+                      )}
+                      {item.nameConflict && (
+                        <span className="leader-badge leader-badge-warn">
+                          이름 상이
+                        </span>
+                      )}
+                      {item.nameMissing && (
+                        <span className="leader-badge leader-badge-warn">
+                          이름 확인
+                        </span>
+                      )}
+                    </td>
                     <td>{formatPhone(item.phone)}</td>
-                    <td>{item.company || "-"}</td>
+                    <td style={{ whiteSpace: "normal", maxWidth: 220 }}>
+                      {item.company || "-"}
+                    </td>
                     <td style={{ whiteSpace: "normal", maxWidth: 260 }}>
+                      {item.reference || "-"}
+                    </td>
+                    <td style={{ whiteSpace: "normal", maxWidth: 200 }}>
                       {item.memo || "-"}
                     </td>
                     <td>{item.active === false ? "사용 안 함" : "사용"}</td>
