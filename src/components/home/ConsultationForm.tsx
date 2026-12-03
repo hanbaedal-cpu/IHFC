@@ -18,6 +18,14 @@ type Labels = {
   fail: string;
 };
 
+/** 전화번호 자동 하이픈 포맷: 010-1234-5678 (3-4-4, 최대 11자리) */
+function formatPhone(raw: string): string {
+  const digits = raw.replace(/\D/g, "").slice(0, 11);
+  if (digits.length <= 3) return digits;
+  if (digits.length <= 7) return `${digits.slice(0, 3)}-${digits.slice(3)}`;
+  return `${digits.slice(0, 3)}-${digits.slice(3, 7)}-${digits.slice(7)}`;
+}
+
 export function ConsultationForm({
   locale = "ko",
   labels,
@@ -112,6 +120,7 @@ export function ConsultationForm({
             onChange={(e) => setName(e.target.value)}
             aria-label={labels.nameLabel || "이름"}
             required
+            maxLength={8}
             type="text"
             style={styles?.name}
           />
@@ -121,9 +130,10 @@ export function ConsultationForm({
           <input
             id="rd-consult-phone"
             value={phoneValue}
-            onChange={(e) => setPhoneValue(e.target.value)}
+            onChange={(e) => setPhoneValue(formatPhone(e.target.value))}
             aria-label={labels.phoneLabel || "연락처"}
             required
+            inputMode="numeric"
             type="tel"
             style={styles?.phone}
           />
