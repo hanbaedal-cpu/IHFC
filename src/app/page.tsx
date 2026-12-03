@@ -17,6 +17,11 @@ import { SiteFooter } from "@/components/home/SiteFooter";
 import { CopyAddressButton } from "@/components/home/CopyAddressButton";
 import { getLocale } from "@/lib/i18n/locale";
 import { t } from "@/lib/i18n/dictionaries";
+import {
+  googleMapsUrls,
+  publicAddress,
+  publicSiteName,
+} from "@/lib/i18n/location-display";
 import { localizePlain } from "@/lib/i18n/content";
 import { pickLocalizedField } from "@/lib/i18n/locale-fields";
 import { publicUiLabels } from "@/lib/i18n/public-labels";
@@ -50,12 +55,9 @@ export default async function HomePage() {
   const phone = settings.phone || "032-500-0444";
   const hospitalPhone = settings.hospitalPhone || "032-500-0114";
   const tel = phone.replace(/\D/g, "");
-  const address =
-    settings.address ||
-    "인천광역시 부평구 무네미로 446 근로복지공단 인천병원 (구산동 47-3)";
-  const mapQuery = encodeURIComponent("근로복지공단 인천병원");
-  const googleEmbed = `https://www.google.com/maps?q=${mapQuery}&output=embed`;
-  const googleMap = `https://www.google.com/maps/search/?api=1&query=${mapQuery}`;
+  const displaySiteName = publicSiteName(locale, settings.siteName);
+  const address = publicAddress(locale, settings.address);
+  const { embed: googleEmbed, open: googleMap } = googleMapsUrls(locale);
   const heroImg =
     (typeof settingsRaw.heroImageUrl === "string" && settingsRaw.heroImageUrl) ||
     HERO_IMAGE;
@@ -320,8 +322,8 @@ export default async function HomePage() {
             <div className="loc-main">
               <div className="loc-address">
                 <div>
-                  <p className="loc-address-label">ADDRESS</p>
-                  <h3 className="loc-address-title">{settings.siteName}</h3>
+                  <p className="loc-address-label">{t(locale, "location.addressLabel")}</p>
+                  <h3 className="loc-address-title">{displaySiteName}</h3>
                   <div className="loc-rows">
                     <div className="loc-row">
                       <span className="loc-row-icon">📍</span>
@@ -407,7 +409,7 @@ export default async function HomePage() {
 
         <SiteFooter
           siteName={settings.siteName}
-          address={settings.address || address}
+          address={address}
           phone={settings.phone || phone}
           locale={locale}
         />

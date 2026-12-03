@@ -10,6 +10,11 @@ import { SiteFooter } from "@/components/home/SiteFooter";
 import { CopyAddressButton } from "@/components/home/CopyAddressButton";
 import { getLocale } from "@/lib/i18n/locale";
 import { t } from "@/lib/i18n/dictionaries";
+import {
+  googleMapsUrls,
+  publicAddress,
+  publicSiteName,
+} from "@/lib/i18n/location-display";
 import { pageSlotInlineStyle, pageTextBlockStyle } from "@/lib/page-visual";
 
 export const dynamic = "force-dynamic";
@@ -132,11 +137,9 @@ export default async function LocationPage() {
   const tel = phone.replace(/\D/g, "");
   const addressLine1 = t(locale, "location.addressLine1");
   const addressLine2 = t(locale, "location.addressLine2");
-  const fullAddress =
-    settings.address || `${addressLine1} ${addressLine2}`;
-  const mapQuery = encodeURIComponent("근로복지공단 인천병원");
-  const googleEmbed = `https://www.google.com/maps?q=${mapQuery}&output=embed`;
-  const googleMap = `https://www.google.com/maps/search/?api=1&query=${mapQuery}`;
+  const displaySiteName = publicSiteName(locale, settings.siteName);
+  const fullAddress = publicAddress(locale, settings.address);
+  const { embed: googleEmbed, open: googleMap } = googleMapsUrls(locale);
   const lead = page.body || t(locale, "location.lead");
   const pageRecord = pageRaw as unknown as Record<string, unknown>;
   const textStyle = pageTextBlockStyle(pageRecord);
@@ -167,8 +170,8 @@ export default async function LocationPage() {
             <div className="loc-main">
               <div className="loc-address">
                 <div>
-                  <p className="loc-address-label">ADDRESS</p>
-                  <h2 className="loc-address-title">{settings.siteName}</h2>
+                  <p className="loc-address-label">{t(locale, "location.addressLabel")}</p>
+                  <h2 className="loc-address-title">{displaySiteName}</h2>
                   <div className="loc-rows">
                     <div className="loc-row">
                       <span className="loc-row-icon">
@@ -262,7 +265,7 @@ export default async function LocationPage() {
 
         <SiteFooter
           siteName={settings.siteName}
-          address={settings.address || fullAddress}
+          address={fullAddress}
           phone={settings.phone || phone}
           locale={locale}
         />
