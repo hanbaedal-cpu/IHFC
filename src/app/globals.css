@@ -2260,6 +2260,57 @@ th {
   font-size: 0.92rem;
 }
 
+/* 갤러리 관리 — 제목 줄(우측 '사진 등록') + 등록/수정 모달 */
+.admin-gallery-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.admin-gallery-head h1 {
+  margin: 0 0 0.5rem;
+}
+
+.admin-gallery-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 9000;
+  background: rgba(12, 28, 22, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+}
+
+.admin-gallery-modal {
+  width: min(38rem, 100%);
+  max-height: 92vh;
+  overflow: auto;
+  background: #fff;
+  border-radius: 1rem;
+  padding: 1.1rem 1.25rem 1.25rem;
+  box-shadow: 0 18px 54px rgba(18, 55, 44, 0.25);
+}
+
+.admin-gallery-modal-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
+}
+
+.admin-gallery-modal-title h2 {
+  margin: 0;
+  font-size: 1.15rem;
+}
+
+.admin-gallery-modal select {
+  width: 100%;
+}
+
 .gallery-upload {
   margin-bottom: 1rem;
   padding: 0.85rem;
