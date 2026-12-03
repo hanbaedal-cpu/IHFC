@@ -145,6 +145,22 @@ export function CmsSlotPanel({
         </select>
       </div>
 
+      {/* 내용 입력은 스타일 조절보다 먼저 보이도록 슬롯 선택 바로 아래에 둡니다 */}
+      {showText && (
+        <div className="field cms-slot-content">
+          <label>내용</label>
+          <textarea
+            rows={active?.multiline ? 6 : 3}
+            value={textValue}
+            onChange={(e) => onTextChange(e.target.value)}
+            style={buildCmsSlotStyle(activeStyle)}
+          />
+          {active?.multiline && (
+            <p className="cms-slot-hint">Enter를 누르면 줄바꿈됩니다.</p>
+          )}
+        </div>
+      )}
+
       {showStyle && activeSlotId === "heroMask" && (
         <div className="cms-slot-mask">
           <div className="cms-slot-mask-presets" role="group" aria-label="그라데이션 프리셋">
@@ -310,21 +326,6 @@ export function CmsSlotPanel({
             </button>
           </div>
         </>
-      )}
-
-      {showText && (
-        <div className="field cms-slot-content">
-          <label>내용</label>
-          <textarea
-            rows={active?.multiline ? 6 : 3}
-            value={textValue}
-            onChange={(e) => onTextChange(e.target.value)}
-            style={buildCmsSlotStyle(activeStyle)}
-          />
-          {active?.multiline && (
-            <p className="cms-slot-hint">Enter를 누르면 줄바꿈됩니다.</p>
-          )}
-        </div>
       )}
 
       {extraActions}
