@@ -37,6 +37,8 @@ const StaticBundleSchema = new Schema(
     key: { type: String, required: true, unique: true, enum: ["facilities", "guide_steps"] },
     sourceHash: { type: String, required: true },
     items: { type: Schema.Types.Mixed, required: true },
+    /** CMS에서 직접 편집한 경우 true — 코드 상수로 덮어쓰지 않음 */
+    customized: { type: Boolean, default: false },
   },
   { timestamps: true }
 );
@@ -70,21 +72,73 @@ function facilitiesNeedDbTranslation(
   if (!items?.length) return true;
   return items.some((row) => {
     const tr = row.translations?.[locale];
-    return !tr?.name?.trim() || !tr?.size?.trim() || !tr?.desc?.trim();
+    // 원문이 비어 있는 필드는 번역이 없어도 정상
+    return (
+      (!!row.name?.trim() && !tr?.name?.trim()) ||
+      (!!row.size?.trim() && !tr?.size?.trim()) ||
+      (!!row.desc?.trim() && !tr?.desc?.trim())
+    );
   });
 }
 
-async function buildFacilitiesBundle(): Promise<FacilityBundleItem[]> {
+export type FacilitySource = {
+  name: string;
+  size: string;
+  desc: string;
+  image: string;
+};
+
+async function buildFacilitiesBundle(
+  source: FacilitySource[] = FACILITIES as unknown as FacilitySource[],
+  previous: FacilityBundleItem[] = []
+): Promise<FacilityBundleItem[]> {
   const items: FacilityBundleItem[] = [];
-  for (const row of FACILITIES) {
-    const translations = await translateFieldMap({
+  for (const row of source) {
+    const base = {
       name: row.name,
       size: row.size,
       desc: row.desc,
-    });
-    items.push({ ...row, translations });
+      image: row.image,
+    };
+    // 텍스트가 바뀌지 않은 카드는 기존 번역을 재사용 (번역 호출 절약)
+    const prev = previous.find(
+      (p) =>
+        p.name === base.name &&
+        p.size === base.size &&
+        p.desc === base.desc &&
+        !facilitiesNeedDbTranslation([p], "en") &&
+        !facilitiesNeedDbTranslation([p], "zh")
+    );
+    const translations =
+      prev?.translations ??
+      (await translateFieldMap({
+        name: base.name,
+        size: base.size,
+        desc: base.desc,
+      }));
+    items.push({ ...base, translations });
   }
   return items;
+}
+
+/** CMS에서 시설 카드를 저장 (번역 포함, 이후 코드 상수로 덮어쓰지 않음) */
+export async function saveFacilities(source: FacilitySource[]) {
+  await connectDB();
+  const doc = await StaticBundle.findOne({ key: "facilities" });
+  const previous = (doc?.items as FacilityBundleItem[]) || [];
+  const items = await buildFacilitiesBundle(source, previous);
+  await StaticBundle.findOneAndUpdate(
+    { key: "facilities" },
+    { sourceHash: facilitiesSourceHash(), items, customized: true },
+    { upsert: true }
+  );
+  return items;
+}
+
+/** 편집 내용을 버리고 코드 기본값으로 복구 */
+export async function resetFacilities() {
+  await connectDB();
+  await StaticBundle.deleteOne({ key: "facilities" });
 }
 
 async function buildGuideBundle(): Promise<GuideBundleItem[]> {
@@ -114,17 +168,21 @@ export async function ensureStaticBundles(force = false) {
 
   const facDoc = await StaticBundle.findOne({ key: "facilities" });
   const facItems = facDoc?.items as FacilityBundleItem[] | undefined;
+  const facCustom = facDoc?.customized === true && !!facItems?.length;
   const facStale =
     force ||
     !facDoc ||
-    facDoc.sourceHash !== facHash ||
+    (!facCustom && facDoc.sourceHash !== facHash) ||
     facilitiesNeedDbTranslation(facItems, "en") ||
     facilitiesNeedDbTranslation(facItems, "zh");
   if (facStale) {
-    const items = await buildFacilitiesBundle();
+    // 편집본은 저장된 항목 기준으로 번역만 보충하고, 코드 상수로 덮어쓰지 않음
+    const items = facCustom
+      ? await buildFacilitiesBundle(facItems!, facItems!)
+      : await buildFacilitiesBundle();
     await StaticBundle.findOneAndUpdate(
       { key: "facilities" },
-      { sourceHash: facHash, items },
+      { sourceHash: facHash, items, customized: facCustom },
       { upsert: true }
     );
   }
@@ -178,6 +236,21 @@ export async function getFacilitiesForLocale(locale: Locale) {
     const doc = await StaticBundle.findOne({ key: "facilities" });
     const items = (doc?.items as FacilityBundleItem[]) || FACILITIES;
     return items.map(({ name, size, desc, image }) => ({ name, size, desc, image }));
+  }
+
+  {
+    await connectDB();
+    const customDoc = await StaticBundle.findOne({ key: "facilities" });
+    const customItems = customDoc?.items as FacilityBundleItem[] | undefined;
+    // CMS에서 편집된 경우: 코드 카탈로그 대신 저장된 번역을 사용
+    if (customDoc?.customized === true && customItems?.length) {
+      if (facilitiesNeedDbTranslation(customItems, locale as "en" | "zh")) {
+        void ensureStaticBundles().catch((err) =>
+          console.error("ensureStaticBundles facilities", err)
+        );
+      }
+      return mapFacilitiesFromBundle(customItems, locale as "en" | "zh");
+    }
   }
 
   const catalogRows = facilitiesFromCatalogWithImages(locale);

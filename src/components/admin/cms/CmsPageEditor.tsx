@@ -12,7 +12,10 @@ import {
   type CmsSlotStyle,
 } from "@/lib/cms-slot-style";
 import { FACILITIES } from "@/lib/site-content";
-import { FacilityGallery } from "@/components/home/FacilityGallery";
+import {
+  CmsFacilityPanel,
+  type FacilityCard,
+} from "@/components/admin/cms/CmsFacilityPanel";
 import { t } from "@/lib/i18n/dictionaries";
 import { getCmsMenuItem } from "@/lib/cms-slug";
 import { getManagePreviewImage } from "@/lib/sitemap";
@@ -56,6 +59,54 @@ export function CmsPageEditor({ pageKey }: { pageKey: PageKey }) {
   const [activeSlotId, setActiveSlotId] = useState("title");
   const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(false);
+  const [facilities, setFacilities] = useState<FacilityCard[]>([]);
+  const [facIndex, setFacIndex] = useState(0);
+  const facilityMode = pageKey === "facilities" && activeSlotId.startsWith("facility:");
+
+  async function loadFacilities() {
+    const res = await fetch("/api/facilities");
+    const data = await res.json();
+    setFacilities(
+      Array.isArray(data.items) && data.items.length
+        ? data.items
+        : (FACILITIES as unknown as FacilityCard[]).map((f) => ({ ...f }))
+    );
+  }
+
+  function selectFacility(i: number) {
+    setFacIndex(i);
+    setActiveSlotId(`facility:${i}`);
+  }
+
+  function patchFacility(i: number, patch: Partial<FacilityCard>) {
+    setFacilities((list) =>
+      list.map((item, idx) => (idx === i ? { ...item, ...patch } : item))
+    );
+  }
+
+  function addFacility() {
+    setFacilities((list) => [
+      ...list,
+      { name: "새 시설", size: "", desc: "", image: "" },
+    ]);
+    selectFacility(facilities.length);
+  }
+
+  function removeFacility(i: number) {
+    setFacilities((list) => list.filter((_, idx) => idx !== i));
+    selectFacility(Math.max(0, i - 1));
+  }
+
+  function moveFacility(i: number, delta: -1 | 1) {
+    const j = i + delta;
+    setFacilities((list) => {
+      if (j < 0 || j >= list.length) return list;
+      const next = [...list];
+      [next[i], next[j]] = [next[j], next[i]];
+      return next;
+    });
+    selectFacility(j);
+  }
 
   const slots = pageCmsSlotsFor(pageKey);
   const previewImage = visual.imageUrl || getManagePreviewImage(pageKey);
@@ -132,6 +183,7 @@ export function CmsPageEditor({ pageKey }: { pageKey: PageKey }) {
     setMessage("");
     setActiveSlotId("title");
     load(pageKey);
+    if (pageKey === "facilities") loadFacilities();
   }, [pageKey]);
 
   function fieldText(slotId: string): string {
@@ -162,13 +214,33 @@ export function CmsPageEditor({ pageKey }: { pageKey: PageKey }) {
         ...visual,
       }),
     });
+    let ok = res.ok;
+    if (ok && pageKey === "facilities") {
+      const facRes = await fetch("/api/facilities", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ items: facilities }),
+      });
+      ok = facRes.ok;
+      if (!facRes.ok) {
+        const err = await facRes.json().catch(() => null);
+        setLoading(false);
+        setMessage(err?.error || "시설 카드 저장 실패 (이름은 필수입니다)");
+        return;
+      }
+    }
     setLoading(false);
-    setMessage(res.ok ? "저장되었습니다." : "저장 실패");
+    setMessage(ok ? "저장되었습니다." : "저장 실패");
   }
 
   async function resetPage() {
     if (!confirm("이 페이지 내용을 기본값으로 초기화할까요?")) return;
     await fetch(`/api/pages?key=${pageKey}`, { method: "DELETE" });
+    if (pageKey === "facilities") {
+      await fetch("/api/facilities", { method: "DELETE" });
+      await loadFacilities();
+      setActiveSlotId("title");
+    }
     await load(pageKey);
     setMessage("기본값으로 초기화되었습니다.");
   }
@@ -276,7 +348,40 @@ export function CmsPageEditor({ pageKey }: { pageKey: PageKey }) {
                       <p style={{ marginTop: "0.5rem", color: "var(--rd-text-muted)", fontSize: "0.86rem" }}>
                         {t("ko", "facilities.click")}
                       </p>
-                      <FacilityGallery facilities={FACILITIES} />
+                      <div className="rd-fac-grid">
+                        {facilities.map((item, i) => (
+                          <article
+                            key={i}
+                            className={`rd-fac-card cms-editable-slot${
+                              facilityMode && facIndex === i ? " is-selected" : ""
+                            }`}
+                            data-slot={`facility:${i}`}
+                            role="button"
+                            tabIndex={0}
+                            onClick={() => selectFacility(i)}
+                            onKeyDown={(e) => {
+                              if (e.key === "Enter" || e.key === " ") {
+                                e.preventDefault();
+                                selectFacility(i);
+                              }
+                            }}
+                          >
+                            <div className="rd-fac-media">
+                              {/* eslint-disable-next-line @next/next/no-img-element */}
+                              {item.image ? (
+                                <img src={item.image} alt={item.name} />
+                              ) : (
+                                <span className="cms-slot-placeholder">이미지를 선택하세요</span>
+                              )}
+                            </div>
+                            <div className="rd-fac-body">
+                              <p className="size">{item.size}</p>
+                              <h3>{item.name}</h3>
+                              <p>{item.desc}</p>
+                            </div>
+                          </article>
+                        ))}
+                      </div>
                     </>
                   )}
                 </>
@@ -286,6 +391,22 @@ export function CmsPageEditor({ pageKey }: { pageKey: PageKey }) {
         </div>
       }
       panel={
+        facilityMode ? (
+          <CmsFacilityPanel
+            items={facilities}
+            index={Math.min(facIndex, Math.max(0, facilities.length - 1))}
+            onSelect={selectFacility}
+            onChange={patchFacility}
+            onAdd={addFacility}
+            onRemove={removeFacility}
+            onMove={moveFacility}
+            onBack={() => setActiveSlotId("title")}
+            onSave={save}
+            saving={loading}
+            message={message}
+            extraActions={extra}
+          />
+        ) : (
         <CmsSlotPanel
           pathLabel={slotPath(pageKey, activeSlotId)}
           slots={slots}
@@ -318,6 +439,7 @@ export function CmsPageEditor({ pageKey }: { pageKey: PageKey }) {
           message={message}
           extraActions={extra}
         />
+        )
       }
     />
   );
