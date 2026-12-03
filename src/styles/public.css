@@ -767,7 +767,8 @@
   border-bottom: 1.5px solid var(--rd-primary);
   border-radius: 0;
   background: transparent;
-  padding: 0.35rem 0.2rem;
+  /* 입력 영역에 상하좌우 약 두 글자 여백 */
+  padding: 0.65rem 1rem;
   font-size: 0.92rem;
 }
 
@@ -813,17 +814,18 @@
 }
 
 .rd-consult-row label {
+  /* 두 줄의 밑줄 시작 위치가 같아지도록 라벨 폭 고정 */
   flex: none;
+  width: 3.2rem;
   font-size: 0.92rem;
   color: var(--rd-text);
   white-space: nowrap;
 }
 
 .rd-consult-row input {
-  /* 밑줄 끝이 윗줄 설명의 '안내해'의 '해' 위치에 오도록 */
+  /* 밑줄 끝이 위 설명 줄 끝과 같은 위치에 오도록 카드 끝까지 채움 */
   flex: 1 1 auto;
   min-width: 0;
-  max-width: 16ch;
 }
 
 /* 동의 체크박스: 원형 */

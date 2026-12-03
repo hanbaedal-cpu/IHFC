@@ -1521,13 +1521,12 @@ th {
 .admin-visual-consult-input {
   flex: 1 1 auto;
   min-width: 0;
-  max-width: 16ch;
   min-height: 1.15rem;
   border: 0;
   border-bottom: 1.5px solid var(--rd-primary, #1f4a3c);
   border-radius: 0;
   background: transparent;
-  padding: 0.35rem 0.2rem;
+  padding: 0.65rem 1rem;
   color: #8a928c;
   font-size: 0.92rem;
 }
