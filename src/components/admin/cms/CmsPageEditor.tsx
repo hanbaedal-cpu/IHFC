@@ -12,6 +12,8 @@ import {
   type CmsSlotStyle,
 } from "@/lib/cms-slot-style";
 import { FACILITIES } from "@/lib/site-content";
+import { FacilityGallery } from "@/components/home/FacilityGallery";
+import { t } from "@/lib/i18n/dictionaries";
 import { getCmsMenuItem } from "@/lib/cms-slug";
 import { getManagePreviewImage } from "@/lib/sitemap";
 import type { SitePageKey } from "@/lib/site-menu";
@@ -83,6 +85,15 @@ export function CmsPageEditor({ pageKey }: { pageKey: PageKey }) {
 
   const slotStyle = (id: string) =>
     buildCmsSlotStyle(getSlotStyle(form.slotStyles, id), { paddingBg: true });
+
+  // 공개 페이지와 동일한 라벨 (딕셔너리 기준: ABOUT US / FACILITIES / GUIDE / LOCATION)
+  const pageLabel = t("ko", `${pageKey}.label`);
+
+  // 공개 빈소안내 페이지와 동일: 본문(lead)은 중앙 정렬 유지
+  const leadStyle =
+    pageKey === "facilities"
+      ? ({ marginInline: "auto", maxWidth: "40rem", ...slotStyle("body") } as React.CSSProperties)
+      : slotStyle("body");
 
   // 편집 영역(제목/부제/본문) 각각에 실선 선택 표시를 붙이기 위한 공통 props
   const slotClass = (id: string, base: string) =>
@@ -200,8 +211,8 @@ export function CmsPageEditor({ pageKey }: { pageKey: PageKey }) {
                     as="div"
                   >
                     <div style={textBlockStyle}>
-                      <p className="rd-label">ABOUT</p>
-                      <h2
+                      <p className="rd-label">{pageLabel}</p>
+                      <h1
                         className={slotClass("title", "rd-title")}
                         data-slot="title"
                         role="button"
@@ -211,21 +222,7 @@ export function CmsPageEditor({ pageKey }: { pageKey: PageKey }) {
                         onKeyDown={slotKeyDown("title")}
                       >
                         {form.title || current.label}
-                      </h2>
-                      <p
-                        className={slotClass(
-                          "subtitle",
-                          `rd-lead${form.subtitle ? "" : " cms-slot-placeholder"}`
-                        )}
-                        data-slot="subtitle"
-                        role="button"
-                        tabIndex={0}
-                        style={slotStyle("subtitle")}
-                        onClick={selectSlot("subtitle")}
-                        onKeyDown={slotKeyDown("subtitle")}
-                      >
-                        {form.subtitle || "부제 — 클릭해 입력"}
-                      </p>
+                      </h1>
                       <p
                         className={slotClass("body", "rd-lead")}
                         data-slot="body"
@@ -249,8 +246,8 @@ export function CmsPageEditor({ pageKey }: { pageKey: PageKey }) {
                     as="div"
                   >
                     <div style={textBlockStyle}>
-                      <p className="rd-label">{current.label}</p>
-                      <h2
+                      <p className="rd-label">{pageLabel}</p>
+                      <h1
                         className={slotClass("title", "rd-title")}
                         data-slot="title"
                         role="button"
@@ -260,27 +257,13 @@ export function CmsPageEditor({ pageKey }: { pageKey: PageKey }) {
                         onKeyDown={slotKeyDown("title")}
                       >
                         {form.title || current.label}
-                      </h2>
-                      <p
-                        className={slotClass(
-                          "subtitle",
-                          `rd-lead${form.subtitle ? "" : " cms-slot-placeholder"}`
-                        )}
-                        data-slot="subtitle"
-                        role="button"
-                        tabIndex={0}
-                        style={slotStyle("subtitle")}
-                        onClick={selectSlot("subtitle")}
-                        onKeyDown={slotKeyDown("subtitle")}
-                      >
-                        {form.subtitle || "부제 — 클릭해 입력"}
-                      </p>
+                      </h1>
                       <p
                         className={slotClass("body", "rd-lead")}
                         data-slot="body"
                         role="button"
                         tabIndex={0}
-                        style={slotStyle("body")}
+                        style={leadStyle}
                         onClick={selectSlot("body")}
                         onKeyDown={slotKeyDown("body")}
                       >
@@ -289,15 +272,12 @@ export function CmsPageEditor({ pageKey }: { pageKey: PageKey }) {
                     </div>
                   </CmsEditableSlot>
                   {pageKey === "facilities" && (
-                    <div className="admin-visual-facility-row">
-                      {FACILITIES.slice(0, 3).map((item) => (
-                        <figure key={item.name}>
-                          {/* eslint-disable-next-line @next/next/no-img-element */}
-                          <img src={item.image} alt={item.name} />
-                          <figcaption>{item.name}</figcaption>
-                        </figure>
-                      ))}
-                    </div>
+                    <>
+                      <p style={{ marginTop: "0.5rem", color: "var(--rd-text-muted)", fontSize: "0.86rem" }}>
+                        {t("ko", "facilities.click")}
+                      </p>
+                      <FacilityGallery facilities={FACILITIES} />
+                    </>
                   )}
                 </>
               )}

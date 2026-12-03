@@ -43,7 +43,7 @@ export const HOME_CMS_SLOTS: CmsSlotDef[] = [
 export const PAGE_CMS_SLOTS: CmsSlotDef[] = [
   { id: "pageImage", label: "대표 이미지", kind: "image", field: "imageUrl" },
   { id: "title", label: "제목", kind: "text", field: "title", multiline: true },
-  { id: "subtitle", label: "부제", kind: "text", field: "subtitle", multiline: true },
+  // subtitle은 공개 페이지에서 렌더링되지 않아 슬롯에서 제외 (WYSIWYG 일치)
   { id: "body", label: "본문", kind: "text", field: "body", multiline: true },
   { id: "textBlock", label: "본문 영역 스타일", kind: "style", styleKey: "textBlock" },
 ];
