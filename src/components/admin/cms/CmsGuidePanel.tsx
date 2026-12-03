@@ -88,16 +88,46 @@ export function CmsGuidePanel({
           </div>
 
           <div className="field cms-slot-content">
-            <label>내용 (한 줄에 한 항목)</label>
-            <textarea
-              rows={9}
-              value={step.items.join("\n")}
-              onChange={(e) =>
-                onChange(index, { items: e.target.value.split("\n") })
-              }
-            />
+            <label>내용 (항목별로 입력)</label>
+            {(step.items.length ? step.items : [""]).map((line, k) => (
+              <div
+                key={k}
+                style={{ display: "flex", gap: "0.4rem", marginBottom: "0.4rem" }}
+              >
+                <input
+                  type="text"
+                  value={line}
+                  placeholder={`내용 ${k + 1}`}
+                  onChange={(e) => {
+                    const next = step.items.length ? [...step.items] : [""];
+                    next[k] = e.target.value;
+                    onChange(index, { items: next });
+                  }}
+                  style={{ flex: 1 }}
+                />
+                <button
+                  type="button"
+                  className="btn btn-ghost btn-sm"
+                  disabled={step.items.length <= 1}
+                  onClick={() => {
+                    onChange(index, {
+                      items: step.items.filter((_, j) => j !== k),
+                    });
+                  }}
+                >
+                  삭제
+                </button>
+              </div>
+            ))}
+            <button
+              type="button"
+              className="btn btn-ghost btn-sm"
+              onClick={() => onChange(index, { items: [...step.items, ""] })}
+            >
+              + 항목 추가
+            </button>
             <p className="cms-slot-hint">
-              Enter로 줄을 나누면 항목(●)이 따로 표시됩니다. 한국어로만 입력하세요.
+              내용 한 줄이 ● 항목 하나가 됩니다. 한국어로만 입력하세요.
               영어·중국어는 저장 시 자동 번역됩니다.
             </p>
           </div>
