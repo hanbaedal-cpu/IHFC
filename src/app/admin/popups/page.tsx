@@ -103,15 +103,29 @@ export default function AdminPopupsPage() {
     setUploading(true);
     notify("");
     try {
+      if (!["image/jpeg", "image/png", "image/webp", "image/gif"].includes(file.type)) {
+        notify("JPEG · PNG · WebP · GIF 파일만 업로드할 수 있습니다.", true);
+        return;
+      }
+      if (file.size > 5 * 1024 * 1024) {
+        notify("파일 크기는 5MB 이하여야 합니다.", true);
+        return;
+      }
       const fd = new FormData();
       fd.append("file", file);
       const res = await fetch("/api/gallery/upload", { method: "POST", body: fd });
-      const data = await res.json();
+      const data = await res.json().catch(() => null);
       if (!res.ok) {
         notify(data?.error || "업로드에 실패했습니다.", true);
         return;
       }
+      if (!data?.url) {
+        notify("서버가 이미지 주소를 반환하지 않았습니다.", true);
+        return;
+      }
       setForm((f) => ({ ...f, imageUrl: data.url }));
+    } catch {
+      notify("업로드 중 오류가 발생했습니다. 네트워크 상태를 확인해 주세요.", true);
     } finally {
       setUploading(false);
       if (fileRef.current) fileRef.current.value = "";
@@ -222,7 +236,7 @@ export default function AdminPopupsPage() {
                 <input
                   ref={fileRef}
                   type="file"
-                  accept="image/*"
+                  accept="image/jpeg,image/png,image/webp,image/gif"
                   hidden
                   onChange={(e) => {
                     const file = e.target.files?.[0];
@@ -255,7 +269,8 @@ export default function AdminPopupsPage() {
                 )}
               </div>
               <p className="admin-popup-hint">
-                갤러리에 올린 사진을 그대로 쓸 수 있습니다.
+                갤러리에 올린 사진을 그대로 쓸 수 있습니다. JPEG · PNG · WebP · GIF,
+                최대 5MB.
               </p>
             </div>
           </div>
