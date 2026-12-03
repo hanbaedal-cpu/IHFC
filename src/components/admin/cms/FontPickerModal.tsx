@@ -1,5 +1,7 @@
 "use client";
 
+import { useEffect } from "react";
+import { createPortal } from "react-dom";
 import { FONT_OPTIONS } from "@/lib/font-options";
 
 type Props = {
@@ -11,15 +13,25 @@ type Props = {
 
 /**
  * 글자 폰트 선택 모달.
+ * 패널(aside) 안에 두면 sticky/overflow에 잘리거나 뒤에 가려져
+ * 선택할 수 없으므로, body 포털로 맨 앞에 우측에 띄웁니다.
  * 각 항목은 해당 폰트로 미리보기(가나다라마…)를 표시합니다.
- * 설치되지 않은 폰트는 고딕/명조 폴백으로 보입니다.
  */
 export function FontPickerModal({ open, currentId, onClose, onPick }: Props) {
+  useEffect(() => {
+    if (!open) return;
+    function onKey(e: KeyboardEvent) {
+      if (e.key === "Escape") onClose();
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open, onClose]);
+
   if (!open) return null;
 
   const current = currentId || "noto-sans";
 
-  return (
+  return createPortal(
     <div
       className="cms-gallery-modal-backdrop font-picker-backdrop"
       role="dialog"
@@ -74,6 +86,7 @@ export function FontPickerModal({ open, currentId, onClose, onPick }: Props) {
           })}
         </ul>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }

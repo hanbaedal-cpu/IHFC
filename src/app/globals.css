@@ -1981,13 +1981,14 @@ th {
   font-size: 1.05rem;
 }
 
-/* 글자 폰트 선택 모달 */
+/* 글자 폰트 선택 모달 — body 포털, 맨 앞, 우측 배치 */
 .font-picker-backdrop {
-  z-index: 1300;
+  z-index: 9999;
+  justify-content: flex-end;
 }
 
 .font-picker-modal {
-  width: min(28rem, 100%);
+  width: min(28rem, 92vw);
 }
 
 .font-picker-head {
