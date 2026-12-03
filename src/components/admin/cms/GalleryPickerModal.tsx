@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 
 type GalleryItem = {
   _id: string;
@@ -35,11 +36,21 @@ export function GalleryPickerModal({
       .finally(() => setLoading(false));
   }, [open]);
 
+  useEffect(() => {
+    if (!open) return;
+    function onKey(e: KeyboardEvent) {
+      if (e.key === "Escape") onClose();
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open, onClose]);
+
   if (!open) return null;
 
-  return (
+  // 패널(aside) 안에 두면 뒤에 가려져 선택할 수 없으므로 body 포털로 맨 앞에 띄웁니다.
+  return createPortal(
     <div
-      className="cms-gallery-modal-backdrop"
+      className="cms-gallery-modal-backdrop gallery-picker-backdrop"
       role="presentation"
       onClick={onClose}
     >
@@ -102,6 +113,7 @@ export function GalleryPickerModal({
           </Link>
         </footer>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }

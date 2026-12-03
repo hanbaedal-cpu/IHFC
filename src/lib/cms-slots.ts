@@ -23,6 +23,20 @@ export const HOME_CMS_SLOTS: CmsSlotDef[] = [
     multiline: true,
   },
   { id: "phone", label: "상담 전화", kind: "text", field: "phone" },
+  { id: "consultLabel", label: "상담 라벨", kind: "text", field: "consultLabel" },
+  { id: "consultTitle", label: "상담 제목", kind: "text", field: "consultTitle" },
+  {
+    id: "consultLead",
+    label: "상담 설명",
+    kind: "text",
+    field: "consultLead",
+    multiline: true,
+  },
+  { id: "consultName", label: "이름 입력 안내", kind: "text", field: "consultName" },
+  { id: "consultPhone", label: "연락처 입력 안내", kind: "text", field: "consultPhone" },
+  { id: "consultSubmit", label: "상담 신청 버튼", kind: "text", field: "consultSubmit" },
+  { id: "consultCard", label: "상담 카드 배경·스타일", kind: "style", styleKey: "consultCard" },
+  { id: "heroMask", label: "히어로 그라데이션", kind: "style", styleKey: "heroMask" },
   { id: "heroCopy", label: "텍스트 스타일", kind: "style", styleKey: "heroCopy" },
 ];
 

@@ -17,6 +17,12 @@ export const SETTINGS_TRANSLATABLE_KEYS = [
   "heroSubtitle",
   "aboutTitle",
   "aboutBody",
+  "consultLabel",
+  "consultTitle",
+  "consultLead",
+  "consultName",
+  "consultPhone",
+  "consultSubmit",
 ] as const;
 
 export const PAGE_TRANSLATABLE_KEYS = ["title", "subtitle", "body"] as const;

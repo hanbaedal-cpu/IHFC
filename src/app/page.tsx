@@ -29,6 +29,7 @@ import {
   settingsHeroCopyStyle,
   settingsSlotInlineStyle,
 } from "@/lib/page-visual";
+import { buildHeroMaskStyle } from "@/lib/visual-style";
 export const dynamic = "force-dynamic";
 
 const GUIDE_ICONS = ["☎", "🏥", "♥", "🚗", "⚱"];
@@ -113,7 +114,10 @@ export default async function HomePage() {
             src={heroImg}
             alt={`${t(locale, "defaults.siteName")}`}
           />
-          <div className="rd-hero-mask" />
+          <div
+            className="rd-hero-mask"
+            style={buildHeroMaskStyle(settingsRecord)}
+          />
           <div className="site-container rd-hero-inner">
             <div className="rd-hero-copy" style={heroCopyStyle}>
               <p className="rd-eyebrow" style={heroEyebrowStyle}>
@@ -145,13 +149,44 @@ export default async function HomePage() {
             <ConsultationForm
               phone={phone}
               locale={locale}
+              style={settingsSlotInlineStyle(settingsRecord, "consultCard")}
               labels={{
-                title: t(locale, "consult.title"),
-                lead: t(locale, "consult.lead"),
-                name: t(locale, "consult.name"),
-                phone: t(locale, "consult.phone"),
+                label: pickLocalizedField(
+                  settingsPlain,
+                  "consultLabel",
+                  locale
+                ),
+                title: pickLocalizedField(
+                  settingsPlain,
+                  "consultTitle",
+                  locale,
+                  "consult.title"
+                ),
+                lead: pickLocalizedField(
+                  settingsPlain,
+                  "consultLead",
+                  locale,
+                  "consult.lead"
+                ),
+                name: pickLocalizedField(
+                  settingsPlain,
+                  "consultName",
+                  locale,
+                  "consult.name"
+                ),
+                phone: pickLocalizedField(
+                  settingsPlain,
+                  "consultPhone",
+                  locale,
+                  "consult.phone"
+                ),
                 agree: t(locale, "consult.agree"),
-                submit: t(locale, "consult.submit"),
+                submit: pickLocalizedField(
+                  settingsPlain,
+                  "consultSubmit",
+                  locale,
+                  "consult.submit"
+                ),
                 submitting: t(locale, "consult.submitting"),
                 success: t(locale, "consult.success"),
                 fail: ui.consultFail,

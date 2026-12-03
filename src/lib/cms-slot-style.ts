@@ -19,6 +19,10 @@ export type CmsSlotStyle = {
   backgroundColor?: string;
   /** 강조(굵게) 여부 */
   emphasis?: boolean;
+  /** 히어로 그라데이션 (heroMask 슬롯 전용) */
+  heroMaskColor?: string;
+  heroMaskOpacity?: number;
+  heroMaskEnd?: number;
 };
 
 export const cmsSlotStyleZod = z.object({
@@ -27,6 +31,9 @@ export const cmsSlotStyleZod = z.object({
   textColor: hexColor.optional(),
   backgroundColor: hexColor.optional(),
   emphasis: z.boolean().optional(),
+  heroMaskColor: hexColor.optional(),
+  heroMaskOpacity: z.number().min(0).max(100).optional(),
+  heroMaskEnd: z.number().min(0).max(100).optional(),
 });
 
 export const cmsSlotStylesZod = z.record(z.string(), cmsSlotStyleZod).optional();

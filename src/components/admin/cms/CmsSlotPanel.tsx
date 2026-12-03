@@ -54,12 +54,15 @@ export function CmsSlotPanel({
   const [galleryOpen, setGalleryOpen] = useState(false);
   const [fontPickerOpen, setFontPickerOpen] = useState(false);
   const active = slots.find((s) => s.id === activeSlotId) ?? slots[0];
-  const activeStyle = active?.kind === "style"
-    ? blockStyle
-    : getSlotStyle(slotStyles, activeSlotId);
+  // 상담 카드는 블록(visual) 스타일이 아니라 슬롯 스타일로 저장합니다.
+  const isCardStyleSlot = active?.id === "consultCard";
+  const activeStyle =
+    active?.kind === "style" && !isCardStyleSlot
+      ? blockStyle
+      : getSlotStyle(slotStyles, activeSlotId);
 
   function patchActiveStyle(partial: Partial<CmsSlotStyle>) {
-    if (active?.kind === "style") {
+    if (active?.kind === "style" && !isCardStyleSlot) {
       onBlockStyleChange({ ...blockStyle, ...partial });
       return;
     }
@@ -133,7 +136,99 @@ export function CmsSlotPanel({
         </select>
       </div>
 
-      {showStyle && (
+      {showStyle && activeSlotId === "heroMask" && (
+        <div className="cms-slot-mask">
+          <div className="cms-slot-mask-presets" role="group" aria-label="그라데이션 프리셋">
+            <button
+              type="button"
+              onClick={() =>
+                patchActiveStyle({
+                  heroMaskColor: "#f3f5f3",
+                  heroMaskOpacity: 0,
+                  heroMaskEnd: 78,
+                })
+              }
+            >
+              없음
+            </button>
+            <button
+              type="button"
+              onClick={() =>
+                patchActiveStyle({
+                  heroMaskColor: "#f3f5f3",
+                  heroMaskOpacity: 95,
+                  heroMaskEnd: 78,
+                })
+              }
+            >
+              밝은 왼쪽
+            </button>
+            <button
+              type="button"
+              onClick={() =>
+                patchActiveStyle({
+                  heroMaskColor: "#0f2a22",
+                  heroMaskOpacity: 88,
+                  heroMaskEnd: 78,
+                })
+              }
+            >
+              어두운 왼쪽
+            </button>
+            <button
+              type="button"
+              onClick={() =>
+                patchActiveStyle({
+                  heroMaskColor: "#f3f5f3",
+                  heroMaskOpacity: 55,
+                  heroMaskEnd: 65,
+                })
+              }
+            >
+              연한 왼쪽
+            </button>
+          </div>
+          <div className="field cms-slot-color">
+            <label>그라데이션 색</label>
+            <ColorSlider
+              value={activeStyle.heroMaskColor || "#f3f5f3"}
+              onChange={(hex) => patchActiveStyle({ heroMaskColor: hex })}
+            />
+          </div>
+          <div className="cms-slot-mask-row">
+            <label htmlFor="cms-mask-opacity">
+              농도 <strong>{activeStyle.heroMaskOpacity ?? 95}%</strong>
+            </label>
+            <input
+              id="cms-mask-opacity"
+              type="range"
+              min={0}
+              max={100}
+              value={activeStyle.heroMaskOpacity ?? 95}
+              onChange={(e) =>
+                patchActiveStyle({ heroMaskOpacity: Number(e.target.value) })
+              }
+            />
+          </div>
+          <div className="cms-slot-mask-row">
+            <label htmlFor="cms-mask-end">
+              투명 종료 위치 <strong>{activeStyle.heroMaskEnd ?? 78}%</strong>
+            </label>
+            <input
+              id="cms-mask-end"
+              type="range"
+              min={30}
+              max={100}
+              value={activeStyle.heroMaskEnd ?? 78}
+              onChange={(e) =>
+                patchActiveStyle({ heroMaskEnd: Number(e.target.value) })
+              }
+            />
+          </div>
+        </div>
+      )}
+
+      {showStyle && activeSlotId !== "heroMask" && (
         <>
           <button
             type="button"

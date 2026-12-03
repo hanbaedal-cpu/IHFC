@@ -21,6 +21,12 @@ export type VisualStyle = {
   imageUrl: string;
   /** 강조(굵게) 여부 */
   emphasis: boolean;
+  /** 히어로 그라데이션(마스크) 시작 색 */
+  heroMaskColor: string;
+  /** 히어로 그라데이션 농도 0~100 */
+  heroMaskOpacity: number;
+  /** 히어로 그라데이션 투명 종료 위치 0~100 */
+  heroMaskEnd: number;
 };
 
 export const DEFAULT_VISUAL_STYLE: VisualStyle = {
@@ -30,6 +36,9 @@ export const DEFAULT_VISUAL_STYLE: VisualStyle = {
   backgroundColor: "",
   imageUrl: "",
   emphasis: false,
+  heroMaskColor: "#f3f5f3",
+  heroMaskOpacity: 95,
+  heroMaskEnd: 78,
 };
 
 const hexColor = z
@@ -44,6 +53,9 @@ export const visualStyleZodShape = {
   backgroundColor: hexColor.optional(),
   imageUrl: z.string().max(2000).optional(),
   emphasis: z.boolean().optional(),
+  heroMaskColor: hexColor.optional(),
+  heroMaskOpacity: z.number().min(0).max(100).optional(),
+  heroMaskEnd: z.number().min(0).max(100).optional(),
 };
 
 export const heroImageUrlZod = z.string().max(2000).optional();
@@ -66,6 +78,18 @@ export function pickVisualStyle(
       typeof source.backgroundColor === "string" ? source.backgroundColor : "",
     imageUrl: typeof source.imageUrl === "string" ? source.imageUrl : "",
     emphasis: source.emphasis === true,
+    heroMaskColor:
+      typeof source.heroMaskColor === "string" && source.heroMaskColor
+        ? source.heroMaskColor
+        : DEFAULT_VISUAL_STYLE.heroMaskColor,
+    heroMaskOpacity:
+      typeof source.heroMaskOpacity === "number"
+        ? source.heroMaskOpacity
+        : DEFAULT_VISUAL_STYLE.heroMaskOpacity,
+    heroMaskEnd:
+      typeof source.heroMaskEnd === "number"
+        ? source.heroMaskEnd
+        : DEFAULT_VISUAL_STYLE.heroMaskEnd,
   };
 }
 
@@ -88,4 +112,30 @@ export function buildVisualStyle(style: Partial<VisualStyle>): CSSProperties {
   }
   if (style.emphasis) out.fontWeight = 700;
   return out;
+}
+
+/** 히어로 이미지 위 그라데이션 마스크 스타일 (왼쪽 → 투명) */
+export function buildHeroMaskStyle(
+  style: Partial<VisualStyle>
+): CSSProperties {
+  const color = style.heroMaskColor || DEFAULT_VISUAL_STYLE.heroMaskColor;
+  const opacity =
+    typeof style.heroMaskOpacity === "number"
+      ? style.heroMaskOpacity
+      : DEFAULT_VISUAL_STYLE.heroMaskOpacity;
+  const end =
+    typeof style.heroMaskEnd === "number"
+      ? style.heroMaskEnd
+      : DEFAULT_VISUAL_STYLE.heroMaskEnd;
+  if (opacity <= 0) return { background: "transparent" };
+  const hex = color.replace("#", "");
+  const r = parseInt(hex.slice(0, 2) || "f3", 16);
+  const g = parseInt(hex.slice(2, 4) || "f5", 16);
+  const b = parseInt(hex.slice(4, 6) || "f3", 16);
+  const a = Math.min(1, Math.max(0, opacity / 100));
+  return {
+    background: `linear-gradient(90deg, ${color} 0%, rgba(${r}, ${g}, ${b}, ${
+      a * 0.92
+    }) 45%, rgba(${r}, ${g}, ${b}, 0) ${end}%)`,
+  };
 }

@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import type { Locale } from "@/lib/i18n/types";
 
 type Labels = {
+  label?: string;
   title: string;
   lead: string;
   name: string;
@@ -18,10 +19,12 @@ type Labels = {
 export function ConsultationForm({
   locale = "ko",
   labels,
+  style,
 }: {
   phone?: string;
   locale?: Locale;
   labels: Labels;
+  style?: React.CSSProperties;
 }) {
   const [name, setName] = useState("");
   const [phoneValue, setPhoneValue] = useState("");
@@ -69,8 +72,8 @@ export function ConsultationForm({
   }
 
   return (
-    <div className="rd-consult">
-      <p className="rd-label">24H CONSULTATION</p>
+    <div className="rd-consult" style={style}>
+      <p className="rd-label">{labels.label || "24H CONSULTATION"}</p>
       <h2>{labels.title}</h2>
       <p className="rd-consult-lead">{labels.lead}</p>
       {message && (

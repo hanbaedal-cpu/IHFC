@@ -20,6 +20,18 @@ const SiteSettingsSchema = new Schema(
       default:
         "유가족의 마음을 먼저 헤아리며, 장례의 모든 절차를 품격 있고 정성스럽게 함께하겠습니다.",
     },
+    consultLabel: { type: String, default: "24H CONSULTATION" },
+    consultTitle: { type: String, default: "빠른 상담 신청" },
+    consultLead: {
+      type: String,
+      default: "남겨주신 연락처로 전문 장례지도사가 안내해 드립니다.",
+    },
+    consultName: { type: String, default: "이름" },
+    consultPhone: { type: String, default: "연락처 010-0000-0000" },
+    consultSubmit: { type: String, default: "상담 신청하기" },
+    heroMaskColor: { type: String, default: "#f3f5f3" },
+    heroMaskOpacity: { type: Number, default: 95 },
+    heroMaskEnd: { type: Number, default: 78 },
     notice: {
       type: String,
       default: "근로복지공단 인천병원 장례식장은 24시간 상담 및 고인 이송을 지원합니다.",

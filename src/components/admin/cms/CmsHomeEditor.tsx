@@ -13,6 +13,7 @@ import {
 } from "@/lib/cms-slot-style";
 import { HERO_IMAGE } from "@/lib/site-content";
 import {
+  buildHeroMaskStyle,
   buildVisualStyle,
   pickVisualStyle,
   type FontFamily,
@@ -23,12 +24,21 @@ type Settings = {
   heroEyebrow: string;
   heroTitle: string;
   heroSubtitle: string;
+  consultLabel: string;
+  consultTitle: string;
+  consultLead: string;
+  consultName: string;
+  consultPhone: string;
+  consultSubmit: string;
   heroImageUrl: string;
   fontFamily: FontFamily;
   fontSize: string;
   textColor: string;
   backgroundColor: string;
   emphasis: boolean;
+  heroMaskColor: string;
+  heroMaskOpacity: number;
+  heroMaskEnd: number;
   fontSizePercent: number;
   slotStyles: Record<string, CmsSlotStyle>;
 };
@@ -38,12 +48,21 @@ const empty: Settings = {
   heroEyebrow: "",
   heroTitle: "",
   heroSubtitle: "",
+  consultLabel: "24H CONSULTATION",
+  consultTitle: "빠른 상담 신청",
+  consultLead: "남겨주신 연락처로 전문 장례지도사가 안내해 드립니다.",
+  consultName: "이름",
+  consultPhone: "연락처 010-0000-0000",
+  consultSubmit: "상담 신청하기",
   heroImageUrl: "",
   fontFamily: "noto-sans",
   fontSize: "md",
   textColor: "",
   backgroundColor: "",
   emphasis: false,
+  heroMaskColor: "#f3f5f3",
+  heroMaskOpacity: 95,
+  heroMaskEnd: 78,
   fontSizePercent: 100,
   slotStyles: {},
 };
@@ -65,12 +84,23 @@ export function CmsHomeEditor() {
           heroEyebrow: raw.heroEyebrow || "",
           heroTitle: raw.heroTitle || "",
           heroSubtitle: raw.heroSubtitle || "",
+          consultLabel: raw.consultLabel || empty.consultLabel,
+          consultTitle: raw.consultTitle || empty.consultTitle,
+          consultLead: raw.consultLead || empty.consultLead,
+          consultName: raw.consultName || empty.consultName,
+          consultPhone: raw.consultPhone || empty.consultPhone,
+          consultSubmit: raw.consultSubmit || empty.consultSubmit,
           heroImageUrl: raw.heroImageUrl || "",
           fontFamily: raw.fontFamily || "noto-sans",
           fontSize: raw.fontSize || "md",
           textColor: raw.textColor || "",
           backgroundColor: raw.backgroundColor || "",
           emphasis: raw.emphasis === true,
+          heroMaskColor: raw.heroMaskColor || "#f3f5f3",
+          heroMaskOpacity:
+            typeof raw.heroMaskOpacity === "number" ? raw.heroMaskOpacity : 95,
+          heroMaskEnd:
+            typeof raw.heroMaskEnd === "number" ? raw.heroMaskEnd : 78,
           fontSizePercent:
             typeof raw.fontSizePercent === "number" ? raw.fontSizePercent : 100,
           slotStyles: pickSlotStyles(raw as Record<string, unknown>),
@@ -98,6 +128,9 @@ export function CmsHomeEditor() {
       textColor: settings.textColor,
       backgroundColor: settings.backgroundColor,
       emphasis: settings.emphasis,
+      heroMaskColor: settings.heroMaskColor,
+      heroMaskOpacity: settings.heroMaskOpacity,
+      heroMaskEnd: settings.heroMaskEnd,
     }),
     [settings]
   );
@@ -125,12 +158,21 @@ export function CmsHomeEditor() {
         heroEyebrow: settings.heroEyebrow,
         heroTitle: settings.heroTitle,
         heroSubtitle: settings.heroSubtitle,
+        consultLabel: settings.consultLabel,
+        consultTitle: settings.consultTitle,
+        consultLead: settings.consultLead,
+        consultName: settings.consultName,
+        consultPhone: settings.consultPhone,
+        consultSubmit: settings.consultSubmit,
         heroImageUrl: settings.heroImageUrl,
         fontFamily: settings.fontFamily,
         fontSize: settings.fontSize,
         textColor: settings.textColor,
         backgroundColor: settings.backgroundColor,
         emphasis: settings.emphasis,
+        heroMaskColor: settings.heroMaskColor,
+        heroMaskOpacity: settings.heroMaskOpacity,
+        heroMaskEnd: settings.heroMaskEnd,
         fontSizePercent: settings.fontSizePercent,
         slotStyles: settings.slotStyles,
       }),
@@ -187,7 +229,19 @@ export function CmsHomeEditor() {
                 alt="메인 홈 히어로 미리보기"
               />
             </CmsEditableSlot>
-            <div className="rd-hero-mask" />
+            <div
+              className={slotClass("heroMask", "rd-hero-mask")}
+              data-slot="heroMask"
+              role="button"
+              tabIndex={0}
+              style={buildHeroMaskStyle({
+                heroMaskColor: settings.heroMaskColor,
+                heroMaskOpacity: settings.heroMaskOpacity,
+                heroMaskEnd: settings.heroMaskEnd,
+              })}
+              onClick={selectSlot("heroMask")}
+              onKeyDown={slotKeyDown("heroMask")}
+            />
             <div className="site-container rd-hero-inner">
               <CmsEditableSlot
                 slotId="heroCopy"
@@ -254,17 +308,81 @@ export function CmsHomeEditor() {
                   </div>
                 </div>
               </CmsEditableSlot>
-              <div className="rd-consult admin-visual-consult">
-                <p className="rd-label">24H CONSULTATION</p>
-                <h2>빠른 상담 신청</h2>
-                <p className="rd-consult-lead">
-                  남겨주신 연락처로 전문 장례지도사가 안내해 드립니다.
+              <div
+                className={slotClass("consultCard", "rd-consult admin-visual-consult")}
+                data-slot="consultCard"
+                role="button"
+                tabIndex={0}
+                style={slotStyle("consultCard")}
+                onClick={selectSlot("consultCard")}
+                onKeyDown={slotKeyDown("consultCard")}
+              >
+                <p
+                  className={slotClass("consultLabel", "rd-label")}
+                  data-slot="consultLabel"
+                  role="button"
+                  tabIndex={0}
+                  style={slotStyle("consultLabel")}
+                  onClick={selectSlot("consultLabel")}
+                  onKeyDown={slotKeyDown("consultLabel")}
+                >
+                  {settings.consultLabel}
+                </p>
+                <h2
+                  className={slotClass("consultTitle", "")}
+                  data-slot="consultTitle"
+                  role="button"
+                  tabIndex={0}
+                  style={slotStyle("consultTitle")}
+                  onClick={selectSlot("consultTitle")}
+                  onKeyDown={slotKeyDown("consultTitle")}
+                >
+                  {settings.consultTitle}
+                </h2>
+                <p
+                  className={slotClass("consultLead", "rd-consult-lead")}
+                  data-slot="consultLead"
+                  role="button"
+                  tabIndex={0}
+                  style={slotStyle("consultLead")}
+                  onClick={selectSlot("consultLead")}
+                  onKeyDown={slotKeyDown("consultLead")}
+                >
+                  {settings.consultLead}
                 </p>
                 <div className="admin-visual-consult-fields">
-                  <span>이름</span>
-                  <span>연락처 010-0000-0000</span>
-                  <span className="rd-btn-primary" style={{ textAlign: "center" }}>
-                    상담 신청하기 →
+                  <span
+                    className={slotClass("consultName", "")}
+                    data-slot="consultName"
+                    role="button"
+                    tabIndex={0}
+                    style={slotStyle("consultName")}
+                    onClick={selectSlot("consultName")}
+                    onKeyDown={slotKeyDown("consultName")}
+                  >
+                    {settings.consultName}
+                  </span>
+                  <span
+                    className={slotClass("consultPhone", "")}
+                    data-slot="consultPhone"
+                    role="button"
+                    tabIndex={0}
+                    style={slotStyle("consultPhone")}
+                    onClick={selectSlot("consultPhone")}
+                    onKeyDown={slotKeyDown("consultPhone")}
+                  >
+                    {settings.consultPhone}
+                  </span>
+                  <span
+                    className={slotClass("consultSubmit", "rd-btn-primary")}
+                    data-slot="consultSubmit"
+                    role="button"
+                    tabIndex={0}
+                    style={{ textAlign: "center", ...slotStyle("consultSubmit") }}
+                    onClick={selectSlot("consultSubmit")}
+                    onKeyDown={slotKeyDown("consultSubmit")}
+                  >
+                    {settings.consultSubmit} →
                   </span>
                 </div>
               </div>
@@ -297,6 +415,9 @@ export function CmsHomeEditor() {
               textColor: next.textColor ?? s.textColor,
               backgroundColor: next.backgroundColor ?? s.backgroundColor,
               emphasis: next.emphasis ?? s.emphasis,
+              heroMaskColor: next.heroMaskColor ?? s.heroMaskColor,
+              heroMaskOpacity: next.heroMaskOpacity ?? s.heroMaskOpacity,
+              heroMaskEnd: next.heroMaskEnd ?? s.heroMaskEnd,
             }))
           }
           onSave={save}

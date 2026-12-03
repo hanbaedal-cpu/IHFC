@@ -1805,6 +1805,46 @@ th {
   outline-offset: -2px;
 }
 
+/* 히어로 그라데이션 편집 */
+.cms-slot-mask {
+  margin-top: 0.55rem;
+  display: grid;
+  gap: 0.85rem;
+}
+
+.cms-slot-mask-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.cms-slot-mask-presets button {
+  padding: 0.45rem 0.7rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: #f8faf9;
+  font: inherit;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+
+.cms-slot-mask-presets button:hover {
+  border-color: var(--green-700);
+  font-weight: 700;
+}
+
+.cms-slot-mask-row {
+  display: grid;
+  gap: 0.35rem;
+  font-size: 0.86rem;
+}
+
+.cms-slot-mask-row input[type="range"] {
+  width: 100%;
+  accent-color: var(--green-900);
+  cursor: pointer;
+}
+
 .cms-slot-size {
   margin-top: 0.65rem;
   font-size: 0.86rem;
@@ -1981,10 +2021,15 @@ th {
   font-size: 1.05rem;
 }
 
-/* 글자 폰트 선택 모달 — body 포털, 맨 앞, 우측 배치 */
-.font-picker-backdrop {
+/* 글자 폰트 / 갤러리 선택 모달 — body 포털, 맨 앞, 우측 배치 */
+.font-picker-backdrop,
+.gallery-picker-backdrop {
   z-index: 9999;
   justify-content: flex-end;
+}
+
+.gallery-picker-backdrop .cms-gallery-modal {
+  width: min(42rem, 94vw);
 }
 
 .font-picker-modal {
