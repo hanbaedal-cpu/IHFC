@@ -25,6 +25,7 @@ export const PAGE_TRANSLATABLE_KEYS = ["title", "subtitle", "body"] as const;
 export const SETTINGS_DICTIONARY_FALLBACK: Partial<
   Record<(typeof SETTINGS_TRANSLATABLE_KEYS)[number], string>
 > = {
+  siteName: "defaults.siteName",
   heroEyebrow: "defaults.heroEyebrow",
   heroTitle: "defaults.heroTitle",
   heroSubtitle: "defaults.heroSubtitle",

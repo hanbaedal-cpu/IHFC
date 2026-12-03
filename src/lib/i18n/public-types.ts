@@ -1,4 +1,5 @@
 import type { LocaleTranslations } from "./locale-fields";
+import { pickLocalizedField } from "./locale-fields";
 import { localizePageContent, localizeSettings, type SettingsLike } from "./content";
 import type { Locale } from "./types";
 
@@ -44,7 +45,7 @@ export function toPublicSiteSettings(
     locale
   );
   return {
-    siteName: String(localized.siteName ?? ""),
+    siteName: pickLocalizedField(plain, "siteName", locale),
     phone: String(plain.phone ?? "032-500-0444"),
     hospitalPhone: String(plain.hospitalPhone ?? "032-500-0114"),
     address: String(plain.address ?? ""),

@@ -131,6 +131,8 @@ const ko: Dict = {
   "transport.icon.subway": "지하철",
   "transport.icon.bus": "버스",
   "transport.icon.car": "자가용",
+  "defaults.siteName": "근로복지공단 인천병원 장례식장",
+  "footer.copyrightOrg": "근로복지공단 인천병원 장례식장",
   "defaults.heroEyebrow": "마지막 순간까지 정성을 다합니다",
   "defaults.heroTitle": "깊은 슬픔 곁에\n따뜻한 위로가 되겠습니다",
   "defaults.heroSubtitle":
@@ -243,6 +245,8 @@ const en: Dict = {
   "transport.icon.subway": "Subway",
   "transport.icon.bus": "Bus",
   "transport.icon.car": "Car",
+  "defaults.siteName": "KCOMWEL Incheon Hospital Funeral Center",
+  "footer.copyrightOrg": "KCOMWEL Incheon Hospital Funeral Center",
   "defaults.heroEyebrow": "We serve you with care until the last moment",
   "defaults.heroTitle": "Beside your sorrow,\nwe offer warm comfort",
   "defaults.heroSubtitle":
@@ -379,6 +383,8 @@ const zh: Dict = {
   "transport.icon.subway": "地铁",
   "transport.icon.bus": "公交",
   "transport.icon.car": "自驾",
+  "defaults.siteName": "勤劳福祉公团仁川医院殡仪馆",
+  "footer.copyrightOrg": "勤劳福祉公团仁川医院殡仪馆",
   "defaults.heroEyebrow": "至最后一刻，竭诚为您服务",
   "defaults.heroTitle": "在深沉的悲痛身旁\n送上温暖的慰藉",
   "defaults.heroSubtitle":

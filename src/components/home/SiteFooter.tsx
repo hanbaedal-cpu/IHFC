@@ -1,4 +1,5 @@
 import { t } from "@/lib/i18n/dictionaries";
+import { footerAddress, footerSiteName } from "@/lib/i18n/footer-display";
 import type { Locale } from "@/lib/i18n/types";
 
 export function SiteFooter({
@@ -12,17 +13,20 @@ export function SiteFooter({
   phone: string;
   locale?: Locale;
 }) {
+  const displayName = footerSiteName(locale, siteName);
+  const displayAddress = footerAddress(locale, address);
+
   return (
     <footer className="rd-footer">
       <div className="site-container rd-footer-inner">
         <div>
-          <strong>{siteName}</strong>
+          <strong>{displayName}</strong>
           <p>
-            {address} · {t(locale, "footer.mainPhone")} {phone}
+            {displayAddress} · {t(locale, "footer.mainPhone")} {phone}
           </p>
         </div>
         <p className="rd-footer-copy">
-          © {new Date().getFullYear()} KCOMWEL Incheon Hospital Funeral Center.
+          © {new Date().getFullYear()} {t(locale, "footer.copyrightOrg")}
         </p>
       </div>
     </footer>
