@@ -1508,7 +1508,8 @@ th {
 .admin-visual-consult-row {
   display: flex;
   align-items: center;
-  gap: 0.8rem;
+  gap: 0.6rem;
+  padding-left: 4ch;
 }
 
 .admin-visual-consult-label {
@@ -1518,12 +1519,15 @@ th {
 }
 
 .admin-visual-consult-input {
-  flex: 1;
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: 16ch;
   min-height: 1.15rem;
-  border: 1px solid var(--rd-primary, #1f4a3c);
-  border-radius: 0.35rem;
-  background: #fff;
-  padding: 0.65rem 0.8rem;
+  border: 0;
+  border-bottom: 1.5px solid var(--rd-primary, #1f4a3c);
+  border-radius: 0;
+  background: transparent;
+  padding: 0.35rem 0.2rem;
   color: #8a928c;
   font-size: 0.92rem;
 }
