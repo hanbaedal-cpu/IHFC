@@ -1,4 +1,4 @@
-@import "tailwindcss";
+﻿@import "tailwindcss";
 
 :root {
   --green-950: #0f2a22;
@@ -1735,13 +1735,15 @@ th {
   box-shadow: inset 0 0 0 3px #2f6fed;
 }
 
-/* 시설 카드: 이미지가 inset 그림자를 덮으므로 오버레이로 선택 표시 */
-.rd-fac-card.cms-editable-slot {
+/* 시설 카드·이용안내 단계: 내부 요소가 inset 그림자를 덮으므로 오버레이로 선택 표시 */
+.rd-fac-card.cms-editable-slot,
+.rd-guide-step.cms-editable-slot {
   position: relative;
   box-shadow: none;
 }
 
-.rd-fac-card.cms-editable-slot::after {
+.rd-fac-card.cms-editable-slot::after,
+.rd-guide-step.cms-editable-slot::after {
   content: "";
   position: absolute;
   inset: 0;
@@ -1749,11 +1751,13 @@ th {
   border-radius: inherit;
 }
 
-.rd-fac-card.cms-editable-slot:hover::after {
+.rd-fac-card.cms-editable-slot:hover::after,
+.rd-guide-step.cms-editable-slot:hover::after {
   box-shadow: inset 0 0 0 2px rgba(47, 111, 237, 0.35);
 }
 
-.rd-fac-card.cms-editable-slot.is-selected::after {
+.rd-fac-card.cms-editable-slot.is-selected::after,
+.rd-guide-step.cms-editable-slot.is-selected::after {
   box-shadow: inset 0 0 0 3px #2f6fed;
 }
 

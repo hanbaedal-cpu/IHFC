@@ -16,6 +16,10 @@ import {
   CmsFacilityPanel,
   type FacilityCard,
 } from "@/components/admin/cms/CmsFacilityPanel";
+import { CmsGuidePanel, type GuideCard } from "@/components/admin/cms/CmsGuidePanel";
+import { GUIDE_STEPS } from "@/lib/site-content";
+
+const GUIDE_ICONS = ["☎", "🏥", "♥", "🚗", "⚱"];
 import { t } from "@/lib/i18n/dictionaries";
 import { getCmsMenuItem } from "@/lib/cms-slug";
 import { getManagePreviewImage } from "@/lib/sitemap";
@@ -62,6 +66,63 @@ export function CmsPageEditor({ pageKey }: { pageKey: PageKey }) {
   const [facilities, setFacilities] = useState<FacilityCard[]>([]);
   const [facIndex, setFacIndex] = useState(0);
   const facilityMode = pageKey === "facilities" && activeSlotId.startsWith("facility:");
+
+  const [guideSteps, setGuideSteps] = useState<GuideCard[]>([]);
+  const [guideIndex, setGuideIndex] = useState(0);
+  const [sitePhone, setSitePhone] = useState("032-500-0444");
+  const guideMode = pageKey === "guide" && activeSlotId.startsWith("guide:");
+
+  async function loadGuideSteps() {
+    const res = await fetch("/api/guide-steps");
+    const data = await res.json();
+    setGuideSteps(
+      Array.isArray(data.items) && data.items.length
+        ? data.items
+        : (GUIDE_STEPS as unknown as GuideCard[]).map((s) => ({
+            ...s,
+            items: [...s.items],
+          }))
+    );
+    fetch("/api/settings")
+      .then((r) => r.json())
+      .then((d) => d?.settings?.phone && setSitePhone(d.settings.phone))
+      .catch(() => undefined);
+  }
+
+  function selectGuide(i: number) {
+    setGuideIndex(i);
+    setActiveSlotId(`guide:${i}`);
+  }
+
+  function patchGuide(i: number, patch: Partial<GuideCard>) {
+    setGuideSteps((list) =>
+      list.map((item, idx) => (idx === i ? { ...item, ...patch } : item))
+    );
+  }
+
+  function addGuide() {
+    setGuideSteps((list) => [
+      ...list,
+      { meta: `${String(list.length + 1).padStart(2, "0")} · 새 단계`, title: "새 단계", items: [] },
+    ]);
+    selectGuide(guideSteps.length);
+  }
+
+  function removeGuide(i: number) {
+    setGuideSteps((list) => list.filter((_, idx) => idx !== i));
+    selectGuide(Math.max(0, i - 1));
+  }
+
+  function moveGuide(i: number, delta: -1 | 1) {
+    const j = i + delta;
+    setGuideSteps((list) => {
+      if (j < 0 || j >= list.length) return list;
+      const next = [...list];
+      [next[i], next[j]] = [next[j], next[i]];
+      return next;
+    });
+    selectGuide(j);
+  }
 
   async function loadFacilities() {
     const res = await fetch("/api/facilities");
@@ -184,6 +245,7 @@ export function CmsPageEditor({ pageKey }: { pageKey: PageKey }) {
     setActiveSlotId("title");
     load(pageKey);
     if (pageKey === "facilities") loadFacilities();
+    if (pageKey === "guide") loadGuideSteps();
   }, [pageKey]);
 
   function fieldText(slotId: string): string {
@@ -229,6 +291,19 @@ export function CmsPageEditor({ pageKey }: { pageKey: PageKey }) {
         return;
       }
     }
+    if (ok && pageKey === "guide") {
+      const guideRes = await fetch("/api/guide-steps", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ items: guideSteps }),
+      });
+      if (!guideRes.ok) {
+        const err = await guideRes.json().catch(() => null);
+        setLoading(false);
+        setMessage(err?.error || "이용안내 저장 실패 (단계 제목은 필수입니다)");
+        return;
+      }
+    }
     setLoading(false);
     setMessage(ok ? "저장되었습니다." : "저장 실패");
   }
@@ -239,6 +314,11 @@ export function CmsPageEditor({ pageKey }: { pageKey: PageKey }) {
     if (pageKey === "facilities") {
       await fetch("/api/facilities", { method: "DELETE" });
       await loadFacilities();
+      setActiveSlotId("title");
+    }
+    if (pageKey === "guide") {
+      await fetch("/api/guide-steps", { method: "DELETE" });
+      await loadGuideSteps();
       setActiveSlotId("title");
     }
     await load(pageKey);
@@ -343,6 +423,61 @@ export function CmsPageEditor({ pageKey }: { pageKey: PageKey }) {
                       </p>
                     </div>
                   </CmsEditableSlot>
+                  {pageKey === "guide" && (
+                    <>
+                      <div className="rd-guide-steps">
+                        {guideSteps.map((step, i) => (
+                          <article
+                            key={i}
+                            className={`rd-guide-step cms-editable-slot${
+                              guideMode && guideIndex === i ? " is-selected" : ""
+                            }`}
+                            data-slot={`guide:${i}`}
+                            role="button"
+                            tabIndex={0}
+                            onClick={() => selectGuide(i)}
+                            onKeyDown={(e) => {
+                              if (e.key === "Enter" || e.key === " ") {
+                                e.preventDefault();
+                                selectGuide(i);
+                              }
+                            }}
+                          >
+                            <div className="rd-guide-head">
+                              <div className="rd-guide-icon" aria-hidden>
+                                {GUIDE_ICONS[i] || "·"}
+                              </div>
+                              <div>
+                                <p className="rd-guide-meta">{step.meta}</p>
+                                <h2 style={{ margin: "0.25rem 0 0", fontSize: "1.05rem" }}>
+                                  {step.title}
+                                </h2>
+                              </div>
+                            </div>
+                            <ul>
+                              {step.items
+                                .filter((line) => line.trim())
+                                .map((line, k) => (
+                                <li key={k}>
+                                  <span className="dot" />
+                                  <span>{line}</span>
+                                </li>
+                              ))}
+                            </ul>
+                          </article>
+                        ))}
+                      </div>
+                      <div className="rd-guide-cta">
+                        <div>
+                          <p>{t("ko", "guide.help")}</p>
+                          <strong>{t("ko", "guide.help2")}</strong>
+                        </div>
+                        <a href={`tel:${sitePhone.replace(/\D/g, "")}`} onClick={(e) => e.preventDefault()}>
+                          ☎ {sitePhone}
+                        </a>
+                      </div>
+                    </>
+                  )}
                   {pageKey === "facilities" && (
                     <>
                       <p style={{ marginTop: "0.5rem", color: "var(--rd-text-muted)", fontSize: "0.86rem" }}>
@@ -391,7 +526,22 @@ export function CmsPageEditor({ pageKey }: { pageKey: PageKey }) {
         </div>
       }
       panel={
-        facilityMode ? (
+        guideMode ? (
+          <CmsGuidePanel
+            steps={guideSteps}
+            index={Math.min(guideIndex, Math.max(0, guideSteps.length - 1))}
+            onSelect={selectGuide}
+            onChange={patchGuide}
+            onAdd={addGuide}
+            onRemove={removeGuide}
+            onMove={moveGuide}
+            onBack={() => setActiveSlotId("title")}
+            onSave={save}
+            saving={loading}
+            message={message}
+            extraActions={extra}
+          />
+        ) : facilityMode ? (
           <CmsFacilityPanel
             items={facilities}
             index={Math.min(facIndex, Math.max(0, facilities.length - 1))}

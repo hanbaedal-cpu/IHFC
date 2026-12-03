@@ -61,7 +61,12 @@ function guideStepsNeedDbTranslation(
   if (!items?.length) return true;
   return items.some((step) => {
     const tr = step.translations?.[locale];
-    return !tr?.title?.trim() || !tr?.meta?.trim() || !tr?.items?.length;
+    // 원문이 비어 있는 필드는 번역이 없어도 정상
+    return (
+      (!!step.title?.trim() && !tr?.title?.trim()) ||
+      (!!step.meta?.trim() && !tr?.meta?.trim()) ||
+      (step.items?.length ?? 0) > (tr?.items?.length ?? 0)
+    );
   });
 }
 
@@ -141,9 +146,31 @@ export async function resetFacilities() {
   await StaticBundle.deleteOne({ key: "facilities" });
 }
 
-async function buildGuideBundle(): Promise<GuideBundleItem[]> {
+export type GuideSource = { meta: string; title: string; items: string[] };
+
+async function buildGuideBundle(
+  source: GuideSource[] = GUIDE_STEPS as unknown as GuideSource[],
+  previous: GuideBundleItem[] = []
+): Promise<GuideBundleItem[]> {
   const items: GuideBundleItem[] = [];
-  for (const row of GUIDE_STEPS) {
+  for (const row of source) {
+    const prev = previous.find(
+      (p) =>
+        p.meta === row.meta &&
+        p.title === row.title &&
+        JSON.stringify(p.items) === JSON.stringify(row.items) &&
+        !guideStepsNeedDbTranslation([p], "en") &&
+        !guideStepsNeedDbTranslation([p], "zh")
+    );
+    if (prev) {
+      items.push({
+        meta: row.meta,
+        title: row.title,
+        items: row.items,
+        translations: prev.translations,
+      });
+      continue;
+    }
     const base = await translateFieldMap({ meta: row.meta, title: row.title });
     const enItems = await translateStringList(row.items, "en");
     const zhItems = await translateStringList(row.items, "zh");
@@ -158,6 +185,26 @@ async function buildGuideBundle(): Promise<GuideBundleItem[]> {
     });
   }
   return items;
+}
+
+/** CMS에서 이용안내 단계를 저장 (번역 포함, 이후 코드 상수로 덮어쓰지 않음) */
+export async function saveGuideSteps(source: GuideSource[]) {
+  await connectDB();
+  const doc = await StaticBundle.findOne({ key: "guide_steps" });
+  const previous = (doc?.items as GuideBundleItem[]) || [];
+  const items = await buildGuideBundle(source, previous);
+  await StaticBundle.findOneAndUpdate(
+    { key: "guide_steps" },
+    { sourceHash: guideSourceHash(), items, customized: true },
+    { upsert: true }
+  );
+  return items;
+}
+
+/** 편집 내용을 버리고 코드 기본값으로 복구 */
+export async function resetGuideSteps() {
+  await connectDB();
+  await StaticBundle.deleteOne({ key: "guide_steps" });
 }
 
 /** 코드 상수 기준 시설·이용안내 번역을 DB에 저장 */
@@ -189,17 +236,21 @@ export async function ensureStaticBundles(force = false) {
 
   const guideDoc = await StaticBundle.findOne({ key: "guide_steps" });
   const guideItems = guideDoc?.items as GuideBundleItem[] | undefined;
+  const guideCustom = guideDoc?.customized === true && !!guideItems?.length;
   const guideStale =
     force ||
     !guideDoc ||
-    guideDoc.sourceHash !== guideHash ||
+    (!guideCustom && guideDoc.sourceHash !== guideHash) ||
     guideStepsNeedDbTranslation(guideItems, "en") ||
     guideStepsNeedDbTranslation(guideItems, "zh");
   if (guideStale) {
-    const items = await buildGuideBundle();
+    // 편집본은 저장된 항목 기준으로 번역만 보충하고, 코드 상수로 덮어쓰지 않음
+    const items = guideCustom
+      ? await buildGuideBundle(guideItems!, guideItems!)
+      : await buildGuideBundle();
     await StaticBundle.findOneAndUpdate(
       { key: "guide_steps" },
-      { sourceHash: guideHash, items },
+      { sourceHash: guideHash, items, customized: guideCustom },
       { upsert: true }
     );
   }
@@ -302,6 +353,21 @@ export async function getGuideStepsForLocale(locale: Locale) {
     const doc = await StaticBundle.findOne({ key: "guide_steps" });
     const items = (doc?.items as GuideBundleItem[]) || GUIDE_STEPS;
     return items.map(({ meta, title, items: list }) => ({ meta, title, items: list }));
+  }
+
+  {
+    await connectDB();
+    const customDoc = await StaticBundle.findOne({ key: "guide_steps" });
+    const customItems = customDoc?.items as GuideBundleItem[] | undefined;
+    // CMS에서 편집된 경우: 코드 카탈로그 대신 저장된 번역을 사용
+    if (customDoc?.customized === true && customItems?.length) {
+      if (guideStepsNeedDbTranslation(customItems, locale as "en" | "zh")) {
+        void ensureStaticBundles().catch((err) =>
+          console.error("ensureStaticBundles guide", err)
+        );
+      }
+      return mapGuideFromBundle(customItems, locale as "en" | "zh");
+    }
   }
 
   const catalog = guideStepsFromCatalog(locale);
