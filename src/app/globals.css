@@ -3058,6 +3058,17 @@ th {
   color: #6b7a72;
 }
 
+.admin-popup-url {
+  font-size: 0.72rem;
+  color: #44534c;
+  word-break: break-all;
+}
+
+.admin-popup-img-error {
+  margin: 0;
+  font-size: 0.74rem;
+}
+
 .admin-popup-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;

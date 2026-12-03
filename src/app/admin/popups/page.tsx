@@ -76,6 +76,7 @@ export default function AdminPopupsPage() {
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [galleryOpen, setGalleryOpen] = useState(false);
+  const [imgError, setImgError] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
   const formRef = useRef<HTMLFormElement>(null);
 
@@ -222,7 +223,13 @@ export default function AdminPopupsPage() {
             <div className="admin-popup-preview">
               {form.imageUrl ? (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={form.imageUrl} alt="포스터 미리보기" />
+                <img
+                  key={form.imageUrl}
+                  src={form.imageUrl}
+                  alt="포스터 미리보기"
+                  onLoad={() => setImgError(false)}
+                  onError={() => setImgError(true)}
+                />
               ) : (
                 <span>
                   선택한 이미지
@@ -272,6 +279,15 @@ export default function AdminPopupsPage() {
                 갤러리에 올린 사진을 그대로 쓸 수 있습니다. JPEG · PNG · WebP · GIF,
                 최대 5MB.
               </p>
+              {form.imageUrl && (
+                <code className="admin-popup-url">{form.imageUrl}</code>
+              )}
+              {form.imageUrl && imgError && (
+                <p className="msg err admin-popup-img-error">
+                  이미지를 불러오지 못했습니다. 저장된 이미지 주소가 깨졌거나
+                  삭제되었을 수 있으니 다시 업로드해 주세요.
+                </p>
+              )}
             </div>
           </div>
           <GalleryPickerModal
