@@ -2397,6 +2397,27 @@ th {
   }
 }
 
+/* 상조팀장 목록 — 검색 + 중복만 보기 한 줄 */
+.leader-filter-row {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
+}
+
+.leader-filter-row input[type="search"] {
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: 26rem;
+}
+
+.leader-filter-check {
+  flex: 0 0 auto;
+  margin: 0;
+  white-space: nowrap;
+}
+
 /* 상조팀장 목록 — 중복/확인 배지 */
 .leader-badge {
   display: inline-block;

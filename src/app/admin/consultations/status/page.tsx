@@ -392,28 +392,17 @@ export default function LeaderRegisterPage() {
           등록 목록 ({visible.length}
           {visible.length !== items.length ? ` / 전체 ${items.length}` : ""})
         </h3>
-        <div
-          className="inline-actions"
-          style={{
-            marginBottom: "0.75rem",
-            alignItems: "center",
-            flexWrap: "nowrap",
-          }}
-        >
+        <div className="leader-filter-row">
           <input
             type="search"
             value={query}
             placeholder="이름·상조회사·연락처·참고 검색"
-            style={{ maxWidth: 320, flexShrink: 1, minWidth: 0 }}
             onChange={(e) => {
               setQuery(e.target.value);
               setPage(1);
             }}
           />
-          <label
-            className="admin-popup-check"
-            style={{ margin: 0, whiteSpace: "nowrap", flexShrink: 0 }}
-          >
+          <label className="admin-popup-check leader-filter-check">
             <input
               type="checkbox"
               checked={dupOnly}
