@@ -722,7 +722,7 @@
 .rd-consult {
   width: 100%;
   background: var(--rd-accent-soft);
-  padding: 1.25rem 2.2rem 1.35rem;
+  padding: 1.8rem 2.2rem 2rem;
   font-family: var(--font-display), serif;
 }
 
@@ -731,7 +731,7 @@
 }
 
 .rd-consult h2 {
-  margin: 0.35rem 0 0;
+  margin: 0.6rem 0 0;
   font-size: 1.35rem;
   font-weight: 800;
   color: var(--rd-text);
@@ -741,7 +741,7 @@
 
 .rd-consult p,
 .rd-consult-lead {
-  margin: 0.35rem 0 0;
+  margin: 0.7rem 0 0;
   color: var(--rd-text);
   font-size: 0.88rem;
   line-height: 1.55;
@@ -755,9 +755,9 @@
 }
 
 .rd-consult form {
-  margin-top: 0.85rem;
+  margin-top: 1.6rem;
   display: grid;
-  gap: 0.55rem;
+  gap: 1.1rem;
 }
 
 .rd-consult input[type="text"],
@@ -789,13 +789,13 @@
 
 .rd-consult button[type="submit"] {
   width: 100%;
-  margin-top: 0.15rem;
+  margin-top: 0.4rem;
   background: transparent;
   color: var(--rd-text);
   border: 0;
   font-weight: 800;
   font-size: 1rem;
-  padding: 0.7rem 0.5rem;
+  padding: 1rem 0.5rem;
   cursor: pointer;
 }
 
