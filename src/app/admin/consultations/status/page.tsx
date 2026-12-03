@@ -4,7 +4,6 @@ import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { formatPhone } from "@/lib/utils";
 import LeaderImportModal from "@/components/admin/LeaderImportModal";
-import LeaderPickerModal from "@/components/admin/LeaderPickerModal";
 import Pagination from "@/components/admin/Pagination";
 
 /** 엑셀 일괄 등록 버튼 표시 여부 (최초 명단 등록 후 숨김. 필요하면 true 로) */
@@ -51,7 +50,6 @@ export default function LeaderRegisterPage() {
   const [saving, setSaving] = useState(false);
   const [modalOpen, setModalOpen] = useState(false);
   const [importOpen, setImportOpen] = useState(false);
-  const [pickerOpen, setPickerOpen] = useState(false);
   const [page, setPage] = useState(1);
   const [query, setQuery] = useState("");
   const [dupOnly, setDupOnly] = useState(false);
@@ -332,16 +330,6 @@ export default function LeaderRegisterPage() {
           <h1>상조팀장 등록</h1>
         </div>
         <div className="inline-actions">
-          <button
-            type="button"
-            className="btn btn-ghost"
-            onClick={() => {
-              notify("");
-              setPickerOpen(true);
-            }}
-          >
-            조회
-          </button>
           {SHOW_EXCEL_IMPORT && (
             <button
               type="button"
@@ -360,22 +348,11 @@ export default function LeaderRegisterPage() {
         </div>
       </div>
 
-      {!modalOpen && !importOpen && !pickerOpen && message && (
+      {!modalOpen && !importOpen && message && (
         <div className={`msg ${error ? "err" : "ok"}`}>{message}</div>
       )}
 
       {modal}
-      {pickerOpen && (
-        <LeaderPickerModal
-          leaders={items}
-          onClose={() => setPickerOpen(false)}
-          onPick={(leader) => {
-            setPickerOpen(false);
-            const full = items.find((i) => i._id === leader._id);
-            if (full) edit(full);
-          }}
-        />
-      )}
       {importOpen && (
         <LeaderImportModal
           onClose={() => setImportOpen(false)}

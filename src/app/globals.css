@@ -2402,14 +2402,14 @@ th {
   display: flex;
   flex-wrap: nowrap;
   align-items: center;
-  gap: 0.75rem;
-  margin-bottom: 0.75rem;
+  column-gap: 3rem;
+  margin-bottom: 1.5rem;
 }
 
 .leader-filter-row input[type="search"] {
   flex: 1 1 auto;
   min-width: 0;
-  max-width: 26rem;
+  max-width: 30rem;
 }
 
 .leader-filter-check {
