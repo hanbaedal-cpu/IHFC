@@ -14,10 +14,24 @@ export const ROOM_COLORS: Record<string, { bg: string; border: string; text: str
   "202호(특실)": { bg: "#d2eed6", border: "#a2d6aa", text: "#2c5f36" },
 };
 
-const FALLBACK_COLOR = { bg: "#e9e9e9", border: "#cfcfcf", text: "#555" };
+/** 이전 이름으로 저장된 빈소용 파스텔 (이름 기준으로 고정 선택) */
+const FALLBACK_COLORS = [
+  { bg: "#d4e6f9", border: "#9ec3ea", text: "#1f4a77" },
+  { bg: "#fbdcd2", border: "#f0b3a1", text: "#7a3a28" },
+  { bg: "#e2d8f5", border: "#bba9e3", text: "#4a3a7a" },
+  { bg: "#d2eed6", border: "#a2d6aa", text: "#2c5f36" },
+  { bg: "#fdeed3", border: "#ecd9a8", text: "#7a5c1e" },
+];
 
 export function roomColor(roomName: string) {
-  return ROOM_COLORS[roomName] ?? FALLBACK_COLOR;
+  const fixed = ROOM_COLORS[roomName];
+  if (fixed) return fixed;
+  // 이전 이름으로 저장된 빈소도 종료(회색)와 구분되게 파스텔로 표시
+  let hash = 0;
+  for (let i = 0; i < roomName.length; i++) {
+    hash = (hash * 31 + roomName.charCodeAt(i)) >>> 0;
+  }
+  return FALLBACK_COLORS[hash % FALLBACK_COLORS.length];
 }
 
 export type RoomStatus = "reserved" | "preparing" | "active" | "closed";

@@ -184,19 +184,30 @@ export default function RoomStatusPage() {
           </div>
           <div className="field">
             <label>조회 구분</label>
-            <select
-              value={field}
-              onChange={(e) => {
-                setField(e.target.value as Field);
-                setKeyword("");
-                setRoomName("");
-              }}
-            >
-              <option value="all">전체</option>
-              <option value="room">빈소</option>
-              <option value="deceased">고인</option>
-              <option value="host">상주</option>
-            </select>
+            <div className="seg-group" role="group" aria-label="조회 구분">
+              {(
+                [
+                  ["all", "전체"],
+                  ["room", "빈소"],
+                  ["deceased", "고인"],
+                  ["host", "상주"],
+                ] as const
+              ).map(([value, label]) => (
+                <button
+                  key={value}
+                  type="button"
+                  className={`seg-btn ${field === value ? "is-on" : ""}`}
+                  aria-pressed={field === value}
+                  onClick={() => {
+                    setField(value);
+                    setKeyword("");
+                    setRoomName("");
+                  }}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
           </div>
           {field === "room" ? (
             <div className="field">
@@ -224,13 +235,27 @@ export default function RoomStatusPage() {
           )}
           <div className="field">
             <label>상태</label>
-            <select value={status} onChange={(e) => setStatus(e.target.value)}>
-              <option value="">전체</option>
-              <option value="reserved">예약</option>
-              <option value="preparing">준비중</option>
-              <option value="active">진행중</option>
-              <option value="closed">종료</option>
-            </select>
+            <div className="seg-group" role="group" aria-label="상태">
+              {(
+                [
+                  ["", "전체"],
+                  ["reserved", "예약"],
+                  ["preparing", "준비중"],
+                  ["active", "진행중"],
+                  ["closed", "종료"],
+                ] as const
+              ).map(([value, label]) => (
+                <button
+                  key={value || "all"}
+                  type="button"
+                  className={`seg-btn ${status === value ? "is-on" : ""}`}
+                  aria-pressed={status === value}
+                  onClick={() => setStatus(value)}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
           </div>
         </div>
       </div>

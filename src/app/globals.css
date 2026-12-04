@@ -1292,13 +1292,10 @@ th {
 }
 
 .room-status-filters .field select {
-  font-size: 0.95rem;
-}
-
-.room-status-filters .field select {
   height: 2.6rem;
-  /* 기본 화살표와 선택 글자가 겹치지 않도록 우측 여백 확보 */
-  padding-right: 2.1rem;
+  font-size: 0.95rem;
+  /* 위아래로 넉넉한 줄 높이를 남기고 기본 화살표와 글자가 닿지 않게 우측 여백 확보 */
+  padding: 0.5rem 2.1rem 0.5rem 1rem;
 }
 
 .room-status-count {
@@ -1308,12 +1305,42 @@ th {
 
 .room-status-table th,
 .room-status-table td {
-  white-space: normal;
-  word-break: keep-all;
+  white-space: nowrap;
 }
 
 .room-status-table tr.is-past td {
   color: #9a9a9a;
+}
+
+/* 조회 조건 선택 버튼 — 글자가 잘리지 않는 컴팩트 한 줄 형태 */
+.seg-group {
+  display: inline-flex;
+  height: 2.6rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: #f7f8f7;
+  overflow: hidden;
+}
+
+.seg-btn {
+  border: 0;
+  background: transparent;
+  padding: 0 0.75rem;
+  font: inherit;
+  font-size: 0.88rem;
+  white-space: nowrap;
+  cursor: pointer;
+  color: var(--green-900);
+}
+
+.seg-btn + .seg-btn {
+  border-left: 1px solid var(--line);
+}
+
+.seg-btn.is-on {
+  background: var(--green-900);
+  color: #fff;
+  font-weight: 700;
 }
 
 .cal-event.status-closed {
