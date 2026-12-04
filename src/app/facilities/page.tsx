@@ -43,7 +43,7 @@ export default async function FacilitiesPage() {
             </h1>
             <p
               className="rd-lead"
-              style={{ marginInline: "auto", maxWidth: "40rem", ...bodyStyle }}
+              style={{ marginInline: "auto", maxWidth: "1000px", ...bodyStyle }}
             >
               {page.body || t(locale, "facilities.lead")}
             </p>
