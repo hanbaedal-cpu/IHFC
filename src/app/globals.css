@@ -1248,8 +1248,63 @@ th {
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
+.schedule-panel {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  padding: 0.9rem;
+  border: 1px solid var(--line);
+  border-radius: 0.85rem;
+  background: #f8faf9;
+}
+
+.schedule-heading {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-bottom: 0.55rem;
+  font-weight: 800;
+  color: var(--green-900);
+}
+
+.schedule-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.6rem;
+}
+
+.schedule-grid .field {
+  margin-bottom: 0;
+}
+
+.schedule-quick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-top: 0.55rem;
+}
+
+.schedule-manual {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-top: 0.55rem;
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--green-900);
+}
+
+.schedule-note {
+  margin: 0.45rem 0 0;
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
 @media (max-width: 640px) {
-  .room-modal .panel-grid {
+  .room-modal .panel-grid,
+  .schedule-panel,
+  .schedule-grid {
     grid-template-columns: 1fr;
   }
 }

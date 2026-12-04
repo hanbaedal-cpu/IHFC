@@ -14,6 +14,7 @@ import {
   formatKstDateTime,
   formatKstMonthDayTime,
   parseKstDatetimeLocal,
+  todayKstKey,
   toKstDatetimeLocal,
 } from "@/lib/time";
 
@@ -29,18 +30,77 @@ const emptyForm = {
   deceasedName: "",
   hostName: "",
   burialPlace: "",
-  startAt: "",
-  farewellAt: "",
   publicNote: "",
 };
 
-/** 입실 일시 + 2일 08:00 (3일장 발인 시각 제안) */
-function suggestFarewell(startAt: string) {
-  const start = parseKstDatetimeLocal(startAt);
-  if (!start) return "";
-  const target = new Date(start.getTime() + 2 * 24 * 60 * 60 * 1000);
-  return `${toKstDatetimeLocal(target).slice(0, 10)}T08:00`;
+type Schedule = {
+  startDate: string;
+  startTime: string;
+  farewellDate: string;
+  farewellTime: string;
+  autoFarewell: boolean;
+};
+
+const emptySchedule: Schedule = {
+  startDate: "",
+  startTime: "",
+  farewellDate: "",
+  farewellTime: "",
+  autoFarewell: true,
+};
+
+function splitScheduleDateTime(value?: string): { date: string; time: string } {
+  const local = toKstDatetimeLocal(value);
+  return { date: local.slice(0, 10), time: local.slice(11, 16) };
 }
+
+function combineScheduleDateTime(date: string, time: string) {
+  return date && time ? `${date}T${time}` : "";
+}
+
+function addDays(date: string, days: number) {
+  if (!date) return "";
+  const [year, month, day] = date.split("-").map(Number);
+  const value = new Date(Date.UTC(year, month - 1, day));
+  value.setUTCDate(value.getUTCDate() + days);
+  const pad = (part: number) => String(part).padStart(2, "0");
+  return `${value.getUTCFullYear()}-${pad(value.getUTCMonth() + 1)}-${pad(
+    value.getUTCDate()
+  )}`;
+}
+
+/** 입실일 + 2일 오전 8시 (3일장 발인 시각) */
+function suggestedFarewell(startDate: string) {
+  return { date: addDays(startDate, 2), time: "08:00" };
+}
+
+function applySuggestedFarewell(schedule: Schedule): Schedule {
+  if (!schedule.autoFarewell || !schedule.startDate) return schedule;
+  const farewell = suggestedFarewell(schedule.startDate);
+  return { ...schedule, farewellDate: farewell.date, farewellTime: farewell.time };
+}
+
+function timeOptionLabel(time: string) {
+  const [hour, minute] = time.split(":").map(Number);
+  const period = hour < 12 ? "오전" : "오후";
+  const displayHour = hour % 12 === 0 ? 12 : hour % 12;
+  return minute === 0
+    ? `${period} ${displayHour}시`
+    : `${period} ${displayHour}시 ${minute}분`;
+}
+
+const TIME_OPTIONS = Array.from({ length: 48 }, (_, index) => {
+  const hour = Math.floor(index / 2);
+  const time = `${String(hour).padStart(2, "0")}:${index % 2 === 0 ? "00" : "30"}`;
+  return { value: time, label: timeOptionLabel(time) };
+});
+
+const TIME_PRESETS = [
+  { value: "08:00", label: "오전 8시" },
+  { value: "10:00", label: "오전 10시" },
+  { value: "14:00", label: "오후 2시" },
+  { value: "16:00", label: "오후 4시" },
+];
 
 function RoomChip({ name }: { name: string }) {
   const c = roomColor(name);
@@ -56,6 +116,7 @@ function RoomChip({ name }: { name: string }) {
 export default function AdminRoomsPage() {
   const [rooms, setRooms] = useState<Room[]>([]);
   const [form, setForm] = useState(emptyForm);
+  const [schedule, setSchedule] = useState<Schedule>(emptySchedule);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [formOpen, setFormOpen] = useState(false);
   const [viewRoom, setViewRoom] = useState<Room | null>(null);
@@ -107,12 +168,18 @@ export default function AdminRoomsPage() {
     }));
   }, [rooms, now]);
 
+  const startAtValue = combineScheduleDateTime(schedule.startDate, schedule.startTime);
+  const farewellAtValue = combineScheduleDateTime(
+    schedule.farewellDate,
+    schedule.farewellTime
+  );
+
   const previewStatus = useMemo(() => {
-    const startAt = parseKstDatetimeLocal(form.startAt);
-    const endAt = parseKstDatetimeLocal(form.farewellAt);
+    const startAt = parseKstDatetimeLocal(startAtValue);
+    const endAt = parseKstDatetimeLocal(farewellAtValue);
     if (!startAt || !endAt || endAt <= startAt) return null;
     return deriveRoomStatus(startAt, endAt, new Date(now));
-  }, [form.startAt, form.farewellAt, now]);
+  }, [startAtValue, farewellAtValue, now]);
 
   const roomChoices = useMemo(() => {
     const list: string[] = [...ROOM_OPTIONS];
@@ -139,34 +206,74 @@ export default function AdminRoomsPage() {
 
   /** 입력 중 겹침 검사 (서버에서도 동일하게 검사) */
   const conflict = useMemo(() => {
-    const startAt = parseKstDatetimeLocal(form.startAt);
-    const endAt = parseKstDatetimeLocal(form.farewellAt);
+    const startAt = parseKstDatetimeLocal(startAtValue);
+    const endAt = parseKstDatetimeLocal(farewellAtValue);
     if (!startAt || !endAt || endAt <= startAt) return null;
     return findRoomConflict(
       { roomName: form.roomName, startAt, endAt, excludeId: editingId || undefined },
       shown
     );
-  }, [form, shown, editingId]);
+  }, [form.roomName, shown, editingId, startAtValue, farewellAtValue]);
 
   const rangeInvalid = useMemo(() => {
-    const startAt = parseKstDatetimeLocal(form.startAt);
-    const endAt = parseKstDatetimeLocal(form.farewellAt);
+    const startAt = parseKstDatetimeLocal(startAtValue);
+    const endAt = parseKstDatetimeLocal(farewellAtValue);
     return !!startAt && !!endAt && endAt <= startAt;
-  }, [form.startAt, form.farewellAt]);
+  }, [startAtValue, farewellAtValue]);
 
   const available =
     !conflict &&
     !rangeInvalid &&
-    !!parseKstDatetimeLocal(form.startAt) &&
-    !!parseKstDatetimeLocal(form.farewellAt);
+    !!parseKstDatetimeLocal(startAtValue) &&
+    !!parseKstDatetimeLocal(farewellAtValue);
 
   function setField(key: keyof typeof emptyForm, value: string) {
-    setForm((f) => {
-      const next = { ...f, [key]: value };
-      if (key === "startAt" && value && !f.farewellAt) {
-        next.farewellAt = suggestFarewell(value);
-      }
-      return next;
+    setForm((f) => ({ ...f, [key]: value }));
+  }
+
+  function updateSchedule(update: Partial<Schedule>) {
+    setSchedule((current) =>
+      applySuggestedFarewell({ ...current, ...update })
+    );
+  }
+
+  function chooseStartDate(date: string) {
+    updateSchedule({ startDate: date });
+  }
+
+  function chooseStartTime(time: string) {
+    updateSchedule({ startTime: time });
+  }
+
+  function chooseFarewellDate(date: string) {
+    updateSchedule({ farewellDate: date, autoFarewell: false });
+  }
+
+  function chooseFarewellTime(time: string) {
+    updateSchedule({ farewellTime: time, autoFarewell: false });
+  }
+
+  function toggleFarewellAuto(autoFarewell: boolean) {
+    updateSchedule({ autoFarewell });
+  }
+
+  function applyFarewellAuto() {
+    updateSchedule({ autoFarewell: true });
+  }
+
+  function chooseToday() {
+    chooseStartDate(todayKstKey());
+  }
+
+  function chooseTomorrow() {
+    chooseStartDate(addDays(todayKstKey(), 1));
+  }
+
+  function chooseNow() {
+    const local = toKstDatetimeLocal(new Date());
+    updateSchedule({
+      startDate: local.slice(0, 10),
+      startTime: local.slice(11, 16),
     });
   }
 
@@ -175,6 +282,7 @@ export default function AdminRoomsPage() {
     setError("");
     setEditingId(null);
     setForm(emptyForm);
+    setSchedule(emptySchedule);
     setViewRoom(null);
     setFormOpen(true);
   }
@@ -188,9 +296,18 @@ export default function AdminRoomsPage() {
       deceasedName: room.deceasedName,
       hostName: room.hostName,
       burialPlace: room.burialPlace || "",
-      startAt: toKstDatetimeLocal(room.startAt),
-      farewellAt: toKstDatetimeLocal(room.farewellAt || room.endAt),
       publicNote: room.publicNote || "",
+    });
+    const start = splitScheduleDateTime(room.startAt);
+    const farewell = splitScheduleDateTime(room.farewellAt || room.endAt);
+    const suggested = suggestedFarewell(start.date);
+    setSchedule({
+      startDate: start.date,
+      startTime: start.time,
+      farewellDate: farewell.date,
+      farewellTime: farewell.time,
+      autoFarewell:
+        farewell.date === suggested.date && farewell.time === suggested.time,
     });
     setViewRoom(null);
     setFormOpen(true);
@@ -212,7 +329,11 @@ export default function AdminRoomsPage() {
       const res = await fetch("/api/rooms", {
         method: editingId ? "PATCH" : "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(editingId ? { id: editingId, ...form } : form),
+        body: JSON.stringify(
+          editingId
+            ? { id: editingId, ...form, startAt: startAtValue, farewellAt: farewellAtValue }
+            : { ...form, startAt: startAtValue, farewellAt: farewellAtValue }
+        ),
       });
       const data = await res.json();
       if (!res.ok) {
@@ -223,6 +344,7 @@ export default function AdminRoomsPage() {
       setFormOpen(false);
       setEditingId(null);
       setForm(emptyForm);
+      setSchedule(emptySchedule);
       load();
     } finally {
       setSaving(false);
@@ -290,23 +412,127 @@ export default function AdminRoomsPage() {
                     입실 전 예약 · 입실 후 2시간 준비중 · 이후 진행중 · 발인 후 종료
                   </span>
                 </div>
-                <div className="field">
-                  <label>입실 일시</label>
-                  <input
-                    type="datetime-local"
-                    value={form.startAt}
-                    onChange={(e) => setField("startAt", e.target.value)}
-                    required
-                  />
-                </div>
-                <div className="field">
-                  <label>발인 일시 (빈소 사용 종료)</label>
-                  <input
-                    type="datetime-local"
-                    value={form.farewellAt}
-                    onChange={(e) => setField("farewellAt", e.target.value)}
-                    required
-                  />
+                <div className="field schedule-panel">
+                  <div className="schedule-section">
+                    <div className="schedule-heading">입실</div>
+                    <div className="schedule-grid">
+                      <div className="field">
+                        <label>입실 날짜</label>
+                        <input
+                          type="date"
+                          value={schedule.startDate}
+                          onChange={(e) => chooseStartDate(e.target.value)}
+                          required
+                        />
+                      </div>
+                      <div className="field">
+                        <label>입실 시각</label>
+                        <select
+                          value={schedule.startTime}
+                          onChange={(e) => chooseStartTime(e.target.value)}
+                          required
+                        >
+                          <option value="">선택</option>
+                          {schedule.startTime &&
+                            !TIME_OPTIONS.some(
+                              (option) => option.value === schedule.startTime
+                            ) && (
+                              <option value={schedule.startTime}>
+                                {timeOptionLabel(schedule.startTime)}
+                              </option>
+                            )}
+                          {TIME_OPTIONS.map((option) => (
+                            <option key={option.value} value={option.value}>
+                              {option.label}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                    </div>
+                    <div className="schedule-quick" aria-label="입실 날짜·시각 빠른 선택">
+                      <button type="button" className="btn btn-ghost btn-sm" onClick={chooseToday}>
+                        오늘
+                      </button>
+                      <button type="button" className="btn btn-ghost btn-sm" onClick={chooseTomorrow}>
+                        내일
+                      </button>
+                      <button type="button" className="btn btn-ghost btn-sm" onClick={chooseNow}>
+                        현재 시각
+                      </button>
+                      {TIME_PRESETS.map((preset) => (
+                        <button
+                          key={preset.value}
+                          type="button"
+                          className="btn btn-ghost btn-sm"
+                          onClick={() => chooseStartTime(preset.value)}
+                        >
+                          {preset.label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="schedule-section">
+                    <div className="schedule-heading">
+                      발인 {schedule.autoFarewell ? <span className="badge preparing">자동</span> : null}
+                    </div>
+                    <div className="schedule-grid">
+                      <div className="field">
+                        <label>발인 날짜</label>
+                        <input
+                          type="date"
+                          value={schedule.farewellDate}
+                          onChange={(e) => chooseFarewellDate(e.target.value)}
+                          disabled={schedule.autoFarewell}
+                          required
+                        />
+                      </div>
+                      <div className="field">
+                        <label>발인 시각</label>
+                        <select
+                          value={schedule.farewellTime}
+                          onChange={(e) => chooseFarewellTime(e.target.value)}
+                          disabled={schedule.autoFarewell}
+                          required
+                        >
+                          <option value="">선택</option>
+                          {schedule.farewellTime &&
+                            !TIME_OPTIONS.some(
+                              (option) => option.value === schedule.farewellTime
+                            ) && (
+                              <option value={schedule.farewellTime}>
+                                {timeOptionLabel(schedule.farewellTime)}
+                              </option>
+                            )}
+                          {TIME_OPTIONS.map((option) => (
+                            <option key={option.value} value={option.value}>
+                              {option.label}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                    </div>
+                    <label className="schedule-manual">
+                      <input
+                        type="checkbox"
+                        checked={!schedule.autoFarewell}
+                        onChange={(e) => toggleFarewellAuto(!e.target.checked)}
+                      />
+                      발인 시각 직접 입력
+                    </label>
+                    {!schedule.autoFarewell && (
+                      <button
+                        type="button"
+                        className="btn btn-ghost btn-sm"
+                        onClick={applyFarewellAuto}
+                      >
+                        자동으로 다시 계산
+                      </button>
+                    )}
+                    <p className="schedule-note">
+                      자동이면 입실일 + 2일 오전 8시로 계산됩니다.
+                    </p>
+                  </div>
                 </div>
                 {(
                   [
