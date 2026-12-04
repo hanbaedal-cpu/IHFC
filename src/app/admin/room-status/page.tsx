@@ -39,7 +39,8 @@ function RoomChip({ name }: { name: string }) {
 
 export default function RoomStatusPage() {
   const [rooms, setRooms] = useState<Room[]>([]);
-  const [date, setDate] = useState("");
+  const [from, setFrom] = useState("");
+  const [to, setTo] = useState("");
   const [field, setField] = useState<Field>("all");
   const [keyword, setKeyword] = useState("");
   const [roomName, setRoomName] = useState("");
@@ -49,7 +50,9 @@ export default function RoomStatusPage() {
 
   useEffect(() => {
     const first = setTimeout(() => {
-      setDate(todayKstKey());
+      const today = todayKstKey();
+      setFrom(today);
+      setTo(today);
       setReady(true);
       fetch("/api/rooms?calendar=1")
         .then((res) => res.json())
@@ -85,11 +88,11 @@ export default function RoomStatusPage() {
     const q = keyword.trim().toLowerCase();
     return rooms
       .filter((room) => {
-        if (date) {
-          const start = kstDateKey(room.startAt);
-          const end = kstDateKey(room.farewellAt || room.endAt);
-          if (date < start || date > end) return false;
-        }
+        if (from && to && from > to) return false;
+        const start = kstDateKey(room.startAt);
+        const end = kstDateKey(room.farewellAt || room.endAt);
+        if (from && end < from) return false;
+        if (to && start > to) return false;
         const phase = deriveRoomStatus(room.startAt, room.farewellAt || room.endAt);
         if (status && phase !== status) return false;
         if (field === "room") return !roomName || room.roomName === roomName;
@@ -102,7 +105,7 @@ export default function RoomStatusPage() {
         return blob.includes(q);
       })
       .sort((a, b) => new Date(b.startAt).getTime() - new Date(a.startAt).getTime());
-  }, [rooms, date, field, keyword, roomName, status]);
+  }, [rooms, from, to, field, keyword, roomName, status]);
 
   const viewModal = viewRoom
     ? createPortal(
@@ -164,24 +167,36 @@ export default function RoomStatusPage() {
     <div>
       <h1>상주/빈소 현황</h1>
       <p style={{ color: "var(--muted)" }}>
-        날짜는 대한민국 표준시 기준입니다. 고른 날짜에 입실부터 발인까지 빈소를 쓰는 일정이
-        나옵니다. 날짜를 비우면 전체 기간입니다.
+        조회 기간은 대한민국 표준시 기준입니다. 입실부터 발인까지가 고른 기간과 겹치는 일정이
+        바로 나옵니다. 전체 기간을 누르면 날짜 제한이 없어집니다.
       </p>
 
       <div className="panel">
         <div className="room-status-filters">
-          <div className="field">
-            <label>날짜</label>
-            <input type="date" value={date} onChange={(e) => setDate(e.target.value)} />
-          </div>
-          <div className="inline-actions">
-            <button type="button" className="btn btn-ghost" onClick={() => setDate(todayKstKey())}>
-              오늘
-            </button>
-            <button type="button" className="btn btn-ghost" onClick={() => setDate("")}>
+          <div className="room-status-line">
+            <div className="field">
+              <label>조회 시작</label>
+              <input type="date" value={from} onChange={(e) => setFrom(e.target.value)} />
+            </div>
+            <div className="field">
+              <label>조회 끝</label>
+              <input type="date" value={to} onChange={(e) => setTo(e.target.value)} />
+            </div>
+            <button
+              type="button"
+              className="btn btn-ghost"
+              onClick={() => {
+                setFrom("");
+                setTo("");
+              }}
+            >
               전체 기간
             </button>
           </div>
+          {from && to && from > to && (
+            <div className="msg err">조회 끝은 조회 시작보다 빠를 수 없습니다.</div>
+          )}
+          <div className="room-status-line">
           <div className="field">
             <label>조회 구분</label>
             <div className="seg-group" role="group" aria-label="조회 구분">
@@ -222,7 +237,7 @@ export default function RoomStatusPage() {
               </select>
             </div>
           ) : (
-            <div className="field">
+            <div className="field field-grow">
               <label>{field === "deceased" ? "고인명" : field === "host" ? "상주명" : "검색어"}</label>
               <input
                 value={keyword}
@@ -256,6 +271,7 @@ export default function RoomStatusPage() {
                 </button>
               ))}
             </div>
+          </div>
           </div>
         </div>
       </div>
