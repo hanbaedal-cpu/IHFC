@@ -15,6 +15,7 @@ import {
 } from "date-fns";
 import { useMemo, useState } from "react";
 import { formatKstYearMonth } from "@/lib/time";
+import { roomColor } from "@/lib/rooms";
 
 export type CalendarRoom = {
   id: string;
@@ -75,6 +76,15 @@ export function CalendarBoard({
                     key={`${room.id}-${day.toISOString()}`}
                     type="button"
                     className={`cal-event status-${room.status}`}
+                    style={
+                      room.status === "closed"
+                        ? undefined
+                        : {
+                            background: roomColor(room.roomName).bg,
+                            color: roomColor(room.roomName).text,
+                            boxShadow: `inset 3px 0 0 ${roomColor(room.roomName).border}`,
+                          }
+                    }
                     onClick={() => onSelect?.(room)}
                   >
                     {room.roomName}

@@ -6,6 +6,20 @@ export const ROOM_OPTIONS = [
   "202호(특실)",
 ] as const;
 
+/** 빈소별 파스텔 색상 (달력·현황판·목록 공통) */
+export const ROOM_COLORS: Record<string, { bg: string; border: string; text: string }> = {
+  "101호(특실)": { bg: "#d4e6f9", border: "#9ec3ea", text: "#1f4a77" },
+  "102호(일반실)": { bg: "#fbdcd2", border: "#f0b3a1", text: "#7a3a28" },
+  "201호(VIP)": { bg: "#e2d8f5", border: "#bba9e3", text: "#4a3a7a" },
+  "202호(특실)": { bg: "#d2eed6", border: "#a2d6aa", text: "#2c5f36" },
+};
+
+const FALLBACK_COLOR = { bg: "#e9e9e9", border: "#cfcfcf", text: "#555" };
+
+export function roomColor(roomName: string) {
+  return ROOM_COLORS[roomName] ?? FALLBACK_COLOR;
+}
+
 export type RoomStatus = "preparing" | "active" | "closed";
 
 export const ROOM_STATUS_LABEL: Record<string, string> = {

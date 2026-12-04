@@ -1208,6 +1208,60 @@ th {
   background: #d8f0e1;
 }
 
+.room-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.1rem;
+  margin: 0 0 0.8rem;
+  font-size: 0.88rem;
+}
+
+.room-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.room-chip {
+  display: inline-block;
+  width: 0.9rem;
+  height: 0.9rem;
+  border-radius: 0.25rem;
+  border: 1px solid transparent;
+  flex: none;
+}
+
+.admin-gallery-modal.room-modal {
+  width: min(44rem, 100%);
+}
+
+.room-modal .panel-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+@media (max-width: 640px) {
+  .room-modal .panel-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.room-view-grid {
+  display: grid;
+  grid-template-columns: 7rem 1fr;
+  gap: 0.6rem 1rem;
+  margin: 0 0 1rem;
+}
+
+.room-view-grid dt {
+  color: var(--muted);
+  font-weight: 700;
+}
+
+.room-view-grid dd {
+  margin: 0;
+  word-break: break-all;
+}
+
 .cal-event.status-closed {
   background: #ececec;
 }
