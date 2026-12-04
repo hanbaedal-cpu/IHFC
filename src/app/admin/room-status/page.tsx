@@ -1,0 +1,287 @@
+"use client";
+
+import { useEffect, useMemo, useState } from "react";
+import { createPortal } from "react-dom";
+import {
+  ROOM_OPTIONS,
+  ROOM_STATUS_LABEL,
+  isFarewellPassed,
+  roomColor,
+} from "@/lib/rooms";
+import { formatKstDateTime, kstDateKey, todayKstKey } from "@/lib/time";
+
+type Room = {
+  id: string;
+  roomName: string;
+  deceasedName: string;
+  hostName: string;
+  burialPlace?: string;
+  startAt: string;
+  endAt: string;
+  farewellAt?: string;
+  status: string;
+  publicNote?: string;
+};
+
+type Field = "all" | "room" | "deceased" | "host";
+
+function RoomChip({ name }: { name: string }) {
+  const color = roomColor(name);
+  return (
+    <span
+      className="room-chip"
+      style={{ background: color.bg, borderColor: color.border }}
+      aria-hidden="true"
+    />
+  );
+}
+
+export default function RoomStatusPage() {
+  const [rooms, setRooms] = useState<Room[]>([]);
+  const [date, setDate] = useState("");
+  const [field, setField] = useState<Field>("all");
+  const [keyword, setKeyword] = useState("");
+  const [roomName, setRoomName] = useState("");
+  const [status, setStatus] = useState("");
+  const [viewRoom, setViewRoom] = useState<Room | null>(null);
+  const [ready, setReady] = useState(false);
+
+  useEffect(() => {
+    const first = setTimeout(() => {
+      setDate(todayKstKey());
+      setReady(true);
+      fetch("/api/rooms?calendar=1")
+        .then((res) => res.json())
+        .then((data) => setRooms(data.items || []))
+        .catch(() => setRooms([]));
+    }, 0);
+    return () => clearTimeout(first);
+  }, []);
+
+  useEffect(() => {
+    if (!viewRoom) return;
+    function onKey(e: KeyboardEvent) {
+      if (e.key === "Escape") setViewRoom(null);
+    }
+    window.addEventListener("keydown", onKey);
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      document.body.style.overflow = prev;
+    };
+  }, [viewRoom]);
+
+  const roomChoices = useMemo(() => {
+    const list: string[] = [...ROOM_OPTIONS];
+    for (const room of rooms) {
+      if (room.roomName && !list.includes(room.roomName)) list.push(room.roomName);
+    }
+    return list;
+  }, [rooms]);
+
+  const filtered = useMemo(() => {
+    const q = keyword.trim().toLowerCase();
+    return rooms
+      .filter((room) => {
+        if (date) {
+          const start = kstDateKey(room.startAt);
+          const end = kstDateKey(room.farewellAt || room.endAt);
+          if (date < start || date > end) return false;
+        }
+        if (status && room.status !== status) return false;
+        if (field === "room") return !roomName || room.roomName === roomName;
+        if (!q) return true;
+        if (field === "deceased") return room.deceasedName.toLowerCase().includes(q);
+        if (field === "host") return room.hostName.toLowerCase().includes(q);
+        const blob = [room.roomName, room.deceasedName, room.hostName, room.burialPlace || ""]
+          .join(" ")
+          .toLowerCase();
+        return blob.includes(q);
+      })
+      .sort((a, b) => new Date(b.startAt).getTime() - new Date(a.startAt).getTime());
+  }, [rooms, date, field, keyword, roomName, status]);
+
+  const viewModal = viewRoom
+    ? createPortal(
+        <div
+          className="admin-gallery-modal-backdrop"
+          role="presentation"
+          onClick={() => setViewRoom(null)}
+        >
+          <div
+            className="admin-gallery-modal room-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-label="빈소 등록 내용"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="admin-gallery-modal-title">
+              <h2>빈소 등록 내용</h2>
+              <button
+                type="button"
+                className="btn btn-ghost btn-sm"
+                onClick={() => setViewRoom(null)}
+              >
+                닫기
+              </button>
+            </div>
+            <dl className="room-view-grid">
+              <dt>빈소</dt>
+              <dd>
+                <RoomChip name={viewRoom.roomName} /> {viewRoom.roomName}
+              </dd>
+              <dt>상태</dt>
+              <dd>
+                <span className={`badge ${viewRoom.status}`}>
+                  {ROOM_STATUS_LABEL[viewRoom.status] || viewRoom.status}
+                </span>
+              </dd>
+              <dt>입실 일시</dt>
+              <dd>{formatKstDateTime(viewRoom.startAt)}</dd>
+              <dt>발인 일시</dt>
+              <dd>{formatKstDateTime(viewRoom.farewellAt || viewRoom.endAt)}</dd>
+              <dt>고인명</dt>
+              <dd>{viewRoom.deceasedName || "-"}</dd>
+              <dt>상주명</dt>
+              <dd>{viewRoom.hostName || "-"}</dd>
+              <dt>장지</dt>
+              <dd>{viewRoom.burialPlace || "-"}</dd>
+              <dt>공개 메모</dt>
+              <dd>{viewRoom.publicNote || "-"}</dd>
+            </dl>
+          </div>
+        </div>,
+        document.body
+      )
+    : null;
+
+  return (
+    <div>
+      <h1>상주/빈소 현황</h1>
+      <p style={{ color: "var(--muted)" }}>
+        날짜는 대한민국 표준시 기준입니다. 고른 날짜에 입실부터 발인까지 빈소를 쓰는 일정이
+        나옵니다. 날짜를 비우면 전체 기간입니다.
+      </p>
+
+      <div className="panel">
+        <div className="room-status-filters">
+          <div className="field">
+            <label>날짜</label>
+            <input type="date" value={date} onChange={(e) => setDate(e.target.value)} />
+          </div>
+          <div className="inline-actions">
+            <button type="button" className="btn btn-ghost" onClick={() => setDate(todayKstKey())}>
+              오늘
+            </button>
+            <button type="button" className="btn btn-ghost" onClick={() => setDate("")}>
+              전체 기간
+            </button>
+          </div>
+          <div className="field">
+            <label>조회 구분</label>
+            <select
+              value={field}
+              onChange={(e) => {
+                setField(e.target.value as Field);
+                setKeyword("");
+                setRoomName("");
+              }}
+            >
+              <option value="all">전체</option>
+              <option value="room">빈소</option>
+              <option value="deceased">고인</option>
+              <option value="host">상주</option>
+            </select>
+          </div>
+          {field === "room" ? (
+            <div className="field">
+              <label>빈소</label>
+              <select value={roomName} onChange={(e) => setRoomName(e.target.value)}>
+                <option value="">전체</option>
+                {roomChoices.map((name) => (
+                  <option key={name} value={name}>
+                    {name}
+                  </option>
+                ))}
+              </select>
+            </div>
+          ) : (
+            <div className="field">
+              <label>{field === "deceased" ? "고인명" : field === "host" ? "상주명" : "검색어"}</label>
+              <input
+                value={keyword}
+                placeholder={
+                  field === "all" ? "빈소, 고인, 상주, 장지" : "이름 일부"
+                }
+                onChange={(e) => setKeyword(e.target.value)}
+              />
+            </div>
+          )}
+          <div className="field">
+            <label>상태</label>
+            <select value={status} onChange={(e) => setStatus(e.target.value)}>
+              <option value="">전체</option>
+              <option value="preparing">준비중</option>
+              <option value="active">진행중</option>
+              <option value="closed">종료</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <p className="room-status-count">조회 결과 ({ready ? filtered.length : "…"})</p>
+
+      <div className="table-wrap">
+        <table className="room-status-table">
+          <thead>
+            <tr>
+              <th>빈소</th>
+              <th>고인</th>
+              <th>상주</th>
+              <th>입실 ~ 발인</th>
+              <th>장지</th>
+              <th>상태</th>
+              <th>관리</th>
+            </tr>
+          </thead>
+          <tbody>
+            {ready && filtered.length === 0 && (
+              <tr>
+                <td colSpan={7}>조건에 맞는 일정이 없습니다.</td>
+              </tr>
+            )}
+            {filtered.map((room) => (
+              <tr
+                key={room.id}
+                className={isFarewellPassed(room.farewellAt || room.endAt, room.endAt) ? "is-past" : undefined}
+              >
+                <td>
+                  <RoomChip name={room.roomName} /> {room.roomName}
+                </td>
+                <td>{room.deceasedName}</td>
+                <td>{room.hostName}</td>
+                <td>
+                  {formatKstDateTime(room.startAt)}
+                  <br />~ {formatKstDateTime(room.farewellAt || room.endAt)}
+                </td>
+                <td>{room.burialPlace || "-"}</td>
+                <td>
+                  <span className={`badge ${room.status}`}>
+                    {ROOM_STATUS_LABEL[room.status] || room.status}
+                  </span>
+                </td>
+                <td>
+                  <button type="button" className="btn btn-ghost" onClick={() => setViewRoom(room)}>
+                    보기
+                  </button>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      {viewModal}
+    </div>
+  );
+}

@@ -1262,6 +1262,32 @@ th {
   word-break: break-all;
 }
 
+.room-status-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.75rem 1rem;
+}
+
+.room-status-filters .field {
+  margin: 0;
+  min-width: 11rem;
+}
+
+.room-status-filters .field input,
+.room-status-filters .field select {
+  height: 2.6rem;
+}
+
+.room-status-count {
+  margin: 0.9rem 0 0.4rem;
+  font-weight: 700;
+}
+
+.room-status-table tr.is-past td {
+  color: #9a9a9a;
+}
+
 .cal-event.status-closed {
   background: #ececec;
 }
