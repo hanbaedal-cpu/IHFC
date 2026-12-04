@@ -1221,6 +1221,51 @@ th {
   border-bottom: 0;
 }
 
+.room-board {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.8rem;
+  margin-bottom: 1rem;
+}
+
+.room-board-card {
+  border: 1px solid var(--line);
+  border-radius: 0.8rem;
+  background: #fff;
+  padding: 0.9rem 1rem;
+  border-top: 4px solid var(--ok);
+}
+
+.room-board-card.busy {
+  border-top-color: var(--danger);
+}
+
+.room-board-name {
+  font-weight: 800;
+  font-size: 1.05rem;
+}
+
+.room-board-state {
+  margin: 0.35rem 0 0.2rem;
+  font-weight: 700;
+  color: var(--ok);
+}
+
+.room-board-card.busy .room-board-state {
+  color: var(--danger);
+}
+
+.room-board-sub {
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+@media (max-width: 900px) {
+  .room-board {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
 .msg {
   padding: 0.8rem 1rem;
   border-radius: 0.7rem;

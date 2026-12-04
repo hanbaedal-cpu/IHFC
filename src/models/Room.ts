@@ -2,7 +2,8 @@ import { Schema, models, model } from "mongoose";
 
 const RoomSchema = new Schema(
   {
-    roomCode: { type: String, required: true, trim: true },
+    // 내부용(레거시). 빈소명과 동일하게 저장하며 화면에서는 입력하지 않는다.
+    roomCode: { type: String, default: "", trim: true },
     roomName: { type: String, required: true, trim: true },
     deceasedName: { type: String, required: true, trim: true },
     hostName: { type: String, required: true, trim: true },
@@ -26,5 +27,6 @@ const RoomSchema = new Schema(
 
 RoomSchema.index({ startAt: 1, endAt: 1 });
 RoomSchema.index({ status: 1 });
+RoomSchema.index({ roomName: 1, startAt: 1 });
 
 export const Room = models.Room || model("Room", RoomSchema);

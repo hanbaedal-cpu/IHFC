@@ -3,20 +3,50 @@ import { connectDB } from "@/lib/mongodb";
 import { hashPassword, requireAdmin } from "@/lib/auth";
 import { Room } from "@/models/Room";
 import { generateGuestCredentials, jsonError, maskName } from "@/lib/utils";
-import { parseKstDatetimeLocal } from "@/lib/time";
+import { formatKstMonthDayTime, parseKstDatetimeLocal } from "@/lib/time";
+import { ROOM_OPTIONS, findRoomConflict } from "@/lib/rooms";
 
 const createSchema = z.object({
-  roomCode: z.string().min(1),
   roomName: z.string().min(1),
   deceasedName: z.string().min(1),
   hostName: z.string().min(1),
   burialPlace: z.string().optional(),
   startAt: z.string(),
-  endAt: z.string(),
+  // 빈소 사용 종료 = 발인. (endAt은 레거시 호환용으로만 받는다)
+  endAt: z.string().optional(),
   farewellAt: z.string().optional(),
   status: z.enum(["preparing", "active", "closed"]).optional(),
   publicNote: z.string().optional(),
 });
+
+function isKnownRoom(name: string) {
+  return (ROOM_OPTIONS as readonly string[]).includes(name);
+}
+
+/** 같은 빈소의 기간이 겹치는 일정이 있으면 안내 문구를 반환 */
+async function conflictMessage(
+  roomName: string,
+  startAt: Date,
+  endAt: Date,
+  excludeId?: string
+) {
+  const others = await Room.find({ roomName, status: { $ne: "closed" } }).lean();
+  const hit = findRoomConflict(
+    { roomName, startAt, endAt, excludeId },
+    others.map((o) => ({
+      id: String(o._id),
+      roomName: o.roomName as string,
+      startAt: o.startAt as Date,
+      endAt: (o.farewellAt || o.endAt) as Date,
+      status: o.status as string,
+      deceasedName: o.deceasedName as string,
+    }))
+  );
+  if (!hit) return null;
+  return `${roomName}은(는) ${formatKstMonthDayTime(hit.startAt)} ~ ${formatKstMonthDayTime(
+    hit.endAt
+  )} ${hit.deceasedName ? `故 ${maskName(hit.deceasedName)}님 ` : ""}일정과 겹칩니다.`;
+}
 
 function serializeRoom(room: Record<string, unknown>) {
   return {
@@ -29,8 +59,8 @@ function serializeRoom(room: Record<string, unknown>) {
     hostNameMasked: `상주 ${maskName(String(room.hostName || ""))}`,
     burialPlace: room.burialPlace,
     startAt: room.startAt,
-    endAt: room.endAt,
-    farewellAt: room.farewellAt,
+    endAt: room.farewellAt || room.endAt,
+    farewellAt: room.farewellAt || room.endAt,
     status: room.status,
     publicNote: room.publicNote,
   };
@@ -78,24 +108,36 @@ export async function POST(request: Request) {
 
   try {
     const body = createSchema.parse(await request.json());
-    const startAt = parseKstDatetimeLocal(body.startAt);
-    const endAt = parseKstDatetimeLocal(body.endAt);
-    if (!startAt || !endAt) {
-      return jsonError("일정 날짜가 올바르지 않습니다.");
+    if (!isKnownRoom(body.roomName)) {
+      return jsonError("빈소를 목록에서 선택해 주세요.");
     }
-    if (endAt < startAt) return jsonError("종료일은 시작일 이후여야 합니다.");
+    const startAt = parseKstDatetimeLocal(body.startAt);
+    const endAt = parseKstDatetimeLocal(body.farewellAt || body.endAt || "");
+    if (!startAt || !endAt) {
+      return jsonError("입실·발인 일시가 올바르지 않습니다.");
+    }
+    if (endAt <= startAt) return jsonError("발인 일시는 입실 일시보다 늦어야 합니다.");
+
+    await connectDB();
+    const status = body.status || "preparing";
+    if (status !== "closed") {
+      const conflict = await conflictMessage(body.roomName, startAt, endAt);
+      if (conflict) return jsonError(conflict, 409);
+    }
 
     // Schema still requires guest credential fields; generate silently (no guest UI).
-    const credentials = generateGuestCredentials(body.roomCode);
-    await connectDB();
+    const credentials = generateGuestCredentials(body.roomName);
     const room = await Room.create({
-      ...body,
+      roomName: body.roomName,
+      roomCode: body.roomName,
+      deceasedName: body.deceasedName,
+      hostName: body.hostName,
+      burialPlace: body.burialPlace || "",
+      publicNote: body.publicNote || "",
       startAt,
       endAt,
-      farewellAt: body.farewellAt
-        ? parseKstDatetimeLocal(body.farewellAt) || endAt
-        : endAt,
-      status: body.status || "preparing",
+      farewellAt: endAt,
+      status,
       guestUsername: credentials.username,
       guestPasswordHash: await hashPassword(credentials.password),
       guestPasswordPlain: credentials.password,
@@ -127,28 +169,54 @@ export async function PATCH(request: Request) {
     const room = await Room.findById(body.id);
     if (!room) return jsonError("빈소를 찾을 수 없습니다.", 404);
 
-    if (body.roomCode !== undefined) room.roomCode = body.roomCode;
-    if (body.roomName !== undefined) room.roomName = body.roomName;
+    // 빈소를 바꾸는 경우에만 목록 검증 (이전에 입력된 옛 이름은 그대로 수정 가능)
+    if (body.roomName !== undefined && body.roomName !== room.roomName) {
+      if (!isKnownRoom(body.roomName)) {
+        return jsonError("빈소를 목록에서 선택해 주세요.");
+      }
+    }
+    const nextRoomName = body.roomName ?? (room.roomName as string);
+    const nextStatus = body.status ?? (room.status as string);
+
+    let nextStart = room.startAt as Date;
+    if (body.startAt) {
+      const parsed = parseKstDatetimeLocal(body.startAt);
+      if (!parsed) return jsonError("입실 일시가 올바르지 않습니다.");
+      nextStart = parsed;
+    }
+    let nextEnd = (room.farewellAt || room.endAt) as Date;
+    const endInput = body.farewellAt || body.endAt;
+    if (endInput) {
+      const parsed = parseKstDatetimeLocal(endInput);
+      if (!parsed) return jsonError("발인 일시가 올바르지 않습니다.");
+      nextEnd = parsed;
+    }
+    if (nextEnd <= nextStart) {
+      return jsonError("발인 일시는 입실 일시보다 늦어야 합니다.");
+    }
+
+    if (nextStatus !== "closed") {
+      const conflict = await conflictMessage(
+        nextRoomName,
+        nextStart,
+        nextEnd,
+        String(room._id)
+      );
+      if (conflict) return jsonError(conflict, 409);
+    }
+
+    if (body.roomName !== undefined) {
+      room.roomName = body.roomName;
+      room.roomCode = body.roomName;
+    }
     if (body.deceasedName !== undefined) room.deceasedName = body.deceasedName;
     if (body.hostName !== undefined) room.hostName = body.hostName;
     if (body.burialPlace !== undefined) room.burialPlace = body.burialPlace;
     if (body.status !== undefined) room.status = body.status;
     if (body.publicNote !== undefined) room.publicNote = body.publicNote;
-    if (body.startAt) {
-      const parsed = parseKstDatetimeLocal(body.startAt);
-      if (!parsed) return jsonError("시작일이 올바르지 않습니다.");
-      room.startAt = parsed;
-    }
-    if (body.endAt) {
-      const parsed = parseKstDatetimeLocal(body.endAt);
-      if (!parsed) return jsonError("종료일이 올바르지 않습니다.");
-      room.endAt = parsed;
-    }
-    if (body.farewellAt) {
-      const parsed = parseKstDatetimeLocal(body.farewellAt);
-      if (!parsed) return jsonError("발인일시가 올바르지 않습니다.");
-      room.farewellAt = parsed;
-    }
+    room.startAt = nextStart;
+    room.endAt = nextEnd;
+    room.farewellAt = nextEnd;
 
     await room.save();
     return Response.json({
