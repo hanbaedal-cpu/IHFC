@@ -13,7 +13,7 @@ const RoomSchema = new Schema(
     farewellAt: { type: Date },
     status: {
       type: String,
-      enum: ["preparing", "active", "closed"],
+      enum: ["reserved", "preparing", "active", "closed"],
       default: "preparing",
     },
     publicNote: { type: String, default: "" },

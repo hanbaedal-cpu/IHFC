@@ -4,7 +4,7 @@ import { hashPassword, requireAdmin } from "@/lib/auth";
 import { Room } from "@/models/Room";
 import { generateGuestCredentials, jsonError, maskName } from "@/lib/utils";
 import { formatKstMonthDayTime, parseKstDatetimeLocal } from "@/lib/time";
-import { ROOM_OPTIONS, findRoomConflict, publicRoomQuery } from "@/lib/rooms";
+import { ROOM_OPTIONS, deriveRoomStatus, findRoomConflict, publicRoomQuery } from "@/lib/rooms";
 
 const createSchema = z.object({
   roomName: z.string().min(1),
@@ -15,7 +15,7 @@ const createSchema = z.object({
   // 빈소 사용 종료 = 발인. (endAt은 레거시 호환용으로만 받는다)
   endAt: z.string().optional(),
   farewellAt: z.string().optional(),
-  status: z.enum(["preparing", "active", "closed"]).optional(),
+  status: z.enum(["reserved", "preparing", "active", "closed"]).optional(),
   publicNote: z.string().optional(),
 });
 
@@ -30,7 +30,7 @@ async function conflictMessage(
   endAt: Date,
   excludeId?: string
 ) {
-  const others = await Room.find({ roomName, status: { $ne: "closed" } }).lean();
+  const others = await Room.find({ roomName }).lean();
   const hit = findRoomConflict(
     { roomName, startAt, endAt, excludeId },
     others.map((o) => ({
@@ -61,7 +61,10 @@ function serializeRoom(room: Record<string, unknown>) {
     startAt: room.startAt,
     endAt: room.farewellAt || room.endAt,
     farewellAt: room.farewellAt || room.endAt,
-    status: room.status,
+    status: deriveRoomStatus(
+      room.startAt as Date | string,
+      (room.farewellAt || room.endAt) as Date | string
+    ),
     publicNote: room.publicNote,
   };
 }
@@ -117,11 +120,9 @@ export async function POST(request: Request) {
     if (endAt <= startAt) return jsonError("발인 일시는 입실 일시보다 늦어야 합니다.");
 
     await connectDB();
-    const status = body.status || "preparing";
-    if (status !== "closed") {
-      const conflict = await conflictMessage(body.roomName, startAt, endAt);
-      if (conflict) return jsonError(conflict, 409);
-    }
+    const conflict = await conflictMessage(body.roomName, startAt, endAt);
+    if (conflict) return jsonError(conflict, 409);
+    const status = deriveRoomStatus(startAt, endAt);
 
     // Schema still requires guest credential fields; generate silently (no guest UI).
     const credentials = generateGuestCredentials(body.roomName);
@@ -174,7 +175,6 @@ export async function PATCH(request: Request) {
       }
     }
     const nextRoomName = body.roomName ?? (room.roomName as string);
-    const nextStatus = body.status ?? (room.status as string);
 
     let nextStart = room.startAt as Date;
     if (body.startAt) {
@@ -193,15 +193,13 @@ export async function PATCH(request: Request) {
       return jsonError("발인 일시는 입실 일시보다 늦어야 합니다.");
     }
 
-    if (nextStatus !== "closed") {
-      const conflict = await conflictMessage(
-        nextRoomName,
-        nextStart,
-        nextEnd,
-        String(room._id)
-      );
-      if (conflict) return jsonError(conflict, 409);
-    }
+    const conflict = await conflictMessage(
+      nextRoomName,
+      nextStart,
+      nextEnd,
+      String(room._id)
+    );
+    if (conflict) return jsonError(conflict, 409);
 
     if (body.roomName !== undefined) {
       room.roomName = body.roomName;
@@ -210,11 +208,11 @@ export async function PATCH(request: Request) {
     if (body.deceasedName !== undefined) room.deceasedName = body.deceasedName;
     if (body.hostName !== undefined) room.hostName = body.hostName;
     if (body.burialPlace !== undefined) room.burialPlace = body.burialPlace;
-    if (body.status !== undefined) room.status = body.status;
     if (body.publicNote !== undefined) room.publicNote = body.publicNote;
     room.startAt = nextStart;
     room.endAt = nextEnd;
     room.farewellAt = nextEnd;
+    room.status = deriveRoomStatus(nextStart, nextEnd);
 
     await room.save();
     return Response.json({

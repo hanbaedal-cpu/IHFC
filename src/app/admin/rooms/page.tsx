@@ -6,6 +6,7 @@ import { CalendarBoard, type CalendarRoom } from "@/components/CalendarBoard";
 import {
   ROOM_OPTIONS,
   ROOM_STATUS_LABEL,
+  deriveRoomStatus,
   findRoomConflict,
   roomColor,
 } from "@/lib/rooms";
@@ -30,7 +31,6 @@ const emptyForm = {
   burialPlace: "",
   startAt: "",
   farewellAt: "",
-  status: "preparing",
   publicNote: "",
 };
 
@@ -62,7 +62,7 @@ export default function AdminRoomsPage() {
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
-  const [now, setNow] = useState(0);
+  const [now, setNow] = useState(() => Date.now());
 
   async function load() {
     const res = await fetch("/api/rooms?calendar=1");
@@ -99,6 +99,21 @@ export default function AdminRoomsPage() {
     };
   }, [anyModal, saving]);
 
+  const shown = useMemo(() => {
+    const at = new Date(now);
+    return rooms.map((room) => ({
+      ...room,
+      status: deriveRoomStatus(room.startAt, room.farewellAt || room.endAt, at),
+    }));
+  }, [rooms, now]);
+
+  const previewStatus = useMemo(() => {
+    const startAt = parseKstDatetimeLocal(form.startAt);
+    const endAt = parseKstDatetimeLocal(form.farewellAt);
+    if (!startAt || !endAt || endAt <= startAt) return null;
+    return deriveRoomStatus(startAt, endAt, new Date(now));
+  }, [form.startAt, form.farewellAt, now]);
+
   const roomChoices = useMemo(() => {
     const list: string[] = [...ROOM_OPTIONS];
     if (form.roomName && !list.includes(form.roomName)) list.push(form.roomName);
@@ -108,7 +123,7 @@ export default function AdminRoomsPage() {
   /** 빈소별 오늘 현황 */
   const board = useMemo(() => {
     return ROOM_OPTIONS.map((name) => {
-      const mine = rooms
+      const mine = shown
         .filter((r) => r.roomName === name && r.status !== "closed")
         .map((r) => ({
           ...r,
@@ -120,19 +135,18 @@ export default function AdminRoomsPage() {
       const next = now ? mine.find((r) => r.s > now) : undefined;
       return { name, current, next };
     });
-  }, [rooms, now]);
+  }, [shown, now]);
 
   /** 입력 중 겹침 검사 (서버에서도 동일하게 검사) */
   const conflict = useMemo(() => {
-    if (form.status === "closed") return null;
     const startAt = parseKstDatetimeLocal(form.startAt);
     const endAt = parseKstDatetimeLocal(form.farewellAt);
     if (!startAt || !endAt || endAt <= startAt) return null;
     return findRoomConflict(
       { roomName: form.roomName, startAt, endAt, excludeId: editingId || undefined },
-      rooms
+      shown
     );
-  }, [form, rooms, editingId]);
+  }, [form, shown, editingId]);
 
   const rangeInvalid = useMemo(() => {
     const startAt = parseKstDatetimeLocal(form.startAt);
@@ -143,7 +157,6 @@ export default function AdminRoomsPage() {
   const available =
     !conflict &&
     !rangeInvalid &&
-    form.status !== "closed" &&
     !!parseKstDatetimeLocal(form.startAt) &&
     !!parseKstDatetimeLocal(form.farewellAt);
 
@@ -177,7 +190,6 @@ export default function AdminRoomsPage() {
       burialPlace: room.burialPlace || "",
       startAt: toKstDatetimeLocal(room.startAt),
       farewellAt: toKstDatetimeLocal(room.farewellAt || room.endAt),
-      status: room.status,
       publicNote: room.publicNote || "",
     });
     setViewRoom(null);
@@ -264,15 +276,19 @@ export default function AdminRoomsPage() {
                   </select>
                 </div>
                 <div className="field">
-                  <label>상태</label>
-                  <select
-                    value={form.status}
-                    onChange={(e) => setField("status", e.target.value)}
-                  >
-                    <option value="preparing">준비중</option>
-                    <option value="active">진행중</option>
-                    <option value="closed">종료</option>
-                  </select>
+                  <label>상태 (시각으로 자동)</label>
+                  <div>
+                    {previewStatus ? (
+                      <span className={`badge ${previewStatus}`}>
+                        {ROOM_STATUS_LABEL[previewStatus]}
+                      </span>
+                    ) : (
+                      <span style={{ color: "var(--muted)" }}>입실·발인 일시를 입력하면 정해집니다.</span>
+                    )}
+                  </div>
+                  <span style={{ color: "var(--muted)", fontSize: "0.82rem" }}>
+                    입실 전 예약 · 입실 후 2시간 준비중 · 이후 진행중 · 발인 후 종료
+                  </span>
                 </div>
                 <div className="field">
                   <label>입실 일시</label>
@@ -463,7 +479,9 @@ export default function AdminRoomsPage() {
             </div>
             {current ? (
               <>
-                <div className="room-board-state">사용 중</div>
+                <div className="room-board-state">
+                  {ROOM_STATUS_LABEL[current.status] || "사용 중"}
+                </div>
                 <div className="room-board-sub">
                   故 {current.deceasedName} · 발인 {formatKstMonthDayTime(current.endAt)}
                 </div>
@@ -489,7 +507,7 @@ export default function AdminRoomsPage() {
             </span>
           ))}
         </div>
-        <CalendarBoard rooms={rooms} onSelect={(room) => setViewRoom(room as Room)} />
+        <CalendarBoard rooms={shown} onSelect={(room) => setViewRoom(room as Room)} />
       </div>
 
       <div className="table-wrap">
@@ -503,7 +521,7 @@ export default function AdminRoomsPage() {
             </tr>
           </thead>
           <tbody>
-            {rooms.map((room) => (
+            {shown.map((room) => (
               <tr key={room.id}>
                 <td>
                   <RoomChip name={room.roomName} /> {room.roomName}

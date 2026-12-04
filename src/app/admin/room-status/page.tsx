@@ -5,6 +5,7 @@ import { createPortal } from "react-dom";
 import {
   ROOM_OPTIONS,
   ROOM_STATUS_LABEL,
+  deriveRoomStatus,
   isFarewellPassed,
   roomColor,
 } from "@/lib/rooms";
@@ -89,7 +90,8 @@ export default function RoomStatusPage() {
           const end = kstDateKey(room.farewellAt || room.endAt);
           if (date < start || date > end) return false;
         }
-        if (status && room.status !== status) return false;
+        const phase = deriveRoomStatus(room.startAt, room.farewellAt || room.endAt);
+        if (status && phase !== status) return false;
         if (field === "room") return !roomName || room.roomName === roomName;
         if (!q) return true;
         if (field === "deceased") return room.deceasedName.toLowerCase().includes(q);
@@ -133,8 +135,10 @@ export default function RoomStatusPage() {
               </dd>
               <dt>상태</dt>
               <dd>
-                <span className={`badge ${viewRoom.status}`}>
-                  {ROOM_STATUS_LABEL[viewRoom.status] || viewRoom.status}
+                <span
+                  className={`badge ${deriveRoomStatus(viewRoom.startAt, viewRoom.farewellAt || viewRoom.endAt)}`}
+                >
+                  {ROOM_STATUS_LABEL[deriveRoomStatus(viewRoom.startAt, viewRoom.farewellAt || viewRoom.endAt)]}
                 </span>
               </dd>
               <dt>입실 일시</dt>
@@ -222,6 +226,7 @@ export default function RoomStatusPage() {
             <label>상태</label>
             <select value={status} onChange={(e) => setStatus(e.target.value)}>
               <option value="">전체</option>
+              <option value="reserved">예약</option>
               <option value="preparing">준비중</option>
               <option value="active">진행중</option>
               <option value="closed">종료</option>
@@ -251,7 +256,9 @@ export default function RoomStatusPage() {
                 <td colSpan={7}>조건에 맞는 일정이 없습니다.</td>
               </tr>
             )}
-            {filtered.map((room) => (
+            {filtered.map((room) => {
+              const phase = deriveRoomStatus(room.startAt, room.farewellAt || room.endAt);
+              return (
               <tr
                 key={room.id}
                 className={isFarewellPassed(room.farewellAt || room.endAt, room.endAt) ? "is-past" : undefined}
@@ -267,8 +274,8 @@ export default function RoomStatusPage() {
                 </td>
                 <td>{room.burialPlace || "-"}</td>
                 <td>
-                  <span className={`badge ${room.status}`}>
-                    {ROOM_STATUS_LABEL[room.status] || room.status}
+                  <span className={`badge ${phase}`}>
+                    {ROOM_STATUS_LABEL[phase]}
                   </span>
                 </td>
                 <td>
@@ -277,7 +284,8 @@ export default function RoomStatusPage() {
                   </button>
                 </td>
               </tr>
-            ))}
+              );
+            })}
           </tbody>
         </table>
       </div>

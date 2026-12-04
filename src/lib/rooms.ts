@@ -20,13 +20,42 @@ export function roomColor(roomName: string) {
   return ROOM_COLORS[roomName] ?? FALLBACK_COLOR;
 }
 
-export type RoomStatus = "preparing" | "active" | "closed";
+export type RoomStatus = "reserved" | "preparing" | "active" | "closed";
 
 export const ROOM_STATUS_LABEL: Record<string, string> = {
+  reserved: "예약",
   preparing: "준비중",
   active: "진행중",
   closed: "종료",
 };
+
+/** 입실 후 준비중으로 두는 시간 */
+export const ROOM_PREP_MS = 2 * 60 * 60 * 1000;
+
+/**
+ * 빈소 상태는 저장된 값이 아니라 시각으로 정한다. 비교는 절대 시각이고,
+ * 입실·발인 입력은 KST로 해석해 저장한 값이다.
+ * - 입실 전: 예약
+ * - 입실 후 2시간: 준비중
+ * - 그 뒤 ~ 발인 전: 진행중
+ * - 발인 시각 이후: 종료
+ */
+export function deriveRoomStatus(
+  startAt?: Date | string | null,
+  endAt?: Date | string | null,
+  now = new Date()
+): RoomStatus {
+  const start = startAt == null || startAt === "" ? null : new Date(startAt);
+  const end = endAt == null || endAt === "" ? null : new Date(endAt);
+  if (!start || !end || Number.isNaN(start.getTime()) || Number.isNaN(end.getTime())) {
+    return "reserved";
+  }
+  const n = now.getTime();
+  if (n >= end.getTime()) return "closed";
+  if (n < start.getTime()) return "reserved";
+  if (n < start.getTime() + ROOM_PREP_MS) return "preparing";
+  return "active";
+}
 
 /** 발인 후 공개 목록에 회색으로 남겨 두는 시간 */
 export const PUBLIC_ROOM_HOLD_MS = 48 * 60 * 60 * 1000;
@@ -54,7 +83,8 @@ export function isFarewellPassed(
 
 /**
  * 공개 화면용 조회 조건.
- * 종료 처리되지 않았고, 발인 일시 후 48시간이 지나지 않은 빈소.
+ * 발인 일시 후 48시간이 지나지 않은 빈소.
+ * 상태는 시각으로 계산하므로 저장값으로 거르지 않는다.
  * 발인이 지난 건은 목록에 회색으로 남기고, 48시간 뒤에 빠진다.
  * 발인 일시가 없는 옛 데이터는 endAt 기준.
  * (비교는 절대 시각이고, 입력·표시의 시간 계산은 KST(Asia/Seoul)이다.)
@@ -62,7 +92,6 @@ export function isFarewellPassed(
 export function publicRoomQuery(now = new Date()) {
   const cutoff = new Date(now.getTime() - PUBLIC_ROOM_HOLD_MS);
   return {
-    status: { $in: ["preparing", "active"] },
     $or: [
       { farewellAt: { $gt: cutoff } },
       { farewellAt: null, endAt: { $gt: cutoff } },
@@ -79,7 +108,7 @@ type Span = {
   deceasedName?: string;
 };
 
-/** 같은 빈소 점유 구간이 겹치는 기존 일정을 찾는다. (끝=시작은 허용, 종료 처리된 일정은 제외) */
+/** 같은 빈소 점유 구간이 겹치는 기존 일정을 찾는다. (끝=시작은 허용) */
 export function findRoomConflict<T extends Span>(
   candidate: { roomName: string; startAt: Date; endAt: Date; excludeId?: string },
   existing: T[]
@@ -88,7 +117,6 @@ export function findRoomConflict<T extends Span>(
   const e = candidate.endAt.getTime();
   for (const item of existing) {
     if (item.roomName !== candidate.roomName) continue;
-    if (item.status === "closed") continue;
     if (candidate.excludeId && item.id === candidate.excludeId) continue;
     const is = new Date(item.startAt).getTime();
     const ie = new Date(item.endAt).getTime();
