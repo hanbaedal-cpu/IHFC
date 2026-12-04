@@ -5,8 +5,8 @@ const VisitLogSchema = new Schema(
     path: { type: String, required: true },
     visitorType: {
       type: String,
-      enum: ["guest", "host", "admin", "anonymous"],
-      default: "anonymous",
+      enum: ["guest", "admin"],
+      default: "guest",
     },
     username: { type: String, default: "" },
     userAgent: { type: String, default: "" },

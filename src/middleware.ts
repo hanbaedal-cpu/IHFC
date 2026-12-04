@@ -27,9 +27,7 @@ export async function middleware(request: NextRequest) {
     const session = await readSession(request);
     const ok =
       session &&
-      (session.role === "admin" ||
-        session.role === "staff" ||
-        session.role === "supervisor");
+      (session.role === "admin" || session.role === "staff");
     if (!ok) {
       const url = request.nextUrl.clone();
       const nextPath = `${pathname}${request.nextUrl.search || ""}`;

@@ -1,6 +1,6 @@
 import { Schema, models, model } from "mongoose";
 
-export type UserRole = "admin" | "staff" | "supervisor";
+export type UserRole = "admin" | "staff";
 
 const UserSchema = new Schema(
   {
@@ -9,7 +9,7 @@ const UserSchema = new Schema(
     name: { type: String, required: true },
     role: {
       type: String,
-      enum: ["admin", "staff", "supervisor"],
+      enum: ["admin", "staff"],
       default: "admin",
     },
     active: { type: Boolean, default: true },

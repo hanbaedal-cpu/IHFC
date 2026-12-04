@@ -12,7 +12,7 @@ type Recent = {
 
 type Summary = {
   totals: { today: number; days7: number; days30: number; all: number };
-  byType: { guest: number; admin: number; host: number; anonymous: number };
+  byType: { guest: number; admin: number };
   daily: { date: string; count: number }[];
   topPaths: { path: string; count: number }[];
   recent: Recent[];
@@ -21,8 +21,6 @@ type Summary = {
 const TYPE_LABEL: Record<string, string> = {
   guest: "일반 방문",
   admin: "관리자",
-  host: "상주",
-  anonymous: "기타",
 };
 
 const PAGE_SIZE = 10;
@@ -105,8 +103,6 @@ export default function VisitStatsPage() {
                     [
                       ["guest", data.byType.guest],
                       ["admin", data.byType.admin],
-                      ["host", data.byType.host],
-                      ["anonymous", data.byType.anonymous],
                     ] as const
                   ).map(([key, count]) => (
                     <tr key={key}>

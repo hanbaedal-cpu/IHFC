@@ -65,18 +65,12 @@ export async function getSession(): Promise<SessionPayload | null> {
 }
 
 export function isStaffRole(role?: string) {
-  return role === "admin" || role === "staff" || role === "supervisor";
+  return role === "admin" || role === "staff";
 }
 
 export async function requireAdmin() {
   const session = await getSession();
   if (!session || !isStaffRole(session.role)) return null;
-  return session;
-}
-
-export async function requireSupervisor() {
-  const session = await getSession();
-  if (!session || session.role !== "supervisor") return null;
   return session;
 }
 
@@ -113,20 +107,6 @@ export async function ensureAdminSeed() {
       role: "admin",
       active: true,
     });
-  }
-
-  const supervisor = await User.findOne({ username: "basic" });
-  if (!supervisor) {
-    await User.create({
-      username: "basic",
-      passwordHash: await hashPassword("basic4949!"),
-      name: "슈퍼바이저",
-      role: "supervisor",
-      active: true,
-    });
-  } else if (supervisor.role !== "supervisor") {
-    supervisor.role = "supervisor";
-    await supervisor.save();
   }
 
   return existing;

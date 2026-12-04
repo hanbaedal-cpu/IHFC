@@ -17,10 +17,7 @@ export default async function SitemapPage() {
     loadSiteSettingsForLocale(locale),
     getSession().catch(() => null),
   ]);
-  const staff =
-    session?.role === "admin" ||
-    session?.role === "staff" ||
-    session?.role === "supervisor";
+  const staff = session?.role === "admin" || session?.role === "staff";
 
   const sections = buildPublicSitemapSections({
     locale,

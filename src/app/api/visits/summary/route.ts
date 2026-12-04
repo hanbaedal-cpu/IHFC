@@ -83,8 +83,6 @@ export async function GET() {
     byType: {
       guest: byType.guest || 0,
       admin: byType.admin || 0,
-      host: byType.host || 0,
-      anonymous: byType.anonymous || 0,
     },
     daily,
     topPaths: pathRows.map((row) => ({ path: row._id || "/", count: row.count })),

@@ -94,7 +94,7 @@ export function SiteHeader({
       .then((r) => r.json())
       .then((data) => {
         const role = data?.session?.role;
-        setStaff(role === "admin" || role === "staff" || role === "supervisor");
+        setStaff(role === "admin" || role === "staff");
       })
       .catch(() => setStaff(false));
   }, []);
