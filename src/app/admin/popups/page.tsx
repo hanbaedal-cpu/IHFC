@@ -74,10 +74,8 @@ export default function AdminPopupsPage() {
   const [message, setMessage] = useState("");
   const [error, setError] = useState(false);
   const [saving, setSaving] = useState(false);
-  const [uploading, setUploading] = useState(false);
   const [galleryOpen, setGalleryOpen] = useState(false);
   const [imgError, setImgError] = useState(false);
-  const fileRef = useRef<HTMLInputElement>(null);
   const formRef = useRef<HTMLFormElement>(null);
 
   async function load() {
@@ -98,39 +96,6 @@ export default function AdminPopupsPage() {
   function reset() {
     setForm(empty);
     setEditingId(null);
-  }
-
-  async function uploadPoster(file: File) {
-    setUploading(true);
-    notify("");
-    try {
-      if (!["image/jpeg", "image/png", "image/webp", "image/gif"].includes(file.type)) {
-        notify("JPEG · PNG · WebP · GIF 파일만 업로드할 수 있습니다.", true);
-        return;
-      }
-      if (file.size > 5 * 1024 * 1024) {
-        notify("파일 크기는 5MB 이하여야 합니다.", true);
-        return;
-      }
-      const fd = new FormData();
-      fd.append("file", file);
-      const res = await fetch("/api/gallery/upload", { method: "POST", body: fd });
-      const data = await res.json().catch(() => null);
-      if (!res.ok) {
-        notify(data?.error || "업로드에 실패했습니다.", true);
-        return;
-      }
-      if (!data?.url) {
-        notify("서버가 이미지 주소를 반환하지 않았습니다.", true);
-        return;
-      }
-      setForm((f) => ({ ...f, imageUrl: data.url }));
-    } catch {
-      notify("업로드 중 오류가 발생했습니다. 네트워크 상태를 확인해 주세요.", true);
-    } finally {
-      setUploading(false);
-      if (fileRef.current) fileRef.current.value = "";
-    }
   }
 
   async function save(e: React.FormEvent) {
@@ -218,7 +183,7 @@ export default function AdminPopupsPage() {
         </div>
 
         <div className="field">
-          <label>포스터 (파일 업로드 또는 갤러리 사진)</label>
+          <label>포스터 (갤러리 등록 후 선택)</label>
           <div className="admin-popup-poster">
             <div className="admin-popup-preview">
               {form.imageUrl ? (
@@ -240,24 +205,6 @@ export default function AdminPopupsPage() {
             </div>
             <div className="admin-popup-poster-actions">
               <div className="inline-actions">
-                <input
-                  ref={fileRef}
-                  type="file"
-                  accept="image/jpeg,image/png,image/webp,image/gif"
-                  hidden
-                  onChange={(e) => {
-                    const file = e.target.files?.[0];
-                    if (file) uploadPoster(file);
-                  }}
-                />
-                <button
-                  type="button"
-                  className="btn btn-ghost"
-                  disabled={uploading}
-                  onClick={() => fileRef.current?.click()}
-                >
-                  {uploading ? "업로드 중…" : "이미지 선택"}
-                </button>
                 <button
                   type="button"
                   className="btn btn-ghost"
@@ -276,8 +223,8 @@ export default function AdminPopupsPage() {
                 )}
               </div>
               <p className="admin-popup-hint">
-                갤러리에 올린 사진을 그대로 쓸 수 있습니다. JPEG · PNG · WebP · GIF,
-                최대 5MB.
+                갤러리에 등록한 사진만 사용할 수 있습니다. 사진이 없으면 먼저
+                갤러리에서 등록해 주세요.
               </p>
               {form.imageUrl && (
                 <code className="admin-popup-url">{form.imageUrl}</code>
