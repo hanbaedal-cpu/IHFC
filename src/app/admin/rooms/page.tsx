@@ -737,7 +737,7 @@ export default function AdminRoomsPage() {
       </div>
 
       <div className="table-wrap">
-        <table>
+        <table className="room-list-table">
           <thead>
             <tr>
               <th>빈소</th>
@@ -750,21 +750,19 @@ export default function AdminRoomsPage() {
             {shown.map((room) => (
               <tr key={room.id}>
                 <td>
-                  <RoomChip name={room.roomName} /> {room.roomName}
-                  <div>
+                  <span className="room-list-room">
+                    <RoomChip name={room.roomName} /> {room.roomName}
                     <span className={`badge ${room.status}`}>
                       {ROOM_STATUS_LABEL[room.status] || room.status}
                     </span>
-                  </div>
+                  </span>
                 </td>
                 <td>
-                  {room.deceasedName}
-                  <br />
-                  {room.hostName}
+                  {room.deceasedName} · {room.hostName}
                 </td>
                 <td>
-                  {formatKstMonthDayTime(room.startAt)}
-                  <br />~ {formatKstMonthDayTime(room.endAt)}
+                  {formatKstMonthDayTime(room.startAt)} ~{" "}
+                  {formatKstMonthDayTime(room.endAt)}
                 </td>
                 <td>
                   <div className="inline-actions">

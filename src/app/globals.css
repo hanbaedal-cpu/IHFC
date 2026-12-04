@@ -1383,26 +1383,41 @@ th {
   font-weight: 700;
 }
 
-.room-status-table {
+.room-status-table,
+.room-list-table {
   width: 100%;
   border-collapse: collapse;
   font-size: 0.9rem;
 }
 
 .room-status-table th,
-.room-status-table td {
+.room-status-table td,
+.room-list-table th,
+.room-list-table td {
   padding: 0.55rem 0.6rem;
   white-space: nowrap;
 }
 
-.room-status-table .badge {
+.room-status-table .badge,
+.room-list-table .badge {
   font-size: 0.75rem;
   padding: 0.15rem 0.5rem;
 }
 
-.room-status-table .btn {
+.room-status-table .btn,
+.room-list-table .btn {
   padding: 0.35rem 0.7rem;
   font-size: 0.85rem;
+}
+
+.room-list-room {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.room-list-table .inline-actions {
+  flex-wrap: nowrap;
 }
 
 .room-status-table tr.is-past td {
