@@ -294,8 +294,8 @@ export default function RoomStatusPage() {
                 <td>{room.deceasedName}</td>
                 <td>{room.hostName}</td>
                 <td>
-                  {formatKstDateTime(room.startAt)}
-                  <br />~ {formatKstDateTime(room.farewellAt || room.endAt)}
+                  {formatKstDateTime(room.startAt)} ~{" "}
+                  {formatKstDateTime(room.farewellAt || room.endAt)}
                 </td>
                 <td>{room.burialPlace || "-"}</td>
                 <td>

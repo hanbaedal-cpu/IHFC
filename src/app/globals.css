@@ -1303,9 +1303,26 @@ th {
   font-weight: 700;
 }
 
+.room-status-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
 .room-status-table th,
 .room-status-table td {
+  padding: 0.55rem 0.6rem;
   white-space: nowrap;
+}
+
+.room-status-table .badge {
+  font-size: 0.75rem;
+  padding: 0.15rem 0.5rem;
+}
+
+.room-status-table .btn {
+  padding: 0.35rem 0.7rem;
+  font-size: 0.85rem;
 }
 
 .room-status-table tr.is-past td {
