@@ -3,7 +3,7 @@ import { connectDB } from "@/lib/mongodb";
 import { getSiteSettings } from "@/models/SiteSettings";
 import { docToPlain, loadSiteSettingsForLocale } from "@/lib/i18n/load-content";
 import { Room } from "@/models/Room";
-import { publicRoomQuery } from "@/lib/rooms";
+import { isFarewellPassed, publicRoomQuery } from "@/lib/rooms";
 import { maskName } from "@/lib/utils";
 import { formatKstDate, formatKstMonthDayTime } from "@/lib/time";
 import { ABOUT_IMAGE, HERO_IMAGE } from "@/lib/site-content";
@@ -341,7 +341,12 @@ export default async function HomePage() {
                     </tr>
                   )}
                   {rooms.map((room, index) => (
-                    <tr key={String(room._id)}>
+                    <tr
+                      key={String(room._id)}
+                      className={
+                        isFarewellPassed(room.farewellAt, room.endAt) ? "is-past" : undefined
+                      }
+                    >
                       <td className="room">{room.roomName}</td>
                       <td>
                         {t(locale, "deceased.prefix")} {maskName(room.deceasedName)}

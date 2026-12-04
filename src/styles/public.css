@@ -1271,6 +1271,12 @@
   font-weight: 800;
 }
 
+/* 발인 시각이 지난 빈소 — 48시간 동안 회색으로 남긴 뒤 목록에서 제외 */
+.rd-table tr.is-past td,
+.rd-table tr.is-past td.room {
+  color: #9a9a9a;
+}
+
 .rd-status-note {
   margin: 1rem 0 0;
   color: var(--rd-text-muted);

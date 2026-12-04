@@ -5,7 +5,7 @@ import {
   loadSiteSettingsForLocale,
 } from "@/lib/i18n/load-content";
 import { Room } from "@/models/Room";
-import { publicRoomQuery } from "@/lib/rooms";
+import { isFarewellPassed, publicRoomQuery } from "@/lib/rooms";
 import { maskName } from "@/lib/utils";
 import { formatKstDate, formatKstMonthDayTime } from "@/lib/time";
 import { PublicShell } from "@/components/home/PublicShell";
@@ -75,7 +75,12 @@ export default async function StatusPage() {
                     </tr>
                   )}
                   {rooms.map((room, index) => (
-                    <tr key={String(room._id)}>
+                    <tr
+                      key={String(room._id)}
+                      className={
+                        isFarewellPassed(room.farewellAt, room.endAt) ? "is-past" : undefined
+                      }
+                    >
                       <td className="room">{room.roomName}</td>
                       <td>
                         {t(locale, "deceased.prefix")} {maskName(room.deceasedName)}

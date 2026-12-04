@@ -28,17 +28,44 @@ export const ROOM_STATUS_LABEL: Record<string, string> = {
   closed: "종료",
 };
 
+/** 발인 후 공개 목록에 회색으로 남겨 두는 시간 */
+export const PUBLIC_ROOM_HOLD_MS = 48 * 60 * 60 * 1000;
+
+/** 빈소 이용 종료 시각. 발인 일시가 없으면 옛 데이터의 endAt. */
+export function roomUsageEnd(
+  farewellAt?: Date | string | null,
+  endAt?: Date | string | null
+) {
+  const raw = farewellAt ?? endAt;
+  if (raw == null || raw === "") return null;
+  const date = raw instanceof Date ? raw : new Date(raw);
+  return Number.isNaN(date.getTime()) ? null : date;
+}
+
+/** 발인 일시(KST로 저장된 절대 시각)가 지났는지 */
+export function isFarewellPassed(
+  farewellAt?: Date | string | null,
+  endAt?: Date | string | null,
+  now = new Date()
+) {
+  const end = roomUsageEnd(farewellAt, endAt);
+  return !!end && end.getTime() <= now.getTime();
+}
+
 /**
- * 공개 화면용 조회 조건: 종료 처리되지 않았고, 이용 시간(발인 일시)이 지나지 않은 빈소.
+ * 공개 화면용 조회 조건.
+ * 종료 처리되지 않았고, 발인 일시 후 48시간이 지나지 않은 빈소.
+ * 발인이 지난 건은 목록에 회색으로 남기고, 48시간 뒤에 빠진다.
  * 발인 일시가 없는 옛 데이터는 endAt 기준.
- * (저장·비교는 절대 시각 기준이고, 입력과 표시의 모든 시간 계산은 KST(Asia/Seoul)이다.)
+ * (비교는 절대 시각이고, 입력·표시의 시간 계산은 KST(Asia/Seoul)이다.)
  */
 export function publicRoomQuery(now = new Date()) {
+  const cutoff = new Date(now.getTime() - PUBLIC_ROOM_HOLD_MS);
   return {
     status: { $in: ["preparing", "active"] },
     $or: [
-      { farewellAt: { $gt: now } },
-      { farewellAt: null, endAt: { $gt: now } },
+      { farewellAt: { $gt: cutoff } },
+      { farewellAt: null, endAt: { $gt: cutoff } },
     ],
   };
 }
