@@ -1476,11 +1476,33 @@ th {
 }
 
 .room-board-card {
+  display: block;
+  width: 100%;
+  text-align: left;
+  font: inherit;
+  color: inherit;
   border: 1px solid var(--line);
   border-radius: 0.8rem;
   background: #fff;
   padding: 0.9rem 1rem;
   border-top: 4px solid var(--ok);
+}
+
+.room-board-card.free {
+  cursor: pointer;
+  transition: box-shadow 0.15s, transform 0.15s;
+}
+
+.room-board-card.free:hover,
+.room-board-card.free:focus-visible {
+  box-shadow: 0 4px 14px rgba(26, 67, 53, 0.18);
+  transform: translateY(-1px);
+}
+
+.room-board-card.busy,
+.room-board-card:disabled {
+  cursor: not-allowed;
+  opacity: 0.75;
 }
 
 .room-board-card.busy {

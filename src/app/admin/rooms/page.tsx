@@ -277,11 +277,11 @@ export default function AdminRoomsPage() {
     });
   }
 
-  function openCreate() {
+  function openCreate(roomName?: string) {
     setMessage("");
     setError("");
     setEditingId(null);
-    setForm(emptyForm);
+    setForm({ ...emptyForm, roomName: roomName || emptyForm.roomName });
     setSchedule(emptySchedule);
     setViewRoom(null);
     setFormOpen(true);
@@ -683,7 +683,7 @@ export default function AdminRoomsPage() {
           <h1>빈소 등록 · 일정표</h1>
         </div>
         <div className="inline-actions">
-          <button type="button" className="btn btn-primary" onClick={openCreate}>
+          <button type="button" className="btn btn-primary" onClick={() => openCreate()}>
             빈소등록
           </button>
         </div>
@@ -699,7 +699,21 @@ export default function AdminRoomsPage() {
 
       <div className="room-board">
         {board.map(({ name, current, next }) => (
-          <div key={name} className={`room-board-card ${current ? "busy" : "free"}`}>
+          <button
+            key={name}
+            type="button"
+            className={`room-board-card ${current ? "busy" : "free"}`}
+            disabled={!!current}
+            aria-disabled={!!current}
+            title={
+              current
+                ? `${name}은(는) 발인 일시(${formatKstMonthDayTime(current.endAt)}) 전까지 사용 중입니다.`
+                : `${name} 등록하기`
+            }
+            onClick={() => {
+              if (!current) openCreate(name);
+            }}
+          >
             <div className="room-board-name">
               <RoomChip name={name} /> {name}
             </div>
@@ -713,14 +727,14 @@ export default function AdminRoomsPage() {
                 </div>
               </>
             ) : (
-              <div className="room-board-state">비어 있음</div>
+              <div className="room-board-state">비어 있음 · 눌러서 등록</div>
             )}
             <div className="room-board-sub">
               {next
                 ? `다음 입실 ${formatKstMonthDayTime(next.startAt)}`
                 : "예정된 일정 없음"}
             </div>
-          </div>
+          </button>
         ))}
       </div>
 
