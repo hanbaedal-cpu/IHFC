@@ -5,6 +5,7 @@ import {
   loadSiteSettingsForLocale,
 } from "@/lib/i18n/load-content";
 import { Room } from "@/models/Room";
+import { publicRoomQuery } from "@/lib/rooms";
 import { maskName } from "@/lib/utils";
 import { formatKstDate, formatKstMonthDayTime } from "@/lib/time";
 import { PublicShell } from "@/components/home/PublicShell";
@@ -24,7 +25,7 @@ export default async function StatusPage() {
   const [settings, page, rooms] = await Promise.all([
     loadSiteSettingsForLocale(locale),
     loadPageContentForLocale("status", locale),
-    Room.find({ status: { $in: ["preparing", "active"] } }).sort({ startAt: 1 }).lean(),
+    Room.find(publicRoomQuery()).sort({ startAt: 1 }).lean(),
   ]);
   const pageRaw = docToPlain(page);
   const burialPlaces = await Promise.all(

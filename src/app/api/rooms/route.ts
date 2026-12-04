@@ -4,7 +4,7 @@ import { hashPassword, requireAdmin } from "@/lib/auth";
 import { Room } from "@/models/Room";
 import { generateGuestCredentials, jsonError, maskName } from "@/lib/utils";
 import { formatKstMonthDayTime, parseKstDatetimeLocal } from "@/lib/time";
-import { ROOM_OPTIONS, findRoomConflict } from "@/lib/rooms";
+import { ROOM_OPTIONS, findRoomConflict, publicRoomQuery } from "@/lib/rooms";
 
 const createSchema = z.object({
   roomName: z.string().min(1),
@@ -73,10 +73,8 @@ export async function GET(request: Request) {
   const calendar = searchParams.get("calendar") === "1";
   const publicOnly = searchParams.get("public") === "1";
 
-  const query: Record<string, unknown> = {};
-  if (publicOnly || !admin) {
-    query.status = { $in: ["preparing", "active"] };
-  }
+  const query: Record<string, unknown> =
+    publicOnly || !admin ? { ...publicRoomQuery() } : {};
 
   const rooms = await Room.find(query).sort({ startAt: -1 }).lean();
 

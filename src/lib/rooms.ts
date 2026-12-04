@@ -28,6 +28,20 @@ export const ROOM_STATUS_LABEL: Record<string, string> = {
   closed: "종료",
 };
 
+/**
+ * 공개 화면용 조회 조건: 종료 처리되지 않았고, 이용 시간(발인 일시)이 지나지 않은 빈소.
+ * 발인 일시가 없는 옛 데이터는 endAt 기준.
+ */
+export function publicRoomQuery(now = new Date()) {
+  return {
+    status: { $in: ["preparing", "active"] },
+    $or: [
+      { farewellAt: { $gt: now } },
+      { farewellAt: null, endAt: { $gt: now } },
+    ],
+  };
+}
+
 type Span = {
   id?: string;
   roomName: string;

@@ -3,6 +3,7 @@ import { connectDB } from "@/lib/mongodb";
 import { getSiteSettings } from "@/models/SiteSettings";
 import { docToPlain, loadSiteSettingsForLocale } from "@/lib/i18n/load-content";
 import { Room } from "@/models/Room";
+import { publicRoomQuery } from "@/lib/rooms";
 import { maskName } from "@/lib/utils";
 import { formatKstDate, formatKstMonthDayTime } from "@/lib/time";
 import { ABOUT_IMAGE, HERO_IMAGE } from "@/lib/site-content";
@@ -40,7 +41,7 @@ export default async function HomePage() {
   const settingsRaw = await getSiteSettings();
   const settings = await loadSiteSettingsForLocale(locale);
   const settingsPlain = docToPlain(settingsRaw);
-  const rooms = await Room.find({ status: { $in: ["preparing", "active"] } })
+  const rooms = await Room.find(publicRoomQuery())
     .sort({ startAt: 1 })
     .lean();
 
