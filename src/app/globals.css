@@ -1283,14 +1283,25 @@ th {
   min-width: 11rem;
 }
 
-.room-status-filters .field input,
+.room-status-filters .field input {
+  height: 2.6rem;
+}
+
 .room-status-filters .field select {
   height: 2.6rem;
+  /* 선택 표시와 화살표가 겹치지 않도록 우측 여백 확보 */
+  padding-right: 2.1rem;
 }
 
 .room-status-count {
   margin: 0.9rem 0 0.4rem;
   font-weight: 700;
+}
+
+.room-status-table th,
+.room-status-table td {
+  white-space: normal;
+  word-break: keep-all;
 }
 
 .room-status-table tr.is-past td {
