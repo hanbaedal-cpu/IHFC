@@ -10,6 +10,8 @@ const VisitLogSchema = new Schema(
     },
     username: { type: String, default: "" },
     userAgent: { type: String, default: "" },
+    /** 방문자 식별 쿠키 값 (UV 집계용) */
+    visitorId: { type: String, default: "", index: true },
   },
   { timestamps: true }
 );

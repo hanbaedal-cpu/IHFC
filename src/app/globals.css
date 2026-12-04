@@ -2456,66 +2456,88 @@ th {
   font-weight: 400;
 }
 
-/* 방문 통계 */
-.visit-cards {
+/* 방문 통계 — 카드 + 최근 30일 추이 (진한색 방문자 / 홍색 관리자) */
+.visit-kpis {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 0.75rem;
-  margin-bottom: 0.75rem;
+  margin-bottom: 1.5rem;
 }
 
-.visit-card {
-  margin: 0;
-  padding: 0.9rem 1rem;
+.visit-kpi {
+  background: #f2efe6;
+  border: 1px solid #e4e0d3;
+  border-radius: 0.75rem;
+  padding: 1rem 1.1rem;
 }
 
-.visit-card span {
+.visit-kpi span {
   display: block;
-  color: var(--muted);
   font-size: 0.88rem;
+  color: #6b6f66;
 }
 
-.visit-card strong {
+.visit-kpi strong {
   display: block;
-  margin-top: 0.25rem;
+  margin-top: 0.3rem;
   font-size: 1.6rem;
+  font-weight: 600;
+  color: #1e3a5f;
 }
 
-.visit-split {
-  display: grid;
-  grid-template-columns: 16rem 1fr;
-  gap: 0.75rem;
-  margin-bottom: 0.75rem;
+.visit-trend-title {
+  margin: 0 0 0.75rem;
+  font-size: 1rem;
+  font-weight: 700;
+  color: #1e3a5f;
 }
 
-.visit-split .panel {
-  margin: 0;
-}
-
-.visit-bars {
+.visit-trend-row {
   display: flex;
-  align-items: flex-end;
-  gap: 0.2rem;
-  height: 8rem;
+  align-items: center;
+  gap: 0.9rem;
+  padding: 0.22rem 0;
 }
 
-.visit-bar {
-  flex: 1 1 0;
-  height: 100%;
-  display: flex;
-  align-items: flex-end;
+.visit-trend-date {
+  flex: 0 0 3.2rem;
+  font-size: 0.88rem;
+  color: #5f665e;
 }
 
-.visit-bar span {
-  display: block;
-  width: 100%;
-  border-radius: 0.25rem 0.25rem 0 0;
-  background: #1a4335;
+.visit-trend-bar {
+  position: relative;
+  flex: 1 1 auto;
+  height: 0.7rem;
+  background: #eae8e0;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.visit-trend-bar span {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+}
+
+.visit-trend-bar .seg-uv {
+  background: #33536e;
+}
+
+.visit-trend-bar .seg-staff {
+  background: #d33a2c;
+}
+
+.visit-trend-nums {
+  flex: 0 0 8.5rem;
+  text-align: right;
+  font-size: 0.85rem;
+  color: #6b6f66;
 }
 
 @media (max-width: 800px) {
-  .visit-cards,
-  .visit-split {
+  .visit-kpis {
     grid-template-columns: 1fr;
   }
 }

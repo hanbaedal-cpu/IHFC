@@ -22,70 +22,131 @@ function seoulStart(daysAgo: number) {
   return new Date(Date.UTC(y, m - 1, d) - daysAgo * 86_400_000 - 9 * 3_600_000);
 }
 
-/** 방문 통계 — 오늘/7일/30일, 구분, 일별, 많이 본 페이지, 최근 기록 */
+type CountRow = { _id: { day: string; type: string }; count: number };
+type UvRow = { _id: string; uv: number };
+
+/** 방문 통계 — 공개(게스트) UV/PV + 직원(관리자) 페이지뷰, 최근 30일 */
 export async function GET() {
   const admin = await requireAdmin();
   if (!admin) return jsonError("권한이 없습니다.", 401);
 
   await connectDB();
-  const since30 = seoulStart(29);
-  const since7 = seoulStart(6);
   const sinceToday = seoulStart(0);
+  const since7 = seoulStart(6);
+  const since30 = seoulStart(29);
 
-  const [today, days7, days30, all, byTypeRows, dailyRows, pathRows, recent] =
-    await Promise.all([
-      VisitLog.countDocuments({ createdAt: { $gte: sinceToday } }),
-      VisitLog.countDocuments({ createdAt: { $gte: since7 } }),
-      VisitLog.countDocuments({ createdAt: { $gte: since30 } }),
-      VisitLog.countDocuments(),
-      VisitLog.aggregate<{ _id: string; count: number }>([
-        { $match: { createdAt: { $gte: since30 } } },
-        { $group: { _id: "$visitorType", count: { $sum: 1 } } },
-      ]),
-      VisitLog.aggregate<{ _id: string; count: number }>([
-        { $match: { createdAt: { $gte: since30 } } },
-        {
-          $group: {
-            _id: {
+  const guest = { visitorType: "guest" };
+  const staff = { visitorType: "admin" };
+
+  const [
+    todayPV,
+    todayUV,
+    days7UV,
+    days30UV,
+    allPV,
+    allUV,
+    staffAll,
+    countRows,
+    uvRows,
+  ] = await Promise.all([
+    VisitLog.countDocuments({ ...guest, createdAt: { $gte: sinceToday } }),
+    VisitLog.distinct("visitorId", {
+      ...guest,
+      visitorId: { $ne: "" },
+      createdAt: { $gte: sinceToday },
+    }),
+    VisitLog.distinct("visitorId", {
+      ...guest,
+      visitorId: { $ne: "" },
+      createdAt: { $gte: since7 },
+    }),
+    VisitLog.distinct("visitorId", {
+      ...guest,
+      visitorId: { $ne: "" },
+      createdAt: { $gte: since30 },
+    }),
+    VisitLog.countDocuments(guest),
+    VisitLog.distinct("visitorId", { ...guest, visitorId: { $ne: "" } }),
+    VisitLog.countDocuments(staff),
+    VisitLog.aggregate<CountRow>([
+      { $match: { createdAt: { $gte: since30 } } },
+      {
+        $group: {
+          _id: {
+            day: {
               $dateToString: {
                 format: "%Y-%m-%d",
                 date: "$createdAt",
                 timezone: SEOUL,
               },
             },
-            count: { $sum: 1 },
+            type: "$visitorType",
+          },
+          count: { $sum: 1 },
+        },
+      },
+    ]),
+    VisitLog.aggregate<UvRow>([
+      {
+        $match: {
+          createdAt: { $gte: since30 },
+          visitorType: "guest",
+          visitorId: { $ne: "" },
+        },
+      },
+      {
+        $group: {
+          _id: {
+            day: {
+              $dateToString: {
+                format: "%Y-%m-%d",
+                date: "$createdAt",
+                timezone: SEOUL,
+              },
+            },
+            vid: "$visitorId",
           },
         },
-      ]),
-      VisitLog.aggregate<{ _id: string; count: number }>([
-        { $match: { createdAt: { $gte: since30 } } },
-        { $group: { _id: "$path", count: { $sum: 1 } } },
-        { $sort: { count: -1 } },
-        { $limit: 10 },
-      ]),
-      VisitLog.find({ createdAt: { $gte: since30 } })
-        .sort({ createdAt: -1 })
-        .limit(200)
-        .select("path visitorType username createdAt")
-        .lean(),
-    ]);
+      },
+      { $group: { _id: "$_id.day", uv: { $sum: 1 } } },
+    ]),
+  ]);
 
-  const byType = Object.fromEntries(byTypeRows.map((row) => [row._id, row.count]));
-  const dailyMap = new Map(dailyRows.map((row) => [row._id, row.count]));
-  const daily: { date: string; count: number }[] = [];
+  const pvMap = new Map<string, number>();
+  const staffMap = new Map<string, number>();
+  for (const row of countRows) {
+    (row._id.type === "admin" ? staffMap : pvMap).set(row._id.day, row.count);
+  }
+  const uvMap = new Map(uvRows.map((row) => [row._id, row.uv]));
+
+  const daily: {
+    date: string;
+    label: string;
+    uv: number;
+    pv: number;
+    staffPv: number;
+  }[] = [];
   for (let i = 29; i >= 0; i--) {
     const date = seoulDateKey(seoulStart(i));
-    daily.push({ date, count: dailyMap.get(date) || 0 });
+    daily.push({
+      date,
+      label: date.slice(5),
+      uv: uvMap.get(date) || 0,
+      pv: pvMap.get(date) || 0,
+      staffPv: staffMap.get(date) || 0,
+    });
   }
 
   return Response.json({
-    totals: { today, days7, days30, all },
-    byType: {
-      guest: byType.guest || 0,
-      admin: byType.admin || 0,
+    totals: {
+      todayUV: todayUV.length,
+      todayPV,
+      days7UV: days7UV.length,
+      days30UV: days30UV.length,
+      allPV,
+      allUV: allUV.length,
+      staffAll,
     },
     daily,
-    topPaths: pathRows.map((row) => ({ path: row._id || "/", count: row.count })),
-    recent,
   });
 }

@@ -6,7 +6,12 @@ import { jsonError } from "@/lib/utils";
 
 export async function POST(request: Request) {
   try {
-    const body = z.object({ path: z.string().min(1) }).parse(await request.json());
+    const body = z
+      .object({
+        path: z.string().min(1),
+        visitorId: z.string().max(64).optional(),
+      })
+      .parse(await request.json());
     const admin = await requireAdmin();
     const visitorType = admin ? "admin" : "guest";
 
@@ -14,6 +19,7 @@ export async function POST(request: Request) {
     await VisitLog.create({
       path: body.path,
       visitorType,
+      visitorId: body.visitorId || "",
       username: admin?.username || "",
       userAgent: request.headers.get("user-agent") || "",
     });
