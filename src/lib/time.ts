@@ -90,6 +90,19 @@ export function formatKstYearMonth(value?: Date | string | number | null) {
   }).format(date);
 }
 
+/** KST 기준 날짜 키 YYYY-MM-DD */
+export function kstDateKey(value?: Date | string | number | null) {
+  const parts = getKstParts(toDate(value) || new Date());
+  return `${parts.year}-${parts.month}-${parts.day}`;
+}
+
+/** KST 기준 연·월 (브라우저 시간대와 무관) */
+export function kstYearMonth(value?: Date | string | number | null) {
+  const date = toDate(value) || new Date();
+  const parts = getKstParts(date);
+  return { year: Number(parts.year), month: Number(parts.month) };
+}
+
 /** 오늘 날짜 키 (KST) YYYY-MM-DD */
 export function todayKstKey(date = new Date()) {
   const parts = getKstParts(date);
