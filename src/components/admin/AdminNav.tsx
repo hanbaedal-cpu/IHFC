@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useState } from "react";
 import { SITE_MANAGE_EXTRA_LINKS } from "@/lib/site-menu";
 import { SITE_MANAGE_LINKS } from "@/lib/sitemap";
 import { WORK_MANAGE_LINKS } from "@/lib/work-menu";
@@ -23,13 +22,6 @@ export function AdminNav() {
   const searchParams = useSearchParams();
   const slug = searchParams.get("slug");
   const router = useRouter();
-  const [role, setRole] = useState("");
-
-  useEffect(() => {
-    fetch("/api/auth/me")
-      .then((r) => r.json())
-      .then((data) => setRole(data?.session?.role || ""));
-  }, []);
 
   async function logout() {
     await fetch("/api/auth/logout", { method: "POST" });
@@ -90,14 +82,6 @@ export function AdminNav() {
             </Link>
           ))}
         </div>
-        {role === "supervisor" && (
-          <Link
-            href="/admin/supervisor"
-            className={pathname.startsWith("/admin/supervisor") ? "active" : undefined}
-          >
-            슈퍼바이저 통계
-          </Link>
-        )}
       </nav>
       <div className="admin-nav-foot">
         <Link href="/" target="_blank">

@@ -2456,6 +2456,70 @@ th {
   font-weight: 400;
 }
 
+/* 방문 통계 */
+.visit-cards {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
+}
+
+.visit-card {
+  margin: 0;
+  padding: 0.9rem 1rem;
+}
+
+.visit-card span {
+  display: block;
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+
+.visit-card strong {
+  display: block;
+  margin-top: 0.25rem;
+  font-size: 1.6rem;
+}
+
+.visit-split {
+  display: grid;
+  grid-template-columns: 16rem 1fr;
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
+}
+
+.visit-split .panel {
+  margin: 0;
+}
+
+.visit-bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.2rem;
+  height: 8rem;
+}
+
+.visit-bar {
+  flex: 1 1 0;
+  height: 100%;
+  display: flex;
+  align-items: flex-end;
+}
+
+.visit-bar span {
+  display: block;
+  width: 100%;
+  border-radius: 0.25rem 0.25rem 0 0;
+  background: #1a4335;
+}
+
+@media (max-width: 800px) {
+  .visit-cards,
+  .visit-split {
+    grid-template-columns: 1fr;
+  }
+}
+
 /* 상조팀장 목록 — 번호 열 / 선택된 번호의 행 표시 */
 .leader-table .leader-no {
   width: 3.5rem;
