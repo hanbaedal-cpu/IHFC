@@ -12,6 +12,8 @@ const hexColor = z
   .regex(/^#([0-9A-Fa-f]{6})$/)
   .or(z.literal(""));
 
+const backgroundColor = hexColor.or(z.literal("transparent"));
+
 export type CmsSlotStyle = {
   fontFamily?: FontFamily;
   fontSizePercent?: number;
@@ -29,7 +31,7 @@ export const cmsSlotStyleZod = z.object({
   fontFamily: z.enum(FONT_FAMILIES).optional(),
   fontSizePercent: z.number().min(50).max(200).optional(),
   textColor: hexColor.optional(),
-  backgroundColor: hexColor.optional(),
+  backgroundColor: backgroundColor.optional(),
   emphasis: z.boolean().optional(),
   heroMaskColor: hexColor.optional(),
   heroMaskOpacity: z.number().min(0).max(100).optional(),

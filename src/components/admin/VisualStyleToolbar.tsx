@@ -92,9 +92,18 @@ export function VisualStyleToolbar({
           <div className="visual-style-color-row">
             <ColorSlider
               id="vs-bg-color"
-              value={bgPicker}
+              value={bgPicker === "transparent" ? "" : bgPicker}
               onChange={(hex) => patch({ backgroundColor: hex })}
             />
+            <button
+              type="button"
+              className={`btn btn-ghost btn-sm${
+                value.backgroundColor === "transparent" ? " is-active" : ""
+              }`}
+              onClick={() => patch({ backgroundColor: "transparent" })}
+            >
+              투명
+            </button>
             <button
               type="button"
               className="btn btn-ghost btn-sm"

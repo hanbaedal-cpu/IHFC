@@ -2047,11 +2047,18 @@ th {
   height: 100%;
 }
 
-.cms-slot-hero-image-btn {
+.cms-slot-hero-actions {
   position: absolute;
   top: 0.75rem;
   right: 0.75rem;
   z-index: 3;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  justify-content: flex-end;
+}
+
+.cms-slot-hero-image-btn {
   padding: 0.45rem 0.8rem;
   border: 1px solid rgba(255, 255, 255, 0.7);
   border-radius: 999px;
@@ -2310,6 +2317,27 @@ th {
 
 .cms-slot-color {
   margin-top: 0.55rem;
+}
+
+.cms-slot-color-row {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.cms-slot-color-row .color-slider {
+  flex: 1;
+  min-width: 0;
+}
+
+.cms-slot-color-row .btn.is-active {
+  border-color: var(--green-700);
+  font-weight: 700;
+  color: var(--green-900);
+}
+
+.cms-slot-mask-jump {
+  margin-top: 0.65rem;
 }
 
 /* 하이브리드 색상 슬라이더: 무지개 막대 + 원형 핸들 + HEX + 정밀 스와치 */

@@ -13,6 +13,7 @@ export type CmsSlotDef = {
 /** 메인홈 CMS: 히어로 + 장례식장안내 영역 편집 (시설·이용안내·오시는길은 전용 패널) */
 export const HOME_CMS_SLOTS: CmsSlotDef[] = [
   { id: "heroImage", label: "배경 이미지", kind: "image", field: "heroImageUrl" },
+  { id: "heroMask", label: "히어로 그라데이션", kind: "style", styleKey: "heroMask" },
   { id: "aboutImage", label: "장례식장안내 사진", kind: "image", field: "aboutImageUrl" },
   { id: "aboutTitle", label: "장례식장안내 제목", kind: "text", field: "aboutTitle", multiline: true },
   { id: "aboutBody", label: "장례식장안내 본문", kind: "text", field: "aboutBody", multiline: true },
@@ -39,7 +40,6 @@ export const HOME_CMS_SLOTS: CmsSlotDef[] = [
   { id: "consultPhone", label: "연락처 입력 안내", kind: "text", field: "consultPhone" },
   { id: "consultSubmit", label: "상담 신청 버튼", kind: "text", field: "consultSubmit" },
   { id: "consultCard", label: "상담 카드 배경·스타일", kind: "style", styleKey: "consultCard" },
-  { id: "heroMask", label: "히어로 그라데이션", kind: "style", styleKey: "heroMask" },
   { id: "heroCopy", label: "텍스트 스타일", kind: "style", styleKey: "heroCopy" },
 ];
 

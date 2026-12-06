@@ -116,6 +116,15 @@ export function CmsSlotPanel({
           <p className="cms-slot-img-path" title={imageUrl}>
             {imageUrl || "(기본 이미지)"}
           </p>
+          {activeSlotId === "heroImage" && (
+            <button
+              type="button"
+              className="btn btn-ghost btn-sm cms-slot-mask-jump"
+              onClick={() => onSelectSlot("heroMask")}
+            >
+              히어로 그라데이션 편집 →
+            </button>
+          )}
           <GalleryPickerModal
             open={galleryOpen}
             onClose={() => setGalleryOpen(false)}
@@ -158,6 +167,10 @@ export function CmsSlotPanel({
 
       {showStyle && activeSlotId === "heroMask" && (
         <div className="cms-slot-mask">
+          <p className="cms-slot-hint">
+            히어로 배경 위 왼쪽→오른쪽 그라데이션입니다. 색·농도·투명 종료 위치를
+            조절하세요.
+          </p>
           <div className="cms-slot-mask-presets" role="group" aria-label="그라데이션 프리셋">
             <button
               type="button"
@@ -306,19 +319,36 @@ export function CmsSlotPanel({
           </div>
           <div className="field cms-slot-color">
             <label>배경색</label>
-            <ColorSlider
-              value={activeStyle.backgroundColor || ""}
-              onChange={(hex) =>
-                patchActiveStyle({ backgroundColor: hex })
-              }
-            />
-            <button
-              type="button"
-              className="btn btn-ghost btn-sm"
-              onClick={() => patchActiveStyle({ backgroundColor: "" })}
-            >
-              초기화
-            </button>
+            <div className="cms-slot-color-row">
+              <ColorSlider
+                value={
+                  activeStyle.backgroundColor === "transparent"
+                    ? ""
+                    : activeStyle.backgroundColor || ""
+                }
+                onChange={(hex) =>
+                  patchActiveStyle({ backgroundColor: hex })
+                }
+              />
+              <button
+                type="button"
+                className={`btn btn-ghost btn-sm${
+                  activeStyle.backgroundColor === "transparent" ? " is-active" : ""
+                }`}
+                onClick={() =>
+                  patchActiveStyle({ backgroundColor: "transparent" })
+                }
+              >
+                투명
+              </button>
+              <button
+                type="button"
+                className="btn btn-ghost btn-sm"
+                onClick={() => patchActiveStyle({ backgroundColor: "" })}
+              >
+                초기화
+              </button>
+            </div>
           </div>
         </>
       )}

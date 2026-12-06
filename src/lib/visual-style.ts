@@ -46,11 +46,13 @@ const hexColor = z
   .regex(/^#([0-9A-Fa-f]{6})$/)
   .or(z.literal(""));
 
+const backgroundColor = hexColor.or(z.literal("transparent"));
+
 export const visualStyleZodShape = {
   fontFamily: z.enum(FONT_FAMILIES).optional(),
   fontSize: z.enum(FONT_SIZES).optional(),
   textColor: hexColor.optional(),
-  backgroundColor: hexColor.optional(),
+  backgroundColor: backgroundColor.optional(),
   imageUrl: z.string().max(2000).optional(),
   emphasis: z.boolean().optional(),
   heroMaskColor: hexColor.optional(),
