@@ -1575,8 +1575,72 @@ export function parsePastFuneralTableHtml(
 }
 
 /**
- * 빈소 상세 폼(입실시간/입관시간/발인시간)에서 일정 추출.
- * 스크린샷: 무빈소1 · 입실 2026-12-04 10:00 · 입관 2026-12-05 15:00 · 발인 2026-12-06 08:30
+ * 지난상가 왼쪽 이름 목록 → 상세 URL.
+ * UI: 2026-11 (15) 아래 고인명 클릭 시 오른쪽에 입실·입관·발인 폼.
+ */
+export function parsePastFuneralSidebarLinks(
+  html: string,
+  year: number,
+  month: number
+): { url: string; name: string }[] {
+  const out: { url: string; name: string }[] = [];
+  const seen = new Set<string>();
+  const push = (href: string, nameRaw: string) => {
+    const name = cleanDeceasedName(nameRaw.replace(/^故\s*/u, ""));
+    if (!name || name.length < 2 || name.length > 20) return;
+    if (!/[가-힣]{2,}/.test(name)) return;
+    if (/검색|년도|월|일|로그인|현황|뷰어|공지|화장|지방/.test(name)) return;
+    const abs = absoluteFuneinUrl(href);
+    if (seen.has(abs)) return;
+    seen.add(abs);
+    out.push({ url: abs, name });
+  };
+
+  // /past/funeral/123/ · /past/funeral/?id= · sangga/ 등
+  const linkRe =
+    /<a[^>]+href=["']([^"']+)["'][^>]*>([\s\S]*?)<\/a>/gi;
+  let m: RegExpExecArray | null;
+  while ((m = linkRe.exec(html))) {
+    const href = m[1].trim();
+    const text = stripTags(m[2]).replace(/\s+/g, " ").trim();
+    if (!href || href.startsWith("#") || href.startsWith("javascript:")) continue;
+    const path = href.toLowerCase();
+    const looksPast =
+      /past\/funeral|past\/sangga|\/sangga\/|funeral\/\d+|id=\d+|pk=\d+|fid=\d+/i.test(
+        path
+      ) ||
+      (path.includes("past") && /funeral|sangga|detail/i.test(path));
+    if (!looksPast && !/^[가-힣·]{2,12}$/.test(text)) continue;
+    if (!looksPast) continue;
+    push(href, text);
+  }
+
+  // data-href / data-url / onclick location
+  const dataRe =
+    /data-(?:href|url|link)=["']([^"']+)["'][^>]*>?\s*([가-힣·]{2,12})/gi;
+  while ((m = dataRe.exec(html))) {
+    push(m[1], m[2]);
+  }
+
+  // 월 쿼리가 빠진 상대경로면 year/month 보강
+  return out.map((item) => {
+    if (/[?&]year=/.test(item.url) || /\/past\/funeral\/\d+\/?$/.test(item.url)) {
+      return item;
+    }
+    if (item.url.includes("/past/funeral")) {
+      const join = item.url.includes("?") ? "&" : "?";
+      return {
+        ...item,
+        url: `${item.url}${join}year=${year}&month=${month}`,
+      };
+    }
+    return item;
+  });
+}
+
+/**
+ * 빈소/지난상가 상세 폼(입실시간/입관시간/발인시간)에서 일정 추출.
+ * 스크린샷: 201호 · 손귀옥 · 입실 2026-11-28 19:30 · 입관 11-29 13:00 · 발인 11-30 12:00
  */
 export function parseManage2DetailForm(
   html: string,
@@ -1596,7 +1660,16 @@ export function parseManage2DetailForm(
   const deceasedName = cleanDeceasedName(nameFromInput);
   if (!deceasedName) return null;
 
+  const roomFromValue =
+    html.match(
+      /value=["'](무빈소\s*[123]|가족장|10[12]호|20[12]호)[^"']*["']/i
+    )?.[1] ||
+    html.match(
+      /(?:빈소|분향실|호실)[\s\S]{0,120}?value=["']([^"']+)["']/i
+    )?.[1] ||
+    "";
   const roomText =
+    roomFromValue ||
     plain.match(/^(무빈소\s*[123]|가족장|10[12]호|20[12]호)/m)?.[1] ||
     plain.match(/(무빈소\s*[123]|가족장|101호|102호|201호|202호)/)?.[1] ||
     hint?.shortRoom ||
@@ -1605,6 +1678,7 @@ export function parseManage2DetailForm(
     SHORT_ROOM_KEYS.find(
       (s) =>
         roomText.replace(/\s+/g, "") === s.replace(/\s+/g, "") ||
+        roomText.replace(/\s+/g, "").includes(s.replace(/\s+/g, "")) ||
         roomText.includes(s)
     ) || hint?.shortRoom;
   if (!shortRoom || !SHORT_TO_FULL[shortRoom]) return null;
@@ -1818,7 +1892,8 @@ export function parsePastFuneralHtml(
 }
 
 /**
- * 지난상가(월별)에서 종료 일정을 가져온다. MongoDB에는 없는 것만 추가할 용도.
+ * 지난상가(월별) → 왼쪽 이름 목록의 상세를 따라가 입실·입관·발인을 읽어
+ * MongoDB(Room, status=closed)에 넣을 목록을 만든다.
  */
 async function fetchPastRoomsFromManage2(
   now: Date,
@@ -1848,12 +1923,22 @@ async function fetchPastRoomsFromManage2(
 
   const found: FuneinViewerRoom[] = [];
   const seen = new Set<string>();
+  const seenDetail = new Set<string>();
   let pagesOk = 0;
+  let detailOk = 0;
+  // 강제: 넉넉히 / 일반: 월당 상세 한도
+  let detailBudgetLeft = force ? 120 : 48;
 
-  // 강제: 12개월 / 일반: 6개월(7~12월 구간 포함) — 타임아웃 방지
+  const absorb = (room: FuneinViewerRoom | null | undefined, detailUrl?: string) => {
+    if (!room) return false;
+    if (seen.has(room.funeinKey)) return false;
+    seen.add(room.funeinKey);
+    found.push(detailUrl ? { ...room, detailUrl } : room);
+    return true;
+  };
+
   // URL: https://www.funein.com/ichos/manage2/past/funeral/?year=2026&month=11
   const months = recentYearMonths(now, force ? 12 : 6);
-  // 사용자 확인 건수(2026): 7월5 · 8월14 · 9월15 · 10월19 · 11월15
   const expectedByMonth: Record<string, number> = {
     "2026-07": 5,
     "2026-08": 14,
@@ -1861,70 +1946,87 @@ async function fetchPastRoomsFromManage2(
     "2026-10": 19,
     "2026-11": 15,
   };
+
   for (const { year, month } of months) {
-    // 사용자가 지정한 형식만 사용 (후보 URL 난사 → 타임아웃 방지)
     const url = `${FUNEIN_ORIGIN}/ichos/manage2/past/funeral/?year=${year}&month=${month}`;
     const refDate = refDateForMonth(year, month);
+    const key = `${year}-${pad2(month)}`;
     let monthFound = 0;
-    const html = await fetchManage2Html(url, cookie);
-    if (html) {
-      pagesOk += 1;
-      const parsed = parsePastFuneralHtml(html, refDate);
-      for (const room of parsed) {
-        if (seen.has(room.funeinKey)) continue;
-        seen.add(room.funeinKey);
-        found.push(room);
-        monthFound += 1;
-      }
-      const key = `${year}-${pad2(month)}`;
-      const expected = expectedByMonth[key];
-      if (monthFound === 0) {
-        const hasBinso = /class=["']binso["']/i.test(html);
-        const hasTh = /<th[\s>]/i.test(html);
-        const hasBun = /분향실|고인명|입관일시/i.test(html);
-        const hasLogin = looksLikeLoginPage(html);
-        notes.push(
-          `${key}: 0건 (html ${html.length}B, binso=${hasBinso}, th=${hasTh}, bun=${hasBun}, login=${hasLogin}${expected != null ? `, 기대 ${expected}` : ""})`
-        );
-      } else if (expected != null && monthFound !== expected) {
-        notes.push(`${key}: ${monthFound}건 (기대 ${expected})`);
-      } else {
-        notes.push(`${key}: ${monthFound}건`);
-      }
-    } else {
-      notes.push(`${year}-${pad2(month)}: 페이지 읽기 실패`);
-    }
-  }
 
-  // 상세보기(입실시간·입관시간·발인시간 폼)로 입실 보강 — 예산 제한
-  let detailOk = 0;
-  const detailBudget = Math.min(found.length, force ? 60 : 24);
-  for (let i = 0; i < detailBudget; i++) {
-    const room = found[i];
-    if (!room?.detailUrl) continue;
-    const detailHtml = await fetchManage2Html(room.detailUrl, cookie);
-    if (!detailHtml) continue;
-    const detailed = parseManage2DetailForm(detailHtml, room.encoffinAt, {
-      shortRoom: room.shortRoom,
-      deceasedName: room.deceasedName,
-    });
-    if (detailed) {
-      found[i] = { ...room, ...detailed, detailUrl: room.detailUrl };
-      detailOk += 1;
+    const html = await fetchManage2Html(url, cookie);
+    if (!html) {
+      notes.push(`${key}: 페이지 읽기 실패`);
       continue;
     }
-    const schedule = extractScheduleFromHtml(detailHtml, room.encoffinAt);
-    if (schedule.startAt || schedule.encoffinAt || schedule.farewellAt) {
-      found[i] = {
-        ...applyManage2Schedule(room, schedule),
-        detailUrl: room.detailUrl,
-      };
+    pagesOk += 1;
+
+    // 1) 월 페이지에 이미 열린 상세폼(선택 중인 고인) 먼저 읽기
+    if (absorb(parseManage2DetailForm(html, refDate), url)) {
+      monthFound += 1;
       detailOk += 1;
     }
-  }
-  if (detailOk) notes.push(`상세폼 입실·입관·발인 보강: ${detailOk}건`);
 
-  // funeinKey 기준 중복 제거 (상세 보강 후)
+    // 2) 왼쪽 이름 목록 → 각 상세 URL 따라가기 (입실·입관·발인 폼)
+    const links = parsePastFuneralSidebarLinks(html, year, month);
+    for (const link of links) {
+      if (detailBudgetLeft <= 0) break;
+      if (seenDetail.has(link.url)) continue;
+      seenDetail.add(link.url);
+      detailBudgetLeft -= 1;
+      const detailHtml = await fetchManage2Html(link.url, cookie);
+      if (!detailHtml) continue;
+      const detailed = parseManage2DetailForm(detailHtml, refDate, {
+        deceasedName: link.name,
+      });
+      if (absorb(detailed, link.url)) {
+        monthFound += 1;
+        detailOk += 1;
+      }
+    }
+
+    // 3) 표/뷰어형 폴백 (링크가 거의 없을 때)
+    if (monthFound === 0 || (expectedByMonth[key] && monthFound < expectedByMonth[key])) {
+      for (const room of parsePastFuneralHtml(html, refDate)) {
+        if (!absorb(room, room.detailUrl)) continue;
+        monthFound += 1;
+        // 표에서 온 항목도 상세 URL이 있으면 입실 보강
+        if (room.detailUrl && detailBudgetLeft > 0 && !seenDetail.has(room.detailUrl)) {
+          seenDetail.add(room.detailUrl);
+          detailBudgetLeft -= 1;
+          const detailHtml = await fetchManage2Html(room.detailUrl, cookie);
+          if (detailHtml) {
+            const detailed = parseManage2DetailForm(detailHtml, room.encoffinAt, {
+              shortRoom: room.shortRoom,
+              deceasedName: room.deceasedName,
+            });
+            if (detailed) {
+              const idx = found.findIndex((r) => r.funeinKey === room.funeinKey);
+              if (idx >= 0) {
+                found[idx] = { ...found[idx], ...detailed, detailUrl: room.detailUrl };
+                detailOk += 1;
+              }
+            }
+          }
+        }
+      }
+    }
+
+    const expected = expectedByMonth[key];
+    if (monthFound === 0) {
+      notes.push(
+        `${key}: 0건 (links=${links.length}, html=${html.length}B, login=${looksLikeLoginPage(html)}${expected != null ? `, 기대 ${expected}` : ""})`
+      );
+    } else if (expected != null && monthFound !== expected) {
+      notes.push(
+        `${key}: ${monthFound}건 (기대 ${expected}, links=${links.length})`
+      );
+    } else {
+      notes.push(`${key}: ${monthFound}건 (links=${links.length})`);
+    }
+  }
+
+  if (detailOk) notes.push(`상세폼 입실·입관·발인: ${detailOk}건`);
+
   const unique = new Map<string, FuneinViewerRoom>();
   for (const room of found) {
     if (!room) continue;
@@ -1938,7 +2040,7 @@ async function fetchPastRoomsFromManage2(
     );
   } else if (rooms.length === 0) {
     notes.push(
-      "지난상가 HTML은 읽었으나 일정을 파싱하지 못했습니다. 표 구조가 바뀌었을 수 있습니다."
+      "지난상가 목록·상세폼을 파싱하지 못했습니다. 사이드바 링크 구조를 확인하세요."
     );
   }
 
