@@ -2,6 +2,9 @@ import { requireAdmin } from "@/lib/auth";
 import { syncRoomsFromFunein } from "@/lib/funein-sync";
 import { jsonError } from "@/lib/utils";
 
+/** 지난상가 월별 수집에 시간 필요 (Render) */
+export const maxDuration = 120;
+
 function authorized(request: Request) {
   const secret = process.env.CRON_SECRET?.trim() || process.env.FUNEIN_SYNC_SECRET?.trim();
   if (secret) {

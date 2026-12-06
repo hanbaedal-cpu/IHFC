@@ -96,6 +96,7 @@ export default function AdminRoomsPage() {
   const [rooms, setRooms] = useState<Room[]>([]);
   const [viewRoom, setViewRoom] = useState<StatusViewerRoom | null>(null);
   const [error, setError] = useState("");
+  const [syncNote, setSyncNote] = useState("");
   const [now, setNow] = useState(() => Date.now());
   const closeView = useCallback(() => setViewRoom(null), []);
 
@@ -105,10 +106,24 @@ export default function AdminRoomsPage() {
 
   async function load(force = false) {
     try {
-      await fetch(
+      const syncRes = await fetch(
         force ? "/api/rooms/funein-sync?force=1" : "/api/rooms/funein-sync",
         { method: "POST" }
       );
+      if (syncRes.ok) {
+        const sync = await syncRes.json();
+        const pastNotes = Array.isArray(sync.pastNotes) ? sync.pastNotes : [];
+        const monthLines = pastNotes.filter((n: string) =>
+          /^\d{4}-\d{2}:/.test(n)
+        );
+        if (typeof sync.pastFetched === "number" && monthLines.length) {
+          setSyncNote(
+            `지난상가 ${sync.pastFetched}건 · ${monthLines.slice(0, 4).join(" · ")}`
+          );
+        } else if (sync.errors?.length) {
+          setSyncNote(String(sync.errors[0]));
+        }
+      }
     } catch {
       /* 동기화 실패해도 기존 목록은 표시 */
     }
@@ -198,6 +213,7 @@ export default function AdminRoomsPage() {
         </div>
       </div>
       {error && <div className="msg err">{error}</div>}
+      {syncNote ? <div className="msg">{syncNote}</div> : null}
       {viewRoom ? (
         <StatusViewerModal
           room={viewRoom}
