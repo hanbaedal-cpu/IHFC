@@ -27,6 +27,39 @@ function occupancyStartMs(room: {
   return occupancyStartAt(room)?.getTime() ?? new Date(room.startAt).getTime();
 }
 
+function sameInstant(
+  a?: Date | string | null,
+  b?: Date | string | null
+) {
+  if (a == null || a === "" || b == null || b === "") return false;
+  const ta = new Date(a).getTime();
+  const tb = new Date(b).getTime();
+  return !Number.isNaN(ta) && !Number.isNaN(tb) && Math.abs(ta - tb) < 60_000;
+}
+
+/** 리스트·카드용: 입실=입관이면 한 줄만 표시 */
+function scheduleLines(room: {
+  startAt: string;
+  encoffinAt?: string;
+  farewellAt?: string;
+  endAt: string;
+}) {
+  const enter = room.startAt;
+  const encoffin = room.encoffinAt || room.startAt;
+  const farewell = room.farewellAt || room.endAt;
+  const enterSameEncoffin = sameInstant(enter, encoffin);
+  const lines: { label: string; value: string }[] = [];
+  if (!enterSameEncoffin) {
+    lines.push({ label: "입실", value: formatKstMonthDayTime(enter) });
+  }
+  lines.push({
+    label: enterSameEncoffin ? "입실·입관" : "입관",
+    value: formatKstMonthDayTime(encoffin),
+  });
+  lines.push({ label: "발인", value: formatKstMonthDayTime(farewell) });
+  return lines;
+}
+
 type Room = CalendarRoom & {
   hostName: string;
   burialPlace?: string;
@@ -787,12 +820,23 @@ export default function AdminRoomsPage() {
                   {ROOM_STATUS_LABEL[viewRoom.status] || viewRoom.status}
                 </span>
               </dd>
-              <dt>입실 일시</dt>
-              <dd>{formatKstDateTime(viewRoom.startAt)}</dd>
-              <dt>입관 일시</dt>
-              <dd>
-                {formatKstDateTime(viewRoom.encoffinAt || viewRoom.startAt)}
-              </dd>
+              {sameInstant(viewRoom.startAt, viewRoom.encoffinAt || viewRoom.startAt) ? (
+                <>
+                  <dt>입실·입관 일시</dt>
+                  <dd>
+                    {formatKstDateTime(viewRoom.encoffinAt || viewRoom.startAt)}
+                  </dd>
+                </>
+              ) : (
+                <>
+                  <dt>입실 일시</dt>
+                  <dd>{formatKstDateTime(viewRoom.startAt)}</dd>
+                  <dt>입관 일시</dt>
+                  <dd>
+                    {formatKstDateTime(viewRoom.encoffinAt || viewRoom.startAt)}
+                  </dd>
+                </>
+              )}
               <dt>발인 일시</dt>
               <dd>{formatKstDateTime(viewRoom.farewellAt || viewRoom.endAt)}</dd>
               <dt>고인명</dt>
@@ -863,22 +907,16 @@ export default function AdminRoomsPage() {
       <div className="room-board">
         {board.map(({ name, current, next }) => {
           const focus = current || next;
-          const enterAt = focus
-            ? formatKstMonthDayTime(occupancyStartAt(focus) || focus.startAt)
-            : "";
-          const encoffinAt = focus
-            ? formatKstMonthDayTime(focus.encoffinAt || focus.startAt)
-            : "";
-          const farewellAt = focus
-            ? formatKstMonthDayTime(focus.farewellAt || focus.endAt)
-            : "";
+          const lines = focus ? scheduleLines(focus) : [];
+          const farewellLabel =
+            lines.find((line) => line.label === "발인")?.value || "";
           return (
             <div
               key={name}
               className={`room-board-card ${current ? "busy" : "free"}`}
               title={
                 current
-                  ? `${name}은(는) 발인 일시(${farewellAt}) 전까지 사용 중입니다.`
+                  ? `${name}은(는) 발인 일시(${farewellLabel}) 전까지 사용 중입니다.`
                   : undefined
               }
             >
@@ -900,12 +938,17 @@ export default function AdminRoomsPage() {
                   {!current && next ? (
                     <div className="room-board-sub room-board-next-label">다음 일정</div>
                   ) : null}
-                  <div className="room-board-sub">입실 {enterAt}</div>
-                  <div className="room-board-sub">입관 {encoffinAt}</div>
-                  <div className="room-board-sub">발인 {farewellAt}</div>
+                  {lines.map((line) => (
+                    <div key={line.label} className="room-board-sub">
+                      {line.label} {line.value}
+                    </div>
+                  ))}
                   {current && next ? (
                     <div className="room-board-sub room-board-next-label">
-                      다음 입실 {formatKstMonthDayTime(next.startAt)}
+                      다음 입실{" "}
+                      {formatKstMonthDayTime(
+                        occupancyStartAt(next) || next.startAt
+                      )}
                     </div>
                   ) : null}
                 </div>
@@ -935,7 +978,7 @@ export default function AdminRoomsPage() {
             <tr>
               <th>빈소</th>
               <th>고인/상주</th>
-              <th>입실 / 입관 / 발인</th>
+              <th>일정</th>
               <th>관리</th>
             </tr>
           </thead>
@@ -954,11 +997,12 @@ export default function AdminRoomsPage() {
                   {room.deceasedName} · {room.hostName}
                 </td>
                 <td>
-                  {formatKstMonthDayTime(room.startAt)}
-                  <br />
-                  {formatKstMonthDayTime(room.encoffinAt || room.startAt)}
-                  <br />
-                  {formatKstMonthDayTime(room.farewellAt || room.endAt)}
+                  {scheduleLines(room).map((line, index) => (
+                    <span key={line.label}>
+                      {index > 0 ? <br /> : null}
+                      {line.label} {line.value}
+                    </span>
+                  ))}
                 </td>
                 <td>
                   <div className="inline-actions">
