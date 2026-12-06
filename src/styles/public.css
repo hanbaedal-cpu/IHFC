@@ -1747,6 +1747,10 @@
   display: none;
 }
 
+.fv-detail-label-mb {
+  display: none;
+}
+
 .fv-binso-cell {
   display: flex;
   flex-direction: column;
@@ -2098,19 +2102,19 @@
   }
 
   .fv-col-binso {
-    width: 30%;
+    width: 27%;
   }
 
   .fv-col-pics {
-    width: 17%;
+    width: 13%;
   }
 
   .fv-col-farewell {
-    width: 28%;
+    width: 32%;
   }
 
   .fv-col-action {
-    width: 25%;
+    width: 28%;
   }
 
   .fv-table .fv-th,
@@ -2140,10 +2144,29 @@
   .fv-table .fv-th.fv-jangji,
   .fv-table .fv-encoffin,
   .fv-table .fv-th.fv-encoffin {
+    visibility: collapse;
+    width: 0 !important;
+    max-width: 0;
+    padding: 0 !important;
+    border: 0 !important;
+    font-size: 0;
+    line-height: 0;
+  }
+
+  .fv-table .fv-th.fv-binso,
+  .fv-table .fv-th.fv-pics,
+  .fv-table .fv-th.fv-farewell,
+  .fv-table .fv-th.fv-action {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .fv-detail-label-desk {
     display: none;
-    width: 0;
-    padding: 0;
-    border: 0;
+  }
+
+  .fv-detail-label-mb {
+    display: inline;
   }
 
   .fv-binso-cell {
@@ -2202,14 +2225,17 @@
 
   .fv-detail-btn {
     display: inline-flex;
-    width: auto;
-    min-width: 4.25rem;
-    max-width: none;
-    min-height: 2.4rem;
-    padding: 0.48rem 0.55rem;
-    font-size: 0.74rem;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-width: 0;
+    max-width: 5.5rem;
+    margin-inline: auto;
+    min-height: 2.35rem;
+    padding: 0.42rem 0.35rem;
+    font-size: 0.72rem;
     border-radius: 0.4rem;
-    line-height: 1.25;
+    line-height: 1.2;
     white-space: nowrap;
   }
 

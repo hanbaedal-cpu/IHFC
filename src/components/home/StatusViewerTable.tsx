@@ -97,7 +97,10 @@ export function StatusViewerTable({
                     </>
                   ) : null}
                 </span>
-                <span className="fv-th-mb">{t(locale, "status.col.photo")}</span>
+                <span className="fv-th-mb">
+                  {t(locale, "status.col.photoShort") ||
+                    t(locale, "status.col.photo")}
+                </span>
               </th>
               <th scope="col" className="fv-th fv-family">
                 {t(locale, "status.col.family")}
@@ -112,7 +115,10 @@ export function StatusViewerTable({
                 {t(locale, "status.meta.farewell")}
               </th>
               <th scope="col" className="fv-th fv-action">
-                {t(locale, "status.detail")}
+                <span className="fv-th-desk">{t(locale, "status.detail")}</span>
+                <span className="fv-th-mb">
+                  {t(locale, "status.detailShort")}
+                </span>
               </th>
             </tr>
           </thead>
@@ -182,7 +188,12 @@ export function StatusViewerTable({
                       className="fv-detail-btn"
                       onClick={() => setSelected(room)}
                     >
-                      {t(locale, "status.detail")}
+                      <span className="fv-detail-label-desk">
+                        {t(locale, "status.detail")}
+                      </span>
+                      <span className="fv-detail-label-mb">
+                        {t(locale, "status.detailShort")}
+                      </span>
                     </button>
                   </td>
                 </tr>
