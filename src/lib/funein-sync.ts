@@ -341,34 +341,91 @@ function applyManage2Schedule(
     schedule.farewellAt && schedule.farewellAt >= encoffinAt
       ? schedule.farewellAt
       : room.farewellAt;
-  const startAt =
-    schedule.startAt && schedule.startAt <= encoffinAt
+  // 상세에서 입실을 못 읽어도 현황판(room.startAt) 값을 절대 추정치로 덮지 않는다.
+  const startCandidate =
+    (schedule.startAt && schedule.startAt.getTime() <= encoffinAt.getTime()
       ? schedule.startAt
-      : inferStartAtFromEncoffin(encoffinAt);
+      : null) ||
+    (room.startAt && room.startAt.getTime() <= encoffinAt.getTime()
+      ? room.startAt
+      : null);
+  const startAt = startCandidate || inferStartAtFromEncoffin(encoffinAt);
   return { ...room, startAt, encoffinAt, farewellAt };
 }
 
+/** input name/id 힌트로 시각 추출 (입실시간 필드 등) */
+function extractInputDateTime(
+  html: string,
+  hints: string[],
+  now: Date
+): Date | null {
+  for (const hint of hints) {
+    const re = new RegExp(
+      `<input[^>]*(?:name|id)=["'][^"']*${hint}[^"']*["'][^>]*>`,
+      "gi"
+    );
+    let m: RegExpExecArray | null;
+    while ((m = re.exec(html))) {
+      const tag = m[0];
+      const value =
+        tag.match(/value=["']([^"']+)["']/i)?.[1] ||
+        html.slice(m.index, m.index + 240).match(/value=["']([^"']+)["']/i)?.[1];
+      if (!value) continue;
+      const parsed = parseFlexibleDateTime(value, now);
+      if (parsed) return parsed;
+    }
+    // value가 name보다 앞에 있는 경우
+    const re2 = new RegExp(
+      `<input[^>]*value=["']([^"']+)["'][^>]*(?:name|id)=["'][^"']*${hint}[^"']*["'][^>]*>`,
+      "gi"
+    );
+    let m2: RegExpExecArray | null;
+    while ((m2 = re2.exec(html))) {
+      const parsed = parseFlexibleDateTime(m2[1], now);
+      if (parsed) return parsed;
+    }
+  }
+  return null;
+}
+
 function extractScheduleFromHtml(html: string, now: Date): Manage2Schedule {
-  return {
-    startAt: extractLabeledDateTime(
+  const startAt =
+    extractInputDateTime(
+      html,
+      ["입실시간", "입실일시", "ipsil", "enter_at", "enterAt", "start_at"],
+      now
+    ) ||
+    extractLabeledDateTime(
       html,
       ["입실시간", "입실일시", "입실 일시", "입실"],
       now,
       ["입관시간", "입관일시", "입관 일시", "입관", "발인시간", "발인일시", "발인"]
-    ),
-    encoffinAt: extractLabeledDateTime(
+    );
+  const encoffinAt =
+    extractInputDateTime(
+      html,
+      ["입관시간", "입관일시", "ipgwan", "encoffin", "coffin_at"],
+      now
+    ) ||
+    extractLabeledDateTime(
       html,
       ["입관시간", "입관일시", "입관 일시", "입관"],
       now,
       ["발인시간", "발인일시", "발인", "입실시간", "입실"]
-    ),
-    farewellAt: extractLabeledDateTime(
+    );
+  const farewellAt =
+    extractInputDateTime(
+      html,
+      ["발인시간", "발인일시", "balin", "farewell", "leave_at"],
+      now
+    ) ||
+    extractLabeledDateTime(
       html,
       ["발인시간", "발인일시", "발인 일시", "발인"],
       now,
       ["입실시간", "입실", "입관시간", "입관"]
-    ),
-  };
+    );
+  return { startAt, encoffinAt, farewellAt };
 }
 
 const BOARD_LABELED_TIME =
@@ -739,6 +796,15 @@ export async function fetchManage2BoardRooms(
     }
     const detail = extractScheduleFromHtml(detailHtml, now);
     let next = applyManage2Schedule(room, detail);
+    // 상세 입실이 입관과 같으면(오인) 현황판에서 읽은 입실을 유지
+    if (
+      room.startAt &&
+      next.encoffinAt &&
+      Math.abs(next.startAt.getTime() - next.encoffinAt.getTime()) < 60_000 &&
+      Math.abs(room.startAt.getTime() - next.encoffinAt.getTime()) >= 60_000
+    ) {
+      next = { ...next, startAt: room.startAt };
+    }
     const detailName =
       stripTags(detailHtml).match(/故\s*([가-힣A-Za-z·]{2,20})/)?.[1] ||
       room.deceasedName;
@@ -950,13 +1016,25 @@ export async function syncRoomsFromFunein(options?: {
       for (const item of items) {
         try {
           const status = deriveRoomStatus(item.startAt, item.farewellAt);
-          const existing = await Room.findOne({ funeinKey: item.funeinKey });
-          // 이미 있는 종료 기록은 달력 보존을 위해 절대 덮지 않음.
-          // 현황판에 아직 있는 진행 건만 현황판 시각·표시 정보로 갱신.
+          let existing = await Room.findOne({ funeinKey: item.funeinKey });
+          // 키가 바뀌었거나 예전에 입관=입실로 저장된 진행 건 → 같은 빈소 활성 일정에 입실 보정
+          if (!existing) {
+            existing = await Room.findOne({
+              source: "funein",
+              roomName: item.roomName,
+              status: { $ne: "closed" },
+              deceasedName: item.deceasedName,
+            });
+          }
+          if (!existing) {
+            existing = await Room.findOne({
+              source: "funein",
+              roomName: item.roomName,
+              status: { $ne: "closed" },
+            });
+          }
+          // 현황판에 보이는 일정은 입실·입관·발인을 현황판 기준으로 항상 맞춤
           if (existing) {
-            if (existing.status === "closed") {
-              continue;
-            }
             existing.roomName = item.roomName;
             existing.roomCode = item.roomName;
             existing.deceasedName = item.deceasedName;
@@ -971,6 +1049,7 @@ export async function syncRoomsFromFunein(options?: {
             existing.farewellAt = item.farewellAt;
             existing.status = status;
             existing.source = "funein";
+            existing.funeinKey = item.funeinKey;
             await existing.save();
             result.updated += 1;
             continue;
