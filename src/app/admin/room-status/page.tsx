@@ -71,27 +71,37 @@ export default function RoomStatusPage() {
   const closeView = useCallback(() => setViewRoom(null), []);
 
   useEffect(() => {
-    const first = setTimeout(() => {
-      const today = todayKstKey();
-      setFrom(today);
-      setTo(today);
-      setReady(true);
-      (async () => {
-        try {
-          await fetch("/api/rooms/funein-sync?force=1", { method: "POST" });
-        } catch {
-          /* 동기화 실패해도 목록은 표시 */
-        }
-        try {
-          const res = await fetch("/api/rooms?calendar=1");
-          const data = await res.json();
-          setRooms(data.items || []);
-        } catch {
-          setRooms([]);
-        }
-      })();
-    }, 0);
-    return () => clearTimeout(first);
+    let cancelled = false;
+    const today = todayKstKey();
+    setFrom(today);
+    setTo(today);
+    setReady(true);
+
+    async function tick(force = false) {
+      if (cancelled) return;
+      try {
+        await fetch(
+          force ? "/api/rooms/funein-sync?force=1" : "/api/rooms/funein-sync",
+          { method: "POST" }
+        );
+      } catch {
+        /* 동기화 실패해도 목록은 표시 */
+      }
+      try {
+        const res = await fetch("/api/rooms?calendar=1");
+        const data = await res.json();
+        if (!cancelled) setRooms(data.items || []);
+      } catch {
+        if (!cancelled) setRooms([]);
+      }
+    }
+
+    tick(true);
+    const timer = setInterval(() => tick(false), 5_000);
+    return () => {
+      cancelled = true;
+      clearInterval(timer);
+    };
   }, []);
 
   const roomChoices = useMemo(() => {

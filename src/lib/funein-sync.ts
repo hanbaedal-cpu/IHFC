@@ -66,7 +66,8 @@ export type FuneinViewerRoom = {
   funeinKey: string;
 };
 
-const MIN_SYNC_INTERVAL_MS = 2 * 60 * 1000;
+/** 현황판 폴링 간격(클라이언트 5초). 중복 스크래핑만 막는다. */
+const MIN_SYNC_INTERVAL_MS = 5_000;
 let lastSyncAt = 0;
 let syncing: Promise<FuneinSyncResult> | null = null;
 
@@ -373,67 +374,138 @@ function extractScheduleFromHtml(html: string, now: Date): Manage2Schedule {
 const BOARD_LABELED_TIME =
   "((?:\\d{4}[./-]\\d{1,2}[./-]\\d{1,2}|\\d{1,2}[/-]\\d{1,2})[ T]\\d{1,2}:\\d{2})";
 
+function escapeRegExp(value: string) {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+function cleanDeceasedName(raw: string) {
+  return stripTags(raw)
+    .replace(/^故\s*/u, "")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, 40);
+}
+
 /**
- * 현황판(manage2/) 카드 형식:
- * 101호 / 故 유근자 / 입실 12-06 16:00 / 입관 12-07 13:00 / 발인 12-08 06:40
+ * 현황판(manage2/) 카드 → 고인·입실·입관·발인 전체 목록.
+ * 예: 101호 / 故 유근자 / 입실 12-06 16:00 / 입관 12-07 13:00 / 발인 12-08 06:40
+ */
+export function parseManage2BoardRooms(
+  html: string,
+  now = new Date()
+): FuneinViewerRoom[] {
+  const plain = stripTags(html).replace(/\r/g, "");
+  const out: FuneinViewerRoom[] = [];
+  const seen = new Set<string>();
+
+  const pushRoom = (
+    shortRoom: string,
+    deceasedName: string,
+    startAt: Date | null,
+    encoffinAt: Date | null,
+    farewellAt: Date | null
+  ) => {
+    const roomName = SHORT_TO_FULL[shortRoom];
+    const name = cleanDeceasedName(deceasedName);
+    if (!roomName || !name || !encoffinAt || !farewellAt) return;
+    if (farewellAt.getTime() < encoffinAt.getTime()) return;
+    const start =
+      startAt && startAt.getTime() <= encoffinAt.getTime()
+        ? startAt
+        : inferStartAtFromEncoffin(encoffinAt);
+    const funeinKey = `${shortRoom}|${name}|${kstDateKey(encoffinAt)}`;
+    if (seen.has(funeinKey)) return;
+    seen.add(funeinKey);
+    out.push({
+      shortRoom,
+      roomName,
+      deceasedName: name,
+      hostName: "상주",
+      familyText: "",
+      burialPlace: "",
+      deceasedPhotoUrl: "",
+      startAt: start,
+      encoffinAt,
+      farewellAt,
+      funeinKey,
+    });
+  };
+
+  for (const shortRoom of Object.keys(SHORT_TO_FULL)) {
+    const roomId = FUNEIN_ROOM_PAGES[shortRoom]?.match(/\/room\/(\d+)\//)?.[1];
+    const shortRe = escapeRegExp(shortRoom);
+
+    // 1) 평문: 호실 + 故이름 + 입실/입관/발인
+    const labeledRe = new RegExp(
+      `${shortRe}[^\\n]{0,60}?故\\s*([가-힣A-Za-z·]{2,20})[\\s\\S]{0,500}?입실\\s*${BOARD_LABELED_TIME}[\\s\\S]{0,160}?입관\\s*${BOARD_LABELED_TIME}[\\s\\S]{0,160}?발인\\s*${BOARD_LABELED_TIME}`,
+      "gi"
+    );
+    let labeled: RegExpExecArray | null;
+    while ((labeled = labeledRe.exec(plain))) {
+      pushRoom(
+        shortRoom,
+        labeled[1],
+        parseFlexibleDateTime(labeled[2], now),
+        parseFlexibleDateTime(labeled[3], now),
+        parseFlexibleDateTime(labeled[4], now)
+      );
+    }
+
+    // 2) 호실 상세 링크 주변 HTML 카드
+    if (!roomId) continue;
+    const cardRe = new RegExp(
+      `href=["'][^"']*/room/${roomId}/["'][\\s\\S]{0,6000}`,
+      "gi"
+    );
+    let card: RegExpExecArray | null;
+    while ((card = cardRe.exec(html))) {
+      const chunk = card[0];
+      const chunkPlain = stripTags(chunk);
+      const nameMatch =
+        chunkPlain.match(/故\s*([가-힣A-Za-z·]{2,20})/) ||
+        chunk.match(/故\s*([가-힣A-Za-z·]{2,20})/);
+      if (!nameMatch) continue;
+      const fromHtml = extractScheduleFromHtml(chunk, now);
+      let startAt = fromHtml.startAt;
+      let encoffinAt = fromHtml.encoffinAt;
+      let farewellAt = fromHtml.farewellAt;
+      if (!startAt || !encoffinAt || !farewellAt) {
+        const times = [...chunk.matchAll(BOARD_TIME_RE)]
+          .map((m) => parseFlexibleDateTime(m[0], now))
+          .filter((d): d is Date => !!d);
+        if (times.length >= 3) {
+          startAt = startAt || times[0];
+          encoffinAt = encoffinAt || times[1];
+          farewellAt = farewellAt || times[2];
+        }
+      }
+      pushRoom(
+        shortRoom,
+        nameMatch[1],
+        startAt ?? null,
+        encoffinAt ?? null,
+        farewellAt ?? null
+      );
+    }
+  }
+
+  return out;
+}
+
+/**
+ * 현황판(manage2/) 카드 형식 — 호실별 시각만 (뷰어 보강용)
  */
 function parseManage2BoardSchedules(
   html: string,
   now: Date
 ): Map<string, Manage2Schedule> {
   const map = new Map<string, Manage2Schedule>();
-  const plain = stripTags(html);
-
-  for (const [shortRoom, url] of Object.entries(FUNEIN_ROOM_PAGES)) {
-    const roomId = url.match(/\/room\/(\d+)\//)?.[1];
-    let schedule: Manage2Schedule = {};
-
-    // 1) 텍스트 현황판: 「입실 … 입관 … 발인 …」 라벨 고정
-    const labeledRe = new RegExp(
-      `${shortRoom}[\\s\\S]{0,900}?입실\\s*${BOARD_LABELED_TIME}[\\s\\S]{0,160}?입관\\s*${BOARD_LABELED_TIME}[\\s\\S]{0,160}?발인\\s*${BOARD_LABELED_TIME}`,
-      "i"
-    );
-    const labeled = plain.match(labeledRe) || html.match(labeledRe);
-    if (labeled) {
-      schedule = {
-        startAt: parseFlexibleDateTime(labeled[1], now),
-        encoffinAt: parseFlexibleDateTime(labeled[2], now),
-        farewellAt: parseFlexibleDateTime(labeled[3], now),
-      };
-    }
-
-    // 2) 호실 링크/제목 주변 HTML 보강
-    if (!schedule.startAt || !schedule.encoffinAt || !schedule.farewellAt) {
-      const chunkRe = new RegExp(
-        `(?:href=["'][^"']*/room/${roomId}/["']|${shortRoom})[\\s\\S]{0,3500}`,
-        "i"
-      );
-      const chunk = html.match(chunkRe)?.[0] || "";
-      if (chunk) {
-        const fromHtml = extractScheduleFromHtml(chunk, now);
-        schedule = {
-          startAt: schedule.startAt || fromHtml.startAt,
-          encoffinAt: schedule.encoffinAt || fromHtml.encoffinAt,
-          farewellAt: schedule.farewellAt || fromHtml.farewellAt,
-        };
-        if (!schedule.startAt || !schedule.encoffinAt || !schedule.farewellAt) {
-          const times = [...chunk.matchAll(BOARD_TIME_RE)]
-            .map((m) => parseFlexibleDateTime(m[0], now))
-            .filter((d): d is Date => !!d);
-          if (times.length >= 3) {
-            schedule = {
-              startAt: schedule.startAt || times[0],
-              encoffinAt: schedule.encoffinAt || times[1],
-              farewellAt: schedule.farewellAt || times[2],
-            };
-          }
-        }
-      }
-    }
-
-    if (schedule.startAt || schedule.encoffinAt || schedule.farewellAt) {
-      map.set(shortRoom, schedule);
-    }
+  for (const room of parseManage2BoardRooms(html, now)) {
+    map.set(room.shortRoom, {
+      startAt: room.startAt,
+      encoffinAt: room.encoffinAt,
+      farewellAt: room.farewellAt,
+    });
   }
   return map;
 }
@@ -632,6 +704,95 @@ export async function fetchFuneinViewerRooms(
 }
 
 /**
+ * 현황판(manage2/)을 정본으로 읽는다. 사진·상주는 공개 뷰어로 보강.
+ */
+export async function fetchManage2BoardRooms(
+  now = new Date()
+): Promise<{ rooms: FuneinViewerRoom[]; authUsed: boolean }> {
+  if (!hasFuneinCredentials()) {
+    return { rooms: [], authUsed: false };
+  }
+  const cookie = await loginFuneinSession();
+  if (!cookie) return { rooms: [], authUsed: false };
+
+  const boardHtml = await fetchManage2Html(FUNEIN_MANAGE2_URL, cookie);
+  if (!boardHtml) {
+    throw new Error(
+      "funein 현황판을 가져오지 못했습니다. FUNEIN_USERNAME/PASSWORD·권한을 확인하세요."
+    );
+  }
+
+  let rooms = parseManage2BoardRooms(boardHtml, now);
+
+  // 빈소 상세에서 입실·입관·발인 보강
+  const enriched: FuneinViewerRoom[] = [];
+  for (const room of rooms) {
+    const detailUrl = FUNEIN_ROOM_PAGES[room.shortRoom];
+    if (!detailUrl) {
+      enriched.push(room);
+      continue;
+    }
+    const detailHtml = await fetchManage2Html(detailUrl, cookie);
+    if (!detailHtml) {
+      enriched.push(room);
+      continue;
+    }
+    const detail = extractScheduleFromHtml(detailHtml, now);
+    let next = applyManage2Schedule(room, detail);
+    const detailName =
+      stripTags(detailHtml).match(/故\s*([가-힣A-Za-z·]{2,20})/)?.[1] ||
+      room.deceasedName;
+    if (detailName && detailName !== room.deceasedName) {
+      next = {
+        ...next,
+        deceasedName: cleanDeceasedName(detailName),
+        funeinKey: `${room.shortRoom}|${cleanDeceasedName(detailName)}|${kstDateKey(next.encoffinAt)}`,
+      };
+    }
+    enriched.push(next);
+  }
+  rooms = enriched;
+
+  // 공개 뷰어로 영정·상주·장지 보강 (실패해도 현황판 일정은 유지)
+  try {
+    const res = await fetch(FUNEIN_VIEWER_URL, {
+      cache: "no-store",
+      headers: {
+        "User-Agent": FUNEIN_UA,
+        Accept: "text/html,application/xhtml+xml",
+        Cookie: cookie,
+        Referer: FUNEIN_MANAGE2_URL,
+      },
+    });
+    if (res.ok) {
+      const viewerRooms = parseFuneinViewerHtml(await res.text(), now);
+      rooms = rooms.map((room) => {
+        const match =
+          viewerRooms.find(
+            (v) =>
+              v.shortRoom === room.shortRoom &&
+              (v.deceasedName === room.deceasedName ||
+                v.deceasedName.includes(room.deceasedName) ||
+                room.deceasedName.includes(v.deceasedName))
+          ) || viewerRooms.find((v) => v.shortRoom === room.shortRoom);
+        if (!match) return room;
+        return {
+          ...room,
+          hostName: match.hostName || room.hostName,
+          familyText: match.familyText || room.familyText,
+          burialPlace: match.burialPlace || room.burialPlace,
+          deceasedPhotoUrl: match.deceasedPhotoUrl || room.deceasedPhotoUrl,
+        };
+      });
+    }
+  } catch {
+    /* 뷰어 보강 실패는 무시 */
+  }
+
+  return { rooms, authUsed: true };
+}
+
+/**
  * manage2 HTML에서 「지난」 관련 링크를 찾아 종료 빈소 행을 파싱한다.
  * 링크가 없거나 로그인 실패면 빈 배열.
  */
@@ -762,12 +923,25 @@ export async function syncRoomsFromFunein(options?: {
       errors: [],
     };
     try {
-      const { rooms: items, authUsed } = await fetchFuneinViewerRooms(new Date());
+      const syncNow = new Date();
+      // 현황판(manage2)을 정본으로 폴링. 실패·비어 있으면 공개 뷰어로 보조.
+      let items: FuneinViewerRoom[] = [];
+      let authUsed = false;
+      if (hasFuneinCredentials()) {
+        const board = await fetchManage2BoardRooms(syncNow);
+        items = board.rooms;
+        authUsed = board.authUsed;
+      }
+      if (items.length === 0) {
+        const viewer = await fetchFuneinViewerRooms(syncNow);
+        items = viewer.rooms;
+        authUsed = authUsed || viewer.authUsed;
+      }
       result.authUsed = authUsed;
       result.fetched = items.length;
       if (items.length === 0) {
         result.errors.push(
-          "funein 뷰어에서 빈소 행을 찾지 못했습니다. 계정·URL·HTML 구조 변경 여부를 확인하세요."
+          "funein 현황판/뷰어에서 빈소 일정을 찾지 못했습니다. 계정·URL·HTML 구조 변경 여부를 확인하세요."
         );
       }
       await connectDB();
@@ -777,14 +951,20 @@ export async function syncRoomsFromFunein(options?: {
         try {
           const status = deriveRoomStatus(item.startAt, item.farewellAt);
           const existing = await Room.findOne({ funeinKey: item.funeinKey });
+          // 이미 있는 종료 기록은 달력 보존을 위해 절대 덮지 않음.
+          // 현황판에 아직 있는 진행 건만 현황판 시각·표시 정보로 갱신.
           if (existing) {
+            if (existing.status === "closed") {
+              continue;
+            }
             existing.roomName = item.roomName;
             existing.roomCode = item.roomName;
             existing.deceasedName = item.deceasedName;
-            existing.hostName = item.hostName;
-            existing.burialPlace = item.burialPlace;
-            existing.deceasedPhotoUrl = item.deceasedPhotoUrl;
-            existing.familyText = item.familyText;
+            existing.hostName = item.hostName || existing.hostName;
+            existing.burialPlace = item.burialPlace || existing.burialPlace;
+            existing.deceasedPhotoUrl =
+              item.deceasedPhotoUrl || existing.deceasedPhotoUrl;
+            existing.familyText = item.familyText || existing.familyText;
             existing.startAt = item.startAt;
             existing.encoffinAt = item.encoffinAt;
             existing.endAt = item.farewellAt;
@@ -828,7 +1008,7 @@ export async function syncRoomsFromFunein(options?: {
         }
       }
 
-      // 뷰어에서 빠진 일정은 종료만 표시. 입실·입관·발인 시각은 달력 기록용으로 절대 덮지 않는다.
+      // 현황판에서 빠진 일정은 종료만 표시. 입실·입관·발인 시각은 달력용으로 유지.
       const stale = await Room.find({
         source: "funein",
         funeinKey: { $nin: keys },
@@ -840,7 +1020,7 @@ export async function syncRoomsFromFunein(options?: {
         result.closed += 1;
       }
 
-      // 예전에 발인을 지금으로 덮어 달력 구간이 뒤집힌 기록 복구
+      // 예전에 발인이 입실보다 앞당겨진 기록 복구
       const broken = await Room.find({
         source: "funein",
         status: "closed",
@@ -853,51 +1033,14 @@ export async function syncRoomsFromFunein(options?: {
         const farewell = (room.farewellAt || room.endAt) as Date | undefined;
         if (!start || !farewell || Number.isNaN(start.getTime())) continue;
         if (farewell.getTime() >= start.getTime()) continue;
-        const base = encoffin && !Number.isNaN(encoffin.getTime()) ? encoffin : start;
+        const base =
+          encoffin && !Number.isNaN(encoffin.getTime()) ? encoffin : start;
         const fixed = new Date(
           Math.max(base.getTime(), start.getTime()) + 12 * 60 * 60 * 1000
         );
         room.farewellAt = fixed;
         room.endAt = fixed;
         await room.save();
-      }
-
-      // manage2 「지난」 페이지가 있으면 종료 일정도 가져와 달력에 남긴다.
-      if (authUsed && hasFuneinCredentials()) {
-        try {
-          const past = await fetchPastRoomsFromManage2(new Date());
-          for (const item of past) {
-            const existing = await Room.findOne({ funeinKey: item.funeinKey });
-            if (existing) continue;
-            const credentials = generateGuestCredentials(item.roomName);
-            await Room.create({
-              roomName: item.roomName,
-              roomCode: item.roomName,
-              deceasedName: item.deceasedName,
-              hostName: item.hostName,
-              burialPlace: item.burialPlace,
-              deceasedPhotoUrl: item.deceasedPhotoUrl,
-              familyText: item.familyText,
-              startAt: item.startAt,
-              encoffinAt: item.encoffinAt,
-              endAt: item.farewellAt,
-              farewellAt: item.farewellAt,
-              status: "closed",
-              source: "funein",
-              funeinKey: item.funeinKey,
-              guestUsername: credentials.username,
-              guestPasswordHash: await hashPassword(credentials.password),
-              guestPasswordPlain: credentials.password,
-              allowPublicMemorial: false,
-              publicNote: "",
-            });
-            result.created += 1;
-          }
-        } catch (err) {
-          result.errors.push(
-            `지난상가: ${err instanceof Error ? err.message : "가져오기 실패"}`
-          );
-        }
       }
 
       lastSyncAt = Date.now();

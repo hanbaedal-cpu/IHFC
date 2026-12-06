@@ -111,13 +111,20 @@ export default function AdminRoomsPage() {
   }
 
   useEffect(() => {
-    const first = setTimeout(() => {
-      load().catch(() => setError("빈소 일정을 불러오지 못했습니다."));
+    let cancelled = false;
+    async function tick() {
+      if (cancelled) return;
       setNow(Date.now());
-    }, 0);
-    const timer = setInterval(() => setNow(Date.now()), 60_000);
+      try {
+        await load();
+      } catch {
+        if (!cancelled) setError("빈소 일정을 불러오지 못했습니다.");
+      }
+    }
+    tick();
+    const timer = setInterval(tick, 5_000);
     return () => {
-      clearTimeout(first);
+      cancelled = true;
       clearInterval(timer);
     };
   }, []);
@@ -169,8 +176,8 @@ export default function AdminRoomsPage() {
         </div>
       </div>
       <p style={{ color: "var(--muted)" }}>
-        빈소 일정은 페이지를 열 때 funein에서 자동으로 가져옵니다. 달력에는 지난 사용 기록도
-        보이며, 발인이 끝난 일정은 회색으로 표시됩니다. 여기서는 조회만 합니다.
+        funein 현황판을 5초마다 확인해, MongoDB에 없는 일정만 추가합니다. 달력에는 지난
+        사용 기록도 보이며 발인이 끝난 일정은 회색입니다. 여기서는 조회만 합니다.
       </p>
 
       {error && <div className="msg err">{error}</div>}
