@@ -1,8 +1,11 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
-import { createPortal } from "react-dom";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { CalendarBoard, type CalendarRoom } from "@/components/CalendarBoard";
+import {
+  StatusViewerModal,
+  type StatusViewerRoom,
+} from "@/components/home/StatusViewerModal";
 import {
   ROOM_OPTIONS,
   ROOM_STATUS_LABEL,
@@ -10,7 +13,7 @@ import {
   roomColor,
 } from "@/lib/rooms";
 import { occupancyStartAt } from "@/lib/room-schedule";
-import { formatKstDateTime, formatKstMonthDayTime } from "@/lib/time";
+import { formatKstMonthDayTime } from "@/lib/time";
 
 function occupancyStartMs(room: {
   startAt: string;
@@ -62,6 +65,22 @@ type Room = CalendarRoom & {
   familyText?: string;
 };
 
+function toViewerRoom(room: Room): StatusViewerRoom {
+  return {
+    id: room.id,
+    roomName: room.roomName,
+    deceasedName: room.deceasedName,
+    hostName: room.hostName,
+    burialPlace: room.burialPlace,
+    deceasedPhotoUrl: room.deceasedPhotoUrl,
+    familyText: room.familyText,
+    startAt: room.startAt,
+    encoffinAt: room.encoffinAt || room.startAt,
+    farewellAt: room.farewellAt || room.endAt,
+    endAt: room.endAt,
+  };
+}
+
 function RoomChip({ name }: { name: string }) {
   const c = roomColor(name);
   return (
@@ -75,9 +94,10 @@ function RoomChip({ name }: { name: string }) {
 
 export default function AdminRoomsPage() {
   const [rooms, setRooms] = useState<Room[]>([]);
-  const [viewRoom, setViewRoom] = useState<Room | null>(null);
+  const [viewRoom, setViewRoom] = useState<StatusViewerRoom | null>(null);
   const [error, setError] = useState("");
   const [now, setNow] = useState(() => Date.now());
+  const closeView = useCallback(() => setViewRoom(null), []);
 
   async function load() {
     try {
@@ -101,20 +121,6 @@ export default function AdminRoomsPage() {
       clearInterval(timer);
     };
   }, []);
-
-  useEffect(() => {
-    if (!viewRoom) return;
-    function onKey(e: KeyboardEvent) {
-      if (e.key === "Escape") setViewRoom(null);
-    }
-    window.addEventListener("keydown", onKey);
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    return () => {
-      window.removeEventListener("keydown", onKey);
-      document.body.style.overflow = prev;
-    };
-  }, [viewRoom]);
 
   const shown = useMemo(() => {
     const at = new Date(now);
@@ -147,95 +153,6 @@ export default function AdminRoomsPage() {
     });
   }, [shown, now]);
 
-  const viewModal = viewRoom
-    ? createPortal(
-        <div
-          className="admin-gallery-modal-backdrop"
-          role="presentation"
-          onClick={() => setViewRoom(null)}
-        >
-          <div
-            className="admin-gallery-modal room-modal"
-            role="dialog"
-            aria-modal="true"
-            aria-label="빈소 상세"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="admin-gallery-modal-title">
-              <h2>빈소 상세</h2>
-              <button
-                type="button"
-                className="btn btn-ghost btn-sm"
-                onClick={() => setViewRoom(null)}
-              >
-                닫기
-              </button>
-            </div>
-            <dl className="room-view-grid">
-              <dt>빈소</dt>
-              <dd>
-                <RoomChip name={viewRoom.roomName} /> {viewRoom.roomName}
-              </dd>
-              <dt>상태</dt>
-              <dd>
-                <span className={`badge ${viewRoom.status}`}>
-                  {ROOM_STATUS_LABEL[viewRoom.status] || viewRoom.status}
-                </span>
-              </dd>
-              {sameInstant(
-                viewRoom.startAt,
-                viewRoom.encoffinAt || viewRoom.startAt
-              ) ? (
-                <>
-                  <dt>입실·입관 일시</dt>
-                  <dd>
-                    {formatKstDateTime(viewRoom.encoffinAt || viewRoom.startAt)}
-                  </dd>
-                </>
-              ) : (
-                <>
-                  <dt>입실 일시</dt>
-                  <dd>{formatKstDateTime(viewRoom.startAt)}</dd>
-                  <dt>입관 일시</dt>
-                  <dd>
-                    {formatKstDateTime(viewRoom.encoffinAt || viewRoom.startAt)}
-                  </dd>
-                </>
-              )}
-              <dt>발인 일시</dt>
-              <dd>{formatKstDateTime(viewRoom.farewellAt || viewRoom.endAt)}</dd>
-              <dt>고인명</dt>
-              <dd>{viewRoom.deceasedName || "-"}</dd>
-              <dt>상주명</dt>
-              <dd>{viewRoom.hostName || "-"}</dd>
-              <dt>장지</dt>
-              <dd>{viewRoom.burialPlace || "-"}</dd>
-              <dt>유가족</dt>
-              <dd style={{ whiteSpace: "pre-line" }}>
-                {viewRoom.familyText || "-"}
-              </dd>
-              <dt>고인 사진</dt>
-              <dd>
-                {viewRoom.deceasedPhotoUrl ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
-                    src={viewRoom.deceasedPhotoUrl}
-                    alt=""
-                    style={{ width: 72, height: "auto" }}
-                  />
-                ) : (
-                  "-"
-                )}
-              </dd>
-              <dt>공개 메모</dt>
-              <dd>{viewRoom.publicNote || "-"}</dd>
-            </dl>
-          </div>
-        </div>,
-        document.body
-      )
-    : null;
-
   return (
     <div>
       <div className="admin-gallery-head">
@@ -249,7 +166,13 @@ export default function AdminRoomsPage() {
       </p>
 
       {error && <div className="msg err">{error}</div>}
-      {viewModal}
+      {viewRoom ? (
+        <StatusViewerModal
+          room={viewRoom}
+          locale="ko"
+          onClose={closeView}
+        />
+      ) : null}
 
       <div className="room-board">
         {board.map(({ name, current, next }) => {
@@ -258,14 +181,21 @@ export default function AdminRoomsPage() {
           const farewellLabel =
             lines.find((line) => line.label === "발인")?.value || "";
           return (
-            <div
+            <button
               key={name}
+              type="button"
               className={`room-board-card ${current ? "busy" : "free"}`}
+              disabled={!focus}
               title={
                 current
                   ? `${name}은(는) 발인 일시(${farewellLabel}) 전까지 사용 중입니다.`
-                  : undefined
+                  : focus
+                    ? `${name} 상세 보기`
+                    : undefined
               }
+              onClick={() => {
+                if (focus) setViewRoom(toViewerRoom(focus));
+              }}
             >
               <div className="room-board-name">
                 <RoomChip name={name} /> {name}
@@ -304,7 +234,7 @@ export default function AdminRoomsPage() {
               ) : (
                 <div className="room-board-sub">예정된 일정 없음</div>
               )}
-            </div>
+            </button>
           );
         })}
       </div>
@@ -320,7 +250,7 @@ export default function AdminRoomsPage() {
         </div>
         <CalendarBoard
           rooms={shown}
-          onSelect={(room) => setViewRoom(room as Room)}
+          onSelect={(room) => setViewRoom(toViewerRoom(room as Room))}
         />
       </div>
     </div>
