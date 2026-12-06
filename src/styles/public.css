@@ -2170,12 +2170,17 @@
   }
 
   .fv-binso-cell {
+    display: flex;
     flex-direction: column;
-    align-items: flex-start;
-    gap: 0.2rem;
+    align-items: center;
+    justify-content: center;
+    gap: 0.22rem;
+    width: 100%;
+    margin-inline: auto;
     max-width: 100%;
     white-space: normal;
     line-height: 1.32;
+    text-align: center;
   }
 
   .fv-binso-name {
@@ -2187,11 +2192,12 @@
     word-break: keep-all;
     font-size: 0.8rem;
     font-weight: 600;
+    text-align: center;
   }
 
   .fv-table td.fv-binso {
-    text-align: left;
-    padding-left: 0.55rem;
+    text-align: center;
+    padding-left: 0.35rem;
     padding-right: 0.35rem;
     vertical-align: middle;
   }
@@ -2201,11 +2207,13 @@
     font-size: 0.74rem;
     font-weight: 600;
     color: #276bc0;
+    text-align: center;
   }
 
   .fv-table .fv-th.fv-binso {
     white-space: nowrap;
     line-height: 1.35;
+    text-align: center;
   }
 
   .fv-table td.fv-pics {
