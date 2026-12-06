@@ -91,6 +91,8 @@ export type FuneinViewerRoom = {
   /** 발인 */
   farewellAt: Date;
   funeinKey: string;
+  /** 지난상가 상세보기 URL (입실 보강용) */
+  detailUrl?: string;
 };
 
 /** 현황판 폴링 간격(클라이언트 5초). 중복 스크래핑만 막는다. */
@@ -1184,6 +1186,24 @@ export function parsePastFuneralTableHtml(
     const deceasedPhotoUrl =
       photoHtml?.match(/<img[^>]+src=["']([^"']+)["']/i)?.[1]?.trim() || "";
 
+    // 상세보기 링크 (입실시간·입관시간·발인시간 폼)
+    let detailUrl = "";
+    for (const cell of cells) {
+      const href =
+        cell.match(
+          /href=["']([^"']*(?:funeral|room|detail|past|sangga|binso)[^"']*)["']/i
+        )?.[1] ||
+        cell.match(/href=["']([^"']+)["'][^>]*>\s*상세/i)?.[1] ||
+        cell.match(/href=["']([^"']+)["']/i)?.[1];
+      if (!href || href.startsWith("#") || href.startsWith("javascript:")) {
+        continue;
+      }
+      detailUrl = href.startsWith("http")
+        ? href
+        : `${FUNEIN_ORIGIN}${href.startsWith("/") ? "" : "/"}${href}`;
+      break;
+    }
+
     const startAt = inferStartAtFromEncoffin(encoffinAt);
     const shortCanon = canonicalShortRoom(shortRoom);
     const funeinKey = `${shortCanon}|${deceased}|${kstDateKey(encoffinAt)}`;
@@ -1201,10 +1221,102 @@ export function parsePastFuneralTableHtml(
       encoffinAt,
       farewellAt,
       funeinKey,
+      detailUrl: detailUrl || undefined,
     });
   }
 
   return out;
+}
+
+/**
+ * 빈소 상세 폼(입실시간/입관시간/발인시간)에서 일정 추출.
+ * 스크린샷: 무빈소1 · 입실 2026-12-04 10:00 · 입관 2026-12-05 15:00 · 발인 2026-12-06 08:30
+ */
+function parseManage2DetailForm(
+  html: string,
+  refDate: Date,
+  hint?: { shortRoom?: string; deceasedName?: string }
+): FuneinViewerRoom | null {
+  const schedule = extractScheduleFromHtml(html, refDate);
+  const plain = stripTags(html);
+
+  const nameFromInput =
+    html.match(
+      /고인이름[\s\S]{0,200}?value=["']([^"']+)["']/i
+    )?.[1] ||
+    plain.match(/고인이름\s*([가-힣A-Za-z·]{2,20})/)?.[1] ||
+    hint?.deceasedName ||
+    "";
+  const deceasedName = cleanDeceasedName(nameFromInput);
+  if (!deceasedName) return null;
+
+  const roomText =
+    plain.match(/^(무빈소\s*[123]|가족장|10[12]호|20[12]호)/m)?.[1] ||
+    plain.match(/(무빈소\s*[123]|가족장|101호|102호|201호|202호)/)?.[1] ||
+    hint?.shortRoom ||
+    "";
+  const shortRoom =
+    SHORT_ROOM_KEYS.find(
+      (s) =>
+        roomText.replace(/\s+/g, "") === s.replace(/\s+/g, "") ||
+        roomText.includes(s)
+    ) || hint?.shortRoom;
+  if (!shortRoom || !SHORT_TO_FULL[shortRoom]) return null;
+
+  let encoffinAt = schedule.encoffinAt || null;
+  let farewellAt = schedule.farewellAt || null;
+  let startAt = schedule.startAt || null;
+
+  // 폼 value 직접 보강
+  if (!startAt) {
+    startAt = extractInputDateTime(
+      html,
+      ["입실시간", "입실일시", "ipsil", "enter_at"],
+      refDate
+    );
+  }
+  if (!encoffinAt) {
+    encoffinAt = extractInputDateTime(
+      html,
+      ["입관시간", "입관일시", "ipgwan", "encoffin"],
+      refDate
+    );
+  }
+  if (!farewellAt) {
+    farewellAt = extractInputDateTime(
+      html,
+      ["발인시간", "발인일시", "balin", "farewell"],
+      refDate
+    );
+  }
+
+  if (!encoffinAt || !farewellAt) return null;
+  if (!startAt || startAt.getTime() > encoffinAt.getTime()) {
+    startAt = inferStartAtFromEncoffin(encoffinAt);
+  }
+
+  const burialPlace =
+    html.match(/1차장지[\s\S]{0,200}?value=["']([^"']+)["']/i)?.[1]?.trim() ||
+    plain.match(/1차장지\s*([^\n]{2,40})/)?.[1]?.trim() ||
+    "";
+  const photo =
+    html.match(/고인사진[\s\S]{0,400}?<img[^>]+src=["']([^"']+)["']/i)?.[1] ||
+    "";
+
+  const shortCanon = canonicalShortRoom(shortRoom);
+  return {
+    shortRoom: shortCanon,
+    roomName: SHORT_TO_FULL[shortRoom],
+    deceasedName,
+    hostName: "상주",
+    familyText: "",
+    burialPlace,
+    deceasedPhotoUrl: photo,
+    startAt,
+    encoffinAt,
+    farewellAt,
+    funeinKey: `${shortCanon}|${deceasedName}|${kstDateKey(encoffinAt)}`,
+  };
 }
 
 /**
@@ -1438,18 +1550,54 @@ async function fetchPastRoomsFromManage2(
     }
   }
 
+  // 상세보기(입실시간·입관시간·발인시간 폼)로 입실 등 보강
+  let detailOk = 0;
+  const detailBudget = Math.min(found.length, 80);
+  for (let i = 0; i < detailBudget; i++) {
+    const room = found[i];
+    if (!room?.detailUrl) continue;
+    const detailHtml = await fetchManage2Html(room.detailUrl, cookie);
+    if (!detailHtml) continue;
+    const detailed = parseManage2DetailForm(detailHtml, room.encoffinAt, {
+      shortRoom: room.shortRoom,
+      deceasedName: room.deceasedName,
+    });
+    if (detailed) {
+      found[i] = { ...room, ...detailed, detailUrl: room.detailUrl };
+      detailOk += 1;
+      continue;
+    }
+    const schedule = extractScheduleFromHtml(detailHtml, room.encoffinAt);
+    if (schedule.startAt || schedule.encoffinAt || schedule.farewellAt) {
+      found[i] = {
+        ...applyManage2Schedule(room, schedule),
+        detailUrl: room.detailUrl,
+      };
+      detailOk += 1;
+    }
+  }
+  if (detailOk) notes.push(`상세폼 입실·입관·발인 보강: ${detailOk}건`);
+
+  // funeinKey 기준 중복 제거 (상세 보강 후)
+  const unique = new Map<string, FuneinViewerRoom>();
+  for (const room of found) {
+    if (!room) continue;
+    unique.set(room.funeinKey, room);
+  }
+  const rooms = [...unique.values()];
+
   if (pagesOk === 0) {
     notes.push(
       "지난상가 페이지를 읽지 못했습니다. 로그인·권한·URL을 확인하세요."
     );
-  } else if (found.length === 0) {
+  } else if (rooms.length === 0) {
     notes.push(
       "지난상가 HTML은 읽었으나 일정을 파싱하지 못했습니다. 표 구조가 바뀌었을 수 있습니다."
     );
   }
 
   lastPastSyncAt = Date.now();
-  return { rooms: found, notes };
+  return { rooms, notes };
 }
 
 /** 공개/관리 화면 진입 시 호출. 짧은 간격이면 스킵. */
@@ -1639,7 +1787,22 @@ export async function syncRoomsFromFunein(options?: {
           }
           for (const item of past) {
             const existing = await Room.findOne({ funeinKey: item.funeinKey });
-            if (existing) continue;
+            if (existing) {
+              // 상세폼의 입실·입관·발인으로 보정 (달력에 맞게)
+              existing.startAt = item.startAt;
+              existing.encoffinAt = item.encoffinAt;
+              existing.endAt = item.farewellAt;
+              existing.farewellAt = item.farewellAt;
+              existing.status = "closed";
+              existing.burialPlace =
+                item.burialPlace || existing.burialPlace || "";
+              existing.deceasedPhotoUrl =
+                item.deceasedPhotoUrl || existing.deceasedPhotoUrl || "";
+              existing.hostName = item.hostName || existing.hostName;
+              await existing.save();
+              result.updated += 1;
+              continue;
+            }
             const credentials = generateGuestCredentials(item.roomName);
             await Room.create({
               roomName: item.roomName,
