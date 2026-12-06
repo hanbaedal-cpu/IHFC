@@ -1515,8 +1515,18 @@ th {
   font-weight: 700;
 }
 
-.cal-event.status-closed {
-  background: #ececec;
+.cal-event.status-closed,
+.cal-event.is-past {
+  background: #e5e5e5;
+  color: #757575;
+}
+
+.cal-event.status-closed .cal-event-room,
+.cal-event.is-past .cal-event-room,
+.cal-event.status-closed .cal-event-marks,
+.cal-event.is-past .cal-event-marks {
+  color: inherit;
+  opacity: 1;
 }
 
 .memorial-list article {

@@ -729,16 +729,19 @@ export async function syncRoomsFromFunein(options?: {
         }
       }
 
+      // 뷰어에서 빠진 일정은 종료 처리하되, 입실~발인 기록은 달력에 남긴다.
       const stale = await Room.find({
         source: "funein",
         funeinKey: { $nin: keys },
-        endAt: { $gt: new Date() },
+        status: { $ne: "closed" },
       });
-      const closeAt = new Date();
       for (const room of stale) {
-        room.endAt = closeAt;
-        room.farewellAt = closeAt;
+        const end = (room.farewellAt || room.endAt) as Date;
         room.status = "closed";
+        // 발인이 아직 미래면 점유 종료만 지금으로 맞추고, 달력용 발인 시각은 유지
+        if (end && end.getTime() > Date.now()) {
+          room.endAt = new Date();
+        }
         await room.save();
         result.closed += 1;
       }
