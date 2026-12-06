@@ -50,8 +50,9 @@ export async function POST(request: Request) {
           ok: true,
           ...result,
           notes: [
-            `가져오기 완료: ${result.upserted}건 반영` +
-              (result.skipped ? `, ${result.skipped}건 건너뜀` : ""),
+            `가져오기 완료: 신규 ${result.created}건, 갱신 ${result.updated}건` +
+              (result.skipped ? `, 건너뜀 ${result.skipped}건` : "") +
+              " (동일 funeral id는 중복 생성하지 않음)",
           ],
         });
       }

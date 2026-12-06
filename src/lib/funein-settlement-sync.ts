@@ -102,12 +102,24 @@ async function fetchSettlementMonth(
   return data as FuneinSettlementItem[];
 }
 
-/** funein API/브라우저에서 받은 상가별 정산 목록을 upsert */
+/**
+ * funein 상가별 정산 upsert.
+ * - funeinFuneralId 기준 갱신 (unique)
+ * - id가 없어도 같은 고인+호실+발인일 건이 있으면 신규 생성하지 않고 갱신
+ */
 export async function upsertFuneinSettlementItems(
   items: FuneinSettlementItem[]
 ) {
   await connectDB();
-  let upserted = 0;
+  // unique 인덱스 보장 (없으면 생성)
+  try {
+    await Settlement.syncIndexes();
+  } catch {
+    // 기존 중복 데이터가 있으면 syncIndexes가 실패할 수 있음 → 아래 로직으로 정리
+  }
+
+  let created = 0;
+  let updated = 0;
   let skipped = 0;
   const seen = new Set<string>();
 
@@ -144,6 +156,8 @@ export async function upsertFuneinSettlementItems(
     const discount = num(item.discount) + num(item.binso_discount_payment);
     const totalAmount = Math.max(0, subtotal - discount);
     const roomName = mapRoomName(roomShort);
+    const ym = yearMonthOf(farewellAt);
+    const farewellDay = kstDateKey(farewellAt);
 
     const room = await Room.findOne({
       deceasedName,
@@ -153,35 +167,75 @@ export async function upsertFuneinSettlementItems(
       .select("_id")
       .lean();
 
-    await Settlement.findOneAndUpdate(
-      { funeinFuneralId: funeralId },
-      {
-        $set: {
-          funeinFuneralId: funeralId,
-          serialNo: String(item.additional_etc1 || "").trim(),
-          deceasedName,
-          roomShort,
-          roomName,
-          farewellAt,
-          yearMonth: yearMonthOf(farewellAt),
-          hallAmount,
-          restaurantAmount,
-          storeAmount,
-          subtotal,
-          discount,
-          totalAmount,
-          cardAmount: num(item.card),
-          cashAmount: num(item.cash),
-          roomId: room?._id ?? null,
-          source: "funein",
-        },
-      },
-      { upsert: true, new: true }
-    );
-    upserted++;
+    const fields = {
+      funeinFuneralId: funeralId,
+      serialNo: String(item.additional_etc1 || "").trim(),
+      deceasedName,
+      roomShort,
+      roomName,
+      farewellAt,
+      yearMonth: ym,
+      hallAmount,
+      restaurantAmount,
+      storeAmount,
+      subtotal,
+      discount,
+      totalAmount,
+      cardAmount: num(item.card),
+      cashAmount: num(item.cash),
+      roomId: room?._id ?? null,
+      source: "funein" as const,
+    };
+
+    // 1) funeral id로 기존 건
+    let existing = await Settlement.findOne({ funeinFuneralId: funeralId });
+    // 2) 예전/수동 건: 같은 고인·호실·발인일
+    if (!existing) {
+      const dayStart = new Date(`${farewellDay}T00:00:00+09:00`);
+      const dayEnd = new Date(dayStart.getTime() + 24 * 60 * 60 * 1000);
+      existing = await Settlement.findOne({
+        deceasedName,
+        roomShort,
+        farewellAt: { $gte: dayStart, $lt: dayEnd },
+      });
+    }
+
+    if (existing) {
+      Object.assign(existing, fields);
+      await existing.save();
+      updated++;
+      continue;
+    }
+
+    try {
+      await Settlement.create(fields);
+      created++;
+    } catch (err: unknown) {
+      // unique 충돌이면 이미 있는 건 → 갱신으로 처리
+      const code =
+        err && typeof err === "object" && "code" in err
+          ? Number((err as { code?: number }).code)
+          : 0;
+      if (code === 11000) {
+        await Settlement.findOneAndUpdate(
+          { funeinFuneralId: funeralId },
+          { $set: fields },
+          { upsert: false }
+        );
+        updated++;
+      } else {
+        throw err;
+      }
+    }
   }
 
-  return { upserted, skipped };
+  return {
+    created,
+    updated,
+    skipped,
+    /** 하위 호환: 반영된 총 건수 */
+    upserted: created + updated,
+  };
 }
 
 export async function syncSettlementsFromFunein(opts?: {
@@ -248,13 +302,15 @@ export async function syncSettlementsFromFunein(opts?: {
     }
   }
 
-  const { upserted, skipped } = await upsertFuneinSettlementItems(collected);
+  const { created, updated, skipped, upserted } =
+    await upsertFuneinSettlementItems(collected);
   notes.push(
-    `동기화 완료: ${upserted}건 반영` +
-      (skipped ? `, ${skipped}건 건너뜀` : "")
+    `동기화 완료: 신규 ${created}건, 갱신 ${updated}건` +
+      (skipped ? `, 건너뜀 ${skipped}건` : "") +
+      " (기존 funeral id는 재저장하지 않고 덮어씁니다)"
   );
 
-  return { ok: true as const, upserted, skipped, notes };
+  return { ok: true as const, created, updated, upserted, skipped, notes };
 }
 
 export function serializeSettlement(doc: Record<string, unknown>) {

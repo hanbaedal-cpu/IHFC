@@ -148,7 +148,7 @@ export default function SettlementsPage() {
           <h1>정산 조회</h1>
           <p className="admin-gallery-lead">
             funein 주문관리 개인 정산(장례식장·식당·매점)을 DB에 저장해 월별·빈소별·기간별로
-            조회합니다. 발인일 기준입니다.
+            조회합니다. 발인일 기준이며, 동기화 시 같은 건은 중복 저장하지 않고 갱신합니다.
           </p>
         </div>
         <button

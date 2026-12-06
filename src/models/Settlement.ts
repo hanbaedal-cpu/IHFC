@@ -36,6 +36,8 @@ const SettlementSchema = new Schema(
 );
 
 SettlementSchema.index({ funeinFuneralId: 1 }, { unique: true });
+/** 고인+호실+발인월 조회·중복 점검용 */
+SettlementSchema.index({ deceasedName: 1, roomShort: 1, farewellAt: 1 });
 SettlementSchema.index({ farewellAt: 1 });
 SettlementSchema.index({ yearMonth: 1, roomName: 1 });
 SettlementSchema.index({ roomShort: 1, farewellAt: 1 });
