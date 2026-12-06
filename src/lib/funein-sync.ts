@@ -68,13 +68,73 @@ function canonicalShortRoom(shortRoom: string) {
   return shortRoom.replace(/\s+/g, "");
 }
 
-/** 사용자가 알려준 manage2 빈소 상세 URL (입실 시각 보강용) */
+/** 알려진 빈소 상세 URL (무빈소·가족장은 현황판 HTML에서 자동 수집) */
 const FUNEIN_ROOM_PAGES: Record<string, string> = {
   "101호": "https://www.funein.com/ichos/manage2/room/6295/",
   "102호": "https://www.funein.com/ichos/manage2/room/6297/",
   "201호": "https://www.funein.com/ichos/manage2/room/6299/",
   "202호": "https://www.funein.com/ichos/manage2/room/6301/",
 };
+
+function absoluteFuneinUrl(href: string) {
+  if (href.startsWith("http")) return href;
+  return `${FUNEIN_ORIGIN}${href.startsWith("/") ? "" : "/"}${href}`;
+}
+
+/** 현황판·사이드바에서 호실명 ↔ /room/{id}/ 링크를 수집 (무빈소·가족장 포함) */
+function discoverRoomPages(html: string): Record<string, string> {
+  const out: Record<string, string> = {};
+  const normalizeHref = (href: string) => {
+    const abs = absoluteFuneinUrl(href);
+    return abs.endsWith("/") ? abs : `${abs}/`;
+  };
+  const setPage = (short: string, href: string) => {
+    const canon = canonicalShortRoom(short);
+    if (!canon || out[canon]) return;
+    out[canon] = normalizeHref(href);
+  };
+
+  // <a href=".../room/123/">무빈소1</a> 또는 제목에 호실명이 들어간 링크만 신뢰
+  const anchorRe =
+    /<a[^>]+href=["']([^"']*\/room\/\d+\/?)["'][^>]*>([\s\S]*?)<\/a>/gi;
+  let anchor: RegExpExecArray | null;
+  while ((anchor = anchorRe.exec(html))) {
+    const text = stripTags(anchor[2]).replace(/\s+/g, "");
+    if (!text) continue;
+    const matched = SHORT_ROOM_KEYS.find((s) => {
+      const key = canonicalShortRoom(s);
+      return (
+        text === key ||
+        text.endsWith(key) ||
+        text.endsWith(`_${key}`) ||
+        text.includes(`_${key}`) ||
+        new RegExp(`(?:^|[^0-9가-힣])${escapeRegExp(key)}(?:$|[^0-9])`).test(
+          text
+        )
+      );
+    });
+    if (matched) setPage(matched, anchor[1]);
+  }
+
+  // title/aria-label 등에 호실명이 있는 경우
+  const titledRe =
+    /<a[^>]+href=["']([^"']*\/room\/\d+\/?)["'][^>]*(?:title|aria-label)=["']([^"']+)["'][^>]*>/gi;
+  let titled: RegExpExecArray | null;
+  while ((titled = titledRe.exec(html))) {
+    const text = stripTags(titled[2]).replace(/\s+/g, "");
+    const matched = SHORT_ROOM_KEYS.find((s) => {
+      const key = canonicalShortRoom(s);
+      return text === key || text.includes(key);
+    });
+    if (matched) setPage(matched, titled[1]);
+  }
+
+  return out;
+}
+
+function roomPagesFor(html?: string | null): Record<string, string> {
+  return { ...FUNEIN_ROOM_PAGES, ...(html ? discoverRoomPages(html) : {}) };
+}
 
 export type FuneinViewerRoom = {
   shortRoom: string;
@@ -503,6 +563,7 @@ export function parseManage2BoardRooms(
   const plain = stripTags(html).replace(/\r/g, "");
   const out: FuneinViewerRoom[] = [];
   const seen = new Set<string>();
+  const pages = roomPagesFor(html);
 
   const pushRoom = (
     shortRoom: string,
@@ -535,20 +596,31 @@ export function parseManage2BoardRooms(
       encoffinAt,
       farewellAt,
       funeinKey,
+      detailUrl: pages[shortCanon] || pages[shortRoom],
     });
   };
 
   for (const shortRoom of SHORT_ROOM_KEYS) {
-    const roomId = FUNEIN_ROOM_PAGES[shortRoom]?.match(/\/room\/(\d+)\//)?.[1];
+    const roomId = pages[shortRoom]?.match(/\/room\/(\d+)\//)?.[1];
     const shortRe = escapeRegExp(shortRoom);
 
-    // 1) 평문: 호실 + 故이름 + 입실/입관/발인
+    // 1) 평문: 호실 + 故이름 + 입실/입관/발인 (사이에 다른 호실명이 끼면 무시)
     const labeledRe = new RegExp(
       `${shortRe}[^\\n]{0,60}?故\\s*([가-힣A-Za-z·]{2,20})[\\s\\S]{0,500}?입실\\s*${BOARD_LABELED_TIME}[\\s\\S]{0,160}?입관\\s*${BOARD_LABELED_TIME}[\\s\\S]{0,160}?발인\\s*${BOARD_LABELED_TIME}`,
       "gi"
     );
     let labeled: RegExpExecArray | null;
     while ((labeled = labeledRe.exec(plain))) {
+      const between = labeled[0].slice(0, labeled[0].search(/故/));
+      const crossedOtherRoom = SHORT_ROOM_KEYS.some((other) => {
+        const otherCanon = canonicalShortRoom(other);
+        if (otherCanon === canonicalShortRoom(shortRoom)) return false;
+        return (
+          between.includes(otherCanon) ||
+          between.includes(other.replace(/\s+/g, ""))
+        );
+      });
+      if (crossedOtherRoom) continue;
       pushRoom(
         shortRoom,
         labeled[1],
@@ -558,26 +630,62 @@ export function parseManage2BoardRooms(
       );
     }
 
-    // 2) 호실 상세 링크 주변 HTML 카드
+    // 2) 호실 상세 링크 주변 HTML 카드 (해당 호실명이 카드 안에 있어야 함)
     if (!roomId) continue;
     const cardRe = new RegExp(
-      `href=["'][^"']*/room/${roomId}/["'][\\s\\S]{0,6000}`,
+      `href=["'][^"']*/room/${roomId}/["'][\\s\\S]{0,2500}`,
       "gi"
     );
     let card: RegExpExecArray | null;
     while ((card = cardRe.exec(html))) {
       const chunk = card[0];
-      const chunkPlain = stripTags(chunk);
+      const chunkPlain = stripTags(chunk).replace(/\s+/g, " ");
+      if (
+        !chunkPlain.includes(shortRoom) &&
+        !chunkPlain.includes(canonicalShortRoom(shortRoom))
+      ) {
+        continue;
+      }
+      // 다음 다른 호실 카드가 끼어 있으면 그 앞에서 끊기
+      let cut = chunk;
+      for (const other of SHORT_ROOM_KEYS) {
+        if (canonicalShortRoom(other) === canonicalShortRoom(shortRoom)) {
+          continue;
+        }
+        const otherId = pages[canonicalShortRoom(other)]?.match(
+          /\/room\/(\d+)\//
+        )?.[1];
+        if (!otherId || otherId === roomId) continue;
+        const otherAt = chunk.search(
+          new RegExp(`href=["'][^"']*/room/${otherId}/`, "i")
+        );
+        if (otherAt > 0) cut = cut.slice(0, otherAt);
+      }
+      const cutPlain = stripTags(cut);
       const nameMatch =
-        chunkPlain.match(/故\s*([가-힣A-Za-z·]{2,20})/) ||
-        chunk.match(/故\s*([가-힣A-Za-z·]{2,20})/);
+        cutPlain.match(/故\s*([가-힣A-Za-z·]{2,20})/) ||
+        cut.match(/故\s*([가-힣A-Za-z·]{2,20})/);
       if (!nameMatch) continue;
-      const fromHtml = extractScheduleFromHtml(chunk, now);
+      const roomLabel = canonicalShortRoom(shortRoom);
+      const roomAt = cutPlain.search(new RegExp(escapeRegExp(roomLabel), "i"));
+      const goAt = cutPlain.search(/故/);
+      if (roomAt < 0 || goAt < 0 || goAt < roomAt) continue;
+      const betweenRoomAndName = cutPlain.slice(roomAt + roomLabel.length, goAt);
+      if (
+        SHORT_ROOM_KEYS.some((other) => {
+          const otherCanon = canonicalShortRoom(other);
+          if (otherCanon === roomLabel) return false;
+          return betweenRoomAndName.includes(otherCanon);
+        })
+      ) {
+        continue;
+      }
+      const fromHtml = extractScheduleFromHtml(cut, now);
       let startAt = fromHtml.startAt;
       let encoffinAt = fromHtml.encoffinAt;
       let farewellAt = fromHtml.farewellAt;
       if (!startAt || !encoffinAt || !farewellAt) {
-        const times = [...chunk.matchAll(BOARD_TIME_RE)]
+        const times = [...cut.matchAll(BOARD_TIME_RE)]
           .map((m) => parseFlexibleDateTime(m[0], now))
           .filter((d): d is Date => !!d);
         if (times.length >= 3) {
@@ -661,6 +769,7 @@ async function enrichFromManage2(
   if (!cookie) return rooms;
 
   const boardHtml = await fetchManage2Html(FUNEIN_MANAGE2_URL, cookie);
+  const pages = roomPagesFor(boardHtml);
   const boardSchedules = boardHtml
     ? parseManage2BoardSchedules(boardHtml, now)
     : new Map<string, Manage2Schedule>();
@@ -669,7 +778,8 @@ async function enrichFromManage2(
   for (const room of rooms) {
     let next = room;
     const fromBoard = boardSchedules.get(room.shortRoom);
-    const detailUrl = FUNEIN_ROOM_PAGES[room.shortRoom];
+    const detailUrl =
+      room.detailUrl || pages[room.shortRoom] || FUNEIN_ROOM_PAGES[room.shortRoom];
     // 현황판을 정본으로 두고, 빈 값은 빈소 상세(입실시간 input)로 채운다.
     let detail: Manage2Schedule = {};
     if (detailUrl) {
@@ -681,6 +791,7 @@ async function enrichFromManage2(
       encoffinAt: fromBoard?.encoffinAt || detail.encoffinAt,
       farewellAt: fromBoard?.farewellAt || detail.farewellAt,
     });
+    if (detailUrl) next = { ...next, detailUrl };
 
     // 여전히 입실이 입관과 같으면 3일장 추정(최후 수단)
     if (Math.abs(next.startAt.getTime() - next.encoffinAt.getTime()) < 60_000) {
@@ -839,22 +950,38 @@ export async function fetchManage2BoardRooms(
   }
 
   let rooms = parseManage2BoardRooms(boardHtml, now);
+  const pages = roomPagesFor(boardHtml);
 
-  // 빈소 상세에서 입실·입관·발인 보강
+  // 빈소 상세(입실시간·입관시간·발인시간 폼)에서 보강 — 무빈소·가족장 포함
   const enriched: FuneinViewerRoom[] = [];
+  const seenShort = new Set<string>();
   for (const room of rooms) {
-    const detailUrl = FUNEIN_ROOM_PAGES[room.shortRoom];
+    const detailUrl =
+      room.detailUrl || pages[room.shortRoom] || FUNEIN_ROOM_PAGES[room.shortRoom];
     if (!detailUrl) {
       enriched.push(room);
+      seenShort.add(room.shortRoom);
       continue;
     }
     const detailHtml = await fetchManage2Html(detailUrl, cookie);
     if (!detailHtml) {
-      enriched.push(room);
+      enriched.push({ ...room, detailUrl });
+      seenShort.add(room.shortRoom);
       continue;
     }
-    const detail = extractScheduleFromHtml(detailHtml, now);
+    const fromForm = parseManage2DetailForm(detailHtml, now, {
+      shortRoom: room.shortRoom,
+      deceasedName: room.deceasedName,
+    });
+    const detail = fromForm
+      ? {
+          startAt: fromForm.startAt,
+          encoffinAt: fromForm.encoffinAt,
+          farewellAt: fromForm.farewellAt,
+        }
+      : extractScheduleFromHtml(detailHtml, now);
     let next = applyManage2Schedule(room, detail);
+    next = { ...next, detailUrl };
     // 상세 입실이 입관과 같으면(오인) 현황판에서 읽은 입실을 유지
     if (
       room.startAt &&
@@ -864,17 +991,30 @@ export async function fetchManage2BoardRooms(
     ) {
       next = { ...next, startAt: room.startAt };
     }
-    const detailName =
-      stripTags(detailHtml).match(/故\s*([가-힣A-Za-z·]{2,20})/)?.[1] ||
-      room.deceasedName;
-    if (detailName && detailName !== room.deceasedName) {
+    if (fromForm?.deceasedName) {
       next = {
         ...next,
-        deceasedName: cleanDeceasedName(detailName),
-        funeinKey: `${canonicalShortRoom(room.shortRoom)}|${cleanDeceasedName(detailName)}|${kstDateKey(next.encoffinAt)}`,
+        deceasedName: fromForm.deceasedName,
+        burialPlace: fromForm.burialPlace || next.burialPlace,
+        deceasedPhotoUrl: fromForm.deceasedPhotoUrl || next.deceasedPhotoUrl,
+        funeinKey: `${canonicalShortRoom(room.shortRoom)}|${fromForm.deceasedName}|${kstDateKey(next.encoffinAt)}`,
       };
     }
     enriched.push(next);
+    seenShort.add(room.shortRoom);
+  }
+
+  // 현황판 파싱에 빠진 호실(무빈소 등)도 상세폼에 고인이 있으면 수집
+  for (const [shortRoom, detailUrl] of Object.entries(pages)) {
+    if (seenShort.has(shortRoom) || seenShort.has(canonicalShortRoom(shortRoom))) {
+      continue;
+    }
+    const detailHtml = await fetchManage2Html(detailUrl, cookie);
+    if (!detailHtml) continue;
+    const detailed = parseManage2DetailForm(detailHtml, now, { shortRoom });
+    if (!detailed) continue;
+    enriched.push({ ...detailed, detailUrl });
+    seenShort.add(detailed.shortRoom);
   }
   rooms = enriched;
 
