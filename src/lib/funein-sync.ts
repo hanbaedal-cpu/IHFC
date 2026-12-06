@@ -136,6 +136,62 @@ function roomPagesFor(html?: string | null): Record<string, string> {
   return { ...FUNEIN_ROOM_PAGES, ...(html ? discoverRoomPages(html) : {}) };
 }
 
+const EXTRA_SHORT_ROOMS = ["무빈소1", "무빈소2", "무빈소3", "가족장"] as const;
+
+/**
+ * 현황판 링크에 없는 무빈소·가족장도 /room/{id}/ 를 열어
+ * 페이지 헤더(무빈소1 등)로 URL을 확정한다.
+ */
+async function resolveExtraRoomPages(
+  cookie: string,
+  boardHtml: string,
+  seed: Record<string, string>
+): Promise<Record<string, string>> {
+  const pages = { ...seed };
+  const missing = EXTRA_SHORT_ROOMS.filter((s) => !pages[s]);
+  if (!missing.length) return pages;
+
+  const idSet = new Set<string>();
+  for (const m of boardHtml.matchAll(/\/room\/(\d+)\//g)) {
+    idSet.add(m[1]);
+  }
+  for (const url of Object.values(FUNEIN_ROOM_PAGES)) {
+    const id = url.match(/\/room\/(\d+)\//)?.[1];
+    if (id) idSet.add(id);
+  }
+  // 101~202호(6295~6301) 다음 홀수 id 후보
+  for (let id = 6303; id <= 6325; id += 2) {
+    idSet.add(String(id));
+  }
+
+  const taken = new Set(
+    Object.values(pages).map((u) => u.match(/\/room\/(\d+)\//)?.[1] || "")
+  );
+
+  for (const id of idSet) {
+    if (!missing.length) break;
+    if (taken.has(id)) continue;
+    const url = `${FUNEIN_ORIGIN}/ichos/manage2/room/${id}/`;
+    const html = await fetchManage2Html(url, cookie);
+    if (!html || !/입실시간|고인이름|발인시간/i.test(html)) continue;
+    const head = stripTags(html).slice(0, 800).replace(/\s+/g, " ");
+    const hit = missing.find((short) => {
+      const key = short.replace(/\s+/g, "");
+      return (
+        head.includes(key) ||
+        new RegExp(`(?:^|[^0-9가-힣])${escapeRegExp(key)}(?:$|[^0-9])`).test(
+          head
+        )
+      );
+    });
+    if (!hit) continue;
+    pages[hit] = url;
+    taken.add(id);
+    missing.splice(missing.indexOf(hit), 1);
+  }
+  return pages;
+}
+
 export type FuneinViewerRoom = {
   shortRoom: string;
   roomName: (typeof ROOM_OPTIONS)[number];
@@ -950,7 +1006,11 @@ export async function fetchManage2BoardRooms(
   }
 
   let rooms = parseManage2BoardRooms(boardHtml, now);
-  const pages = roomPagesFor(boardHtml);
+  const pages = await resolveExtraRoomPages(
+    cookie,
+    boardHtml,
+    roomPagesFor(boardHtml)
+  );
 
   // 빈소 상세(입실시간·입관시간·발인시간 폼)에서 보강 — 무빈소·가족장 포함
   const enriched: FuneinViewerRoom[] = [];
@@ -1004,7 +1064,7 @@ export async function fetchManage2BoardRooms(
     seenShort.add(room.shortRoom);
   }
 
-  // 현황판 파싱에 빠진 호실(무빈소 등)도 상세폼에 고인이 있으면 수집
+  // 현황판 파싱에 빠진 호실(무빈소1 윤명호 등)도 상세폼에서 직접 수집
   for (const [shortRoom, detailUrl] of Object.entries(pages)) {
     if (seenShort.has(shortRoom) || seenShort.has(canonicalShortRoom(shortRoom))) {
       continue;
@@ -1381,7 +1441,7 @@ export function parsePastFuneralTableHtml(
  * 빈소 상세 폼(입실시간/입관시간/발인시간)에서 일정 추출.
  * 스크린샷: 무빈소1 · 입실 2026-12-04 10:00 · 입관 2026-12-05 15:00 · 발인 2026-12-06 08:30
  */
-function parseManage2DetailForm(
+export function parseManage2DetailForm(
   html: string,
   refDate: Date,
   hint?: { shortRoom?: string; deceasedName?: string }
