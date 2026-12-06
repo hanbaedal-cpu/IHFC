@@ -757,8 +757,13 @@ export default function AdminRoomsPage() {
                 if (!res.ok) {
                   setError(data.error || "funein 동기화에 실패했습니다.");
                 } else {
+                  const auth = data.authUsed ? " · 로그인사용" : "";
+                  const errs =
+                    Array.isArray(data.errors) && data.errors.length
+                      ? ` · 경고 ${data.errors[0]}`
+                      : "";
                   setMessage(
-                    `funein 동기화: 가져옴 ${data.fetched} · 신규 ${data.created} · 갱신 ${data.updated} · 종료 ${data.closed}`
+                    `funein 동기화: 가져옴 ${data.fetched} · 신규 ${data.created} · 갱신 ${data.updated} · 종료 ${data.closed}${auth}${errs}`
                   );
                 }
               } catch {
