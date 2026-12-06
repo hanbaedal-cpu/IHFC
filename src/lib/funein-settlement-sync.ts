@@ -102,6 +102,88 @@ async function fetchSettlementMonth(
   return data as FuneinSettlementItem[];
 }
 
+/** funein API/브라우저에서 받은 상가별 정산 목록을 upsert */
+export async function upsertFuneinSettlementItems(
+  items: FuneinSettlementItem[]
+) {
+  await connectDB();
+  let upserted = 0;
+  let skipped = 0;
+  const seen = new Set<string>();
+
+  for (const item of items) {
+    const funeralId = String(item.id ?? "").trim();
+    if (!funeralId || seen.has(funeralId)) {
+      skipped++;
+      continue;
+    }
+    seen.add(funeralId);
+
+    const leaveRaw = item.leave_at;
+    if (!leaveRaw) {
+      skipped++;
+      continue;
+    }
+    const farewellAt = new Date(leaveRaw);
+    if (Number.isNaN(farewellAt.getTime())) {
+      skipped++;
+      continue;
+    }
+
+    const deceasedName = String(item.funeral_name || "").trim();
+    const roomShort = String(item.room_name || "").trim() || "미지정";
+    if (!deceasedName) {
+      skipped++;
+      continue;
+    }
+
+    const hallAmount = num(item.cate_sum_1);
+    const restaurantAmount = num(item.cate_sum_2);
+    const storeAmount = num(item.cate_sum_3);
+    const subtotal = num(item.total_sum);
+    const discount = num(item.discount) + num(item.binso_discount_payment);
+    const totalAmount = Math.max(0, subtotal - discount);
+    const roomName = mapRoomName(roomShort);
+
+    const room = await Room.findOne({
+      deceasedName,
+      $or: [{ roomName }, { roomName: roomShort }],
+    })
+      .sort({ farewellAt: -1, endAt: -1 })
+      .select("_id")
+      .lean();
+
+    await Settlement.findOneAndUpdate(
+      { funeinFuneralId: funeralId },
+      {
+        $set: {
+          funeinFuneralId: funeralId,
+          serialNo: String(item.additional_etc1 || "").trim(),
+          deceasedName,
+          roomShort,
+          roomName,
+          farewellAt,
+          yearMonth: yearMonthOf(farewellAt),
+          hallAmount,
+          restaurantAmount,
+          storeAmount,
+          subtotal,
+          discount,
+          totalAmount,
+          cardAmount: num(item.card),
+          cashAmount: num(item.cash),
+          roomId: room?._id ?? null,
+          source: "funein",
+        },
+      },
+      { upsert: true, new: true }
+    );
+    upserted++;
+  }
+
+  return { upserted, skipped };
+}
+
 export async function syncSettlementsFromFunein(opts?: {
   /** 포함할 과거 개월 수 (현재 달 포함). 기본 6 */
   months?: number;
@@ -117,7 +199,21 @@ export async function syncSettlementsFromFunein(opts?: {
     };
   }
 
-  const cookie = await loginFuneinSession();
+  let cookie = "";
+  try {
+    cookie = await loginFuneinSession();
+  } catch (err) {
+    return {
+      ok: false as const,
+      upserted: 0,
+      skipped: 0,
+      notes: [
+        err instanceof Error
+          ? err.message
+          : "funein 로그인에 실패했습니다. 아이디/비밀번호를 확인하세요.",
+      ],
+    };
+  }
   if (!cookie) {
     return {
       ok: false as const,
@@ -127,15 +223,12 @@ export async function syncSettlementsFromFunein(opts?: {
     };
   }
 
-  await connectDB();
   const months = Math.max(1, Math.min(24, opts?.months ?? 6));
   const now = new Date();
   const { year: cy, month: cm } = kstYearMonth(now);
 
   const notes: string[] = [];
-  let upserted = 0;
-  let skipped = 0;
-  const seen = new Set<string>();
+  const collected: FuneinSettlementItem[] = [];
 
   for (let i = 0; i < months; i++) {
     let y = cy;
@@ -144,88 +237,18 @@ export async function syncSettlementsFromFunein(opts?: {
       m += 12;
       y -= 1;
     }
-    let items: FuneinSettlementItem[] = [];
     try {
-      items = await fetchSettlementMonth(cookie, y, m);
+      const items = await fetchSettlementMonth(cookie, y, m);
+      collected.push(...items);
+      notes.push(`${y}-${pad2(m)}: ${items.length}건`);
     } catch (err) {
       notes.push(
         `${y}-${pad2(m)}: ${err instanceof Error ? err.message : "조회 실패"}`
       );
-      continue;
-    }
-
-    for (const item of items) {
-      const funeralId = String(item.id ?? "").trim();
-      if (!funeralId || seen.has(funeralId)) {
-        skipped++;
-        continue;
-      }
-      seen.add(funeralId);
-
-      const leaveRaw = item.leave_at;
-      if (!leaveRaw) {
-        skipped++;
-        continue;
-      }
-      const farewellAt = new Date(leaveRaw);
-      if (Number.isNaN(farewellAt.getTime())) {
-        skipped++;
-        continue;
-      }
-
-      const deceasedName = String(item.funeral_name || "").trim();
-      const roomShort = String(item.room_name || "").trim() || "미지정";
-      if (!deceasedName) {
-        skipped++;
-        continue;
-      }
-
-      const hallAmount = num(item.cate_sum_1);
-      const restaurantAmount = num(item.cate_sum_2);
-      const storeAmount = num(item.cate_sum_3);
-      const subtotal = num(item.total_sum);
-      const discount =
-        num(item.discount) + num(item.binso_discount_payment);
-      const totalAmount = Math.max(0, subtotal - discount);
-      const roomName = mapRoomName(roomShort);
-
-      const room = await Room.findOne({
-        deceasedName,
-        $or: [{ roomName }, { roomName: roomShort }],
-      })
-        .sort({ farewellAt: -1, endAt: -1 })
-        .select("_id")
-        .lean();
-
-      await Settlement.findOneAndUpdate(
-        { funeinFuneralId: funeralId },
-        {
-          $set: {
-            funeinFuneralId: funeralId,
-            serialNo: String(item.additional_etc1 || "").trim(),
-            deceasedName,
-            roomShort,
-            roomName,
-            farewellAt,
-            yearMonth: yearMonthOf(farewellAt),
-            hallAmount,
-            restaurantAmount,
-            storeAmount,
-            subtotal,
-            discount,
-            totalAmount,
-            cardAmount: num(item.card),
-            cashAmount: num(item.cash),
-            roomId: room?._id ?? null,
-            source: "funein",
-          },
-        },
-        { upsert: true, new: true }
-      );
-      upserted++;
     }
   }
 
+  const { upserted, skipped } = await upsertFuneinSettlementItems(collected);
   notes.push(
     `동기화 완료: ${upserted}건 반영` +
       (skipped ? `, ${skipped}건 건너뜀` : "")

@@ -889,6 +889,14 @@ export function hasFuneinCredentials() {
   );
 }
 
+function looksLikeFuneinLoginHtml(html: string) {
+  return (
+    /name=["']password["']/i.test(html) &&
+    /name=["']username["']/i.test(html) &&
+    /csrfmiddlewaretoken/i.test(html)
+  );
+}
+
 /** Django 로그인 후 세션 쿠키 문자열. 계정 없으면 빈 문자열. */
 export async function loginFuneinSession(): Promise<string> {
   const username = process.env.FUNEIN_USERNAME?.trim();
@@ -902,20 +910,20 @@ export async function loginFuneinSession(): Promise<string> {
     headers: {
       "User-Agent": FUNEIN_UA,
       Accept: "text/html,application/xhtml+xml",
+      "Accept-Language": "ko-KR,ko;q=0.9,en;q=0.8",
     },
   });
   mergeSetCookie(jar, loginPage);
   const loginHtml = await loginPage.text();
   const csrf =
     loginHtml.match(/name="csrfmiddlewaretoken"\s+value="([^"]+)"/i)?.[1] ||
-    loginHtml.match(/value="([^"]+)"\s+name="csrfmiddlewaretoken"/i)?.[1];
+    loginHtml.match(/value="([^"]+)"\s+name="csrfmiddlewaretoken"/i)?.[1] ||
+    jar.get("csrftoken");
   if (!csrf) {
     throw new Error("funein 로그인 CSRF 토큰을 찾지 못했습니다.");
   }
-  const fingerprint =
-    loginHtml.match(/name="fingerprint"[^>]*value="([^"]+)"/i)?.[1] ||
-    loginHtml.match(/id="fingerprint"[^>]*value="([^"]+)"/i)?.[1] ||
-    crypto.randomUUID();
+  // 폼의 fingerprint는 비어 있는 경우가 많아, 브라우저와 같이 UUID를 넣는다.
+  const fingerprint = crypto.randomUUID().replace(/-/g, "");
 
   const body = new URLSearchParams({
     csrfmiddlewaretoken: csrf,
@@ -924,13 +932,14 @@ export async function loginFuneinSession(): Promise<string> {
     fingerprint,
   });
 
-  const post = await fetch(FUNEIN_LOGIN_URL, {
+  let post = await fetch(FUNEIN_LOGIN_URL, {
     method: "POST",
     cache: "no-store",
     redirect: "manual",
     headers: {
       "User-Agent": FUNEIN_UA,
       Accept: "text/html,application/xhtml+xml",
+      "Accept-Language": "ko-KR,ko;q=0.9,en;q=0.8",
       "Content-Type": "application/x-www-form-urlencoded",
       Origin: FUNEIN_ORIGIN,
       Referer: FUNEIN_LOGIN_URL,
@@ -940,14 +949,53 @@ export async function loginFuneinSession(): Promise<string> {
   });
   mergeSetCookie(jar, post);
 
-  // 로그인 성공 시 보통 302. 실패 시 200으로 로그인 폼이 다시 옴.
+  // 302/303이면 Location을 따라가며 세션 쿠키를 모은다.
+  let hops = 0;
+  while (
+    hops < 5 &&
+    (post.status === 301 ||
+      post.status === 302 ||
+      post.status === 303 ||
+      post.status === 307 ||
+      post.status === 308)
+  ) {
+    const loc = post.headers.get("location");
+    if (!loc) break;
+    const nextUrl = loc.startsWith("http")
+      ? loc
+      : `${FUNEIN_ORIGIN}${loc.startsWith("/") ? "" : "/"}${loc}`;
+    post = await fetch(nextUrl, {
+      cache: "no-store",
+      redirect: "manual",
+      headers: {
+        "User-Agent": FUNEIN_UA,
+        Accept: "text/html,application/xhtml+xml",
+        "Accept-Language": "ko-KR,ko;q=0.9,en;q=0.8",
+        Cookie: cookieHeader(jar),
+        Referer: FUNEIN_LOGIN_URL,
+      },
+    });
+    mergeSetCookie(jar, post);
+    hops++;
+  }
+
+  const hasSession = [...jar.keys()].some((k) =>
+    /sessionid|session/i.test(k)
+  );
+
   if (post.status === 200) {
-    const failedHtml = await post.text();
-    if (/name="password"|로그인|Login/i.test(failedHtml) && !/binso/i.test(failedHtml)) {
-      throw new Error("funein 로그인에 실패했습니다. 아이디/비밀번호를 확인하세요.");
+    const html = await post.text();
+    if (looksLikeFuneinLoginHtml(html) || !hasSession) {
+      throw new Error(
+        "funein 로그인에 실패했습니다. Render의 FUNEIN_USERNAME/PASSWORD를 확인하세요."
+      );
     }
   } else if (post.status >= 400) {
     throw new Error(`funein 로그인 응답 오류 (${post.status})`);
+  } else if (!hasSession) {
+    throw new Error(
+      "funein 로그인 세션 쿠키를 받지 못했습니다. FUNEIN_USERNAME/PASSWORD를 확인하세요."
+    );
   }
 
   return cookieHeader(jar);
