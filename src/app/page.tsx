@@ -4,7 +4,6 @@ import { getSiteSettings } from "@/models/SiteSettings";
 import { docToPlain, loadSiteSettingsForLocale } from "@/lib/i18n/load-content";
 import { Room } from "@/models/Room";
 import { isFarewellPassed, publicRoomQuery } from "@/lib/rooms";
-import { syncRoomsFromFunein } from "@/lib/funein-sync";
 import { formatKstDate } from "@/lib/time";
 import { ABOUT_IMAGE, HERO_IMAGE } from "@/lib/site-content";
 import {
@@ -78,9 +77,7 @@ function renderHeroSubtitle(text: string) {
 
 export default async function HomePage() {
   await connectDB();
-  await syncRoomsFromFunein().catch((err) => {
-    console.error("[funein-sync]", err);
-  });
+  // 홈 빈소현황은 MongoDB만 조회. funein→DB는 서버 1분 스케줄러가 담당.
   const locale = await getLocale();
   const settingsRaw = await getSiteSettings();
   const settings = await loadSiteSettingsForLocale(locale);

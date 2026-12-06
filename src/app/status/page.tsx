@@ -6,7 +6,6 @@ import {
 } from "@/lib/i18n/load-content";
 import { Room } from "@/models/Room";
 import { isFarewellPassed, publicRoomQuery } from "@/lib/rooms";
-import { syncRoomsFromFunein } from "@/lib/funein-sync";
 import { formatKstDate } from "@/lib/time";
 import { PublicShell } from "@/components/home/PublicShell";
 import { SiteFooter } from "@/components/home/SiteFooter";
@@ -23,10 +22,7 @@ export const dynamic = "force-dynamic";
 
 export default async function StatusPage() {
   await connectDB();
-  // 공개 뷰어 기준으로 빈소 DB를 맞춘 뒤 목록을 보여 준다.
-  await syncRoomsFromFunein().catch((err) => {
-    console.error("[funein-sync]", err);
-  });
+  // 빈소현황은 MongoDB만 조회. funein→DB는 서버 1분 스케줄러가 담당.
   const locale = await getLocale();
   const [settings, page, rooms] = await Promise.all([
     loadSiteSettingsForLocale(locale),
