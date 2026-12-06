@@ -1063,21 +1063,18 @@ export async function fetchManage2BoardRooms(
     roomPagesFor(boardHtml)
   );
 
-  // 빈소 상세(입실시간·입관시간·발인시간 폼)에서 보강 — 무빈소·가족장 포함
+  // 빈소 상세(입실시간·입관시간·발인시간 폼)에서 보강 — 현황판에 있는 호실만
   const enriched: FuneinViewerRoom[] = [];
-  const seenShort = new Set<string>();
   for (const room of rooms) {
     const detailUrl =
       room.detailUrl || pages[room.shortRoom] || FUNEIN_ROOM_PAGES[room.shortRoom];
     if (!detailUrl) {
       enriched.push(room);
-      seenShort.add(room.shortRoom);
       continue;
     }
     const detailHtml = await fetchManage2Html(detailUrl, cookie);
     if (!detailHtml) {
       enriched.push({ ...room, detailUrl });
-      seenShort.add(room.shortRoom);
       continue;
     }
     const fromForm = parseManage2DetailForm(detailHtml, now, {
@@ -1112,21 +1109,10 @@ export async function fetchManage2BoardRooms(
       };
     }
     enriched.push(next);
-    seenShort.add(room.shortRoom);
   }
 
-  // 현황판 파싱에 빠진 호실(무빈소1 윤명호 등)도 상세폼에서 직접 수집
-  for (const [shortRoom, detailUrl] of Object.entries(pages)) {
-    if (seenShort.has(shortRoom) || seenShort.has(canonicalShortRoom(shortRoom))) {
-      continue;
-    }
-    const detailHtml = await fetchManage2Html(detailUrl, cookie);
-    if (!detailHtml) continue;
-    const detailed = parseManage2DetailForm(detailHtml, now, { shortRoom });
-    if (!detailed) continue;
-    enriched.push({ ...detailed, detailUrl });
-    seenShort.add(detailed.shortRoom);
-  }
+  // 상세 폼만으로 호실을 추가하지 않는다.
+  // 빈 호실 상세에 남은 이전 상가 폼이 현황판에 없는 201호 등으로 노출되던 문제를 막는다.
   rooms = enriched;
 
   // 공개 뷰어로 영정·상주·장지 보강 (실패해도 현황판 일정은 유지)
@@ -2624,16 +2610,19 @@ export async function syncRoomsFromFunein(options?: {
         }
       }
 
-      // 현황판에서 빠진 일정은 종료만 표시. 입실·입관·발인 시각은 달력용으로 유지.
-      const stale = await Room.find({
-        source: "funein",
-        funeinKey: { $nin: keys },
-        status: { $ne: "closed" },
-      });
-      for (const room of stale) {
-        room.status = "closed";
-        await room.save();
-        result.closed += 1;
+      // 현황판에서 빠진 일정은 종료. 입실·입관·발인 시각은 달력용으로 유지.
+      // 조회 결과가 비면(로그인/파싱 실패) 전체를 closed 처리하지 않는다.
+      if (items.length > 0) {
+        const stale = await Room.find({
+          source: "funein",
+          funeinKey: { $nin: keys },
+          status: { $ne: "closed" },
+        });
+        for (const room of stale) {
+          room.status = "closed";
+          await room.save();
+          result.closed += 1;
+        }
       }
 
       // 예전에 발인이 입실보다 앞당겨진 기록 복구

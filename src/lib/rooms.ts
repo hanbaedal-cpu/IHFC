@@ -121,18 +121,28 @@ export function isFarewellPassed(
 
 /**
  * 공개 화면용 조회 조건.
- * 발인 일시 후 48시간이 지나지 않은 빈소.
- * 상태는 시각으로 계산하므로 저장값으로 거르지 않는다.
- * 발인이 지난 건은 목록에 회색으로 남기고, 48시간 뒤에 빠진다.
- * 발인 일시가 없는 옛 데이터는 endAt 기준.
+ * - 발인 후 48시간 이내만 노출 (발인 없으면 endAt 기준)
+ * - 현황판에서 빠져 closed 된 건은 발인 전이라도 숨김
+ * - 발인이 지난 closed 건만 48시간 동안 회색으로 남김
  * (비교는 절대 시각이고, 입력·표시의 시간 계산은 KST(Asia/Seoul)이다.)
  */
 export function publicRoomQuery(now = new Date()) {
   const cutoff = new Date(now.getTime() - PUBLIC_ROOM_HOLD_MS);
   return {
-    $or: [
-      { farewellAt: { $gt: cutoff } },
-      { farewellAt: null, endAt: { $gt: cutoff } },
+    $and: [
+      {
+        $or: [
+          { farewellAt: { $gt: cutoff } },
+          { farewellAt: null, endAt: { $gt: cutoff } },
+        ],
+      },
+      {
+        $or: [
+          { status: { $ne: "closed" } },
+          { farewellAt: { $lte: now, $gt: cutoff } },
+          { farewellAt: null, endAt: { $lte: now, $gt: cutoff } },
+        ],
+      },
     ],
   };
 }
