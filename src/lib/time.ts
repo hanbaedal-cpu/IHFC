@@ -63,6 +63,16 @@ export function formatKstMonthDayTime(
   }).format(date);
 }
 
+/** 예: 12/07 13:00 (funein 빈소현황 디스플레이와 동일) */
+export function formatKstSlashDateTime(
+  value?: Date | string | number | null
+) {
+  const date = toDate(value);
+  if (!date) return "";
+  const parts = getKstParts(date);
+  return `${parts.month}/${parts.day} ${parts.hour}:${parts.minute}`;
+}
+
 /** 예: 2026. 11. 19. 오후 3:30:00 → ko-KR 기본 스타일 + KST */
 export function formatKstDateTime(value?: Date | string | number | null) {
   const date = toDate(value);

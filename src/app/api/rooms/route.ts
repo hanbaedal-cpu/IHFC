@@ -17,6 +17,8 @@ const createSchema = z.object({
   farewellAt: z.string().optional(),
   status: z.enum(["reserved", "preparing", "active", "closed"]).optional(),
   publicNote: z.string().optional(),
+  deceasedPhotoUrl: z.string().optional(),
+  familyText: z.string().optional(),
 });
 
 function isKnownRoom(name: string) {
@@ -58,6 +60,8 @@ function serializeRoom(room: Record<string, unknown>) {
     hostName: room.hostName,
     hostNameMasked: `상주 ${maskName(String(room.hostName || ""))}`,
     burialPlace: room.burialPlace,
+    deceasedPhotoUrl: room.deceasedPhotoUrl || "",
+    familyText: room.familyText || "",
     startAt: room.startAt,
     endAt: room.farewellAt || room.endAt,
     farewellAt: room.farewellAt || room.endAt,
@@ -132,6 +136,8 @@ export async function POST(request: Request) {
       deceasedName: body.deceasedName,
       hostName: body.hostName,
       burialPlace: body.burialPlace || "",
+      deceasedPhotoUrl: body.deceasedPhotoUrl || "",
+      familyText: body.familyText || "",
       publicNote: body.publicNote || "",
       startAt,
       endAt,
@@ -208,6 +214,10 @@ export async function PATCH(request: Request) {
     if (body.deceasedName !== undefined) room.deceasedName = body.deceasedName;
     if (body.hostName !== undefined) room.hostName = body.hostName;
     if (body.burialPlace !== undefined) room.burialPlace = body.burialPlace;
+    if (body.deceasedPhotoUrl !== undefined) {
+      room.deceasedPhotoUrl = body.deceasedPhotoUrl;
+    }
+    if (body.familyText !== undefined) room.familyText = body.familyText;
     if (body.publicNote !== undefined) room.publicNote = body.publicNote;
     room.startAt = nextStart;
     room.endAt = nextEnd;

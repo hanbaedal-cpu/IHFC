@@ -6,15 +6,16 @@ import {
 } from "@/lib/i18n/load-content";
 import { Room } from "@/models/Room";
 import { isFarewellPassed, publicRoomQuery } from "@/lib/rooms";
-import { maskName } from "@/lib/utils";
-import { formatKstDate, formatKstMonthDayTime } from "@/lib/time";
+import { formatKstDate } from "@/lib/time";
 import { PublicShell } from "@/components/home/PublicShell";
 import { SiteFooter } from "@/components/home/SiteFooter";
+import {
+  StatusViewerTable,
+  type StatusViewerRoom,
+} from "@/components/home/StatusViewerTable";
 import { getLocale } from "@/lib/i18n/locale";
 import { t } from "@/lib/i18n/dictionaries";
-import {
-  localizePlain,
-} from "@/lib/i18n/content";
+import { localizePlain } from "@/lib/i18n/content";
 import { pageSlotInlineStyle, pageTextBlockStyle } from "@/lib/page-visual";
 
 export const dynamic = "force-dynamic";
@@ -35,6 +36,20 @@ export default async function StatusPage() {
   const textStyle = pageTextBlockStyle(pageRecord);
   const titleStyle = pageSlotInlineStyle(pageRecord, "title");
   const bodyStyle = pageSlotInlineStyle(pageRecord, "body");
+
+  const viewerRooms: StatusViewerRoom[] = rooms.map((room, index) => ({
+    id: String(room._id),
+    roomName: room.roomName,
+    deceasedName: room.deceasedName,
+    hostName: room.hostName,
+    burialPlace: burialPlaces[index] || "",
+    deceasedPhotoUrl: room.deceasedPhotoUrl || "",
+    familyText: room.familyText || "",
+    startAt: room.startAt,
+    farewellAt: room.farewellAt || room.endAt,
+    endAt: room.endAt,
+    isPast: isFarewellPassed(room.farewellAt, room.endAt),
+  }));
 
   return (
     <main>
@@ -57,48 +72,11 @@ export default async function StatusPage() {
                 {formatKstDate(new Date(), locale)} {t(locale, "status.asOf")}
               </p>
             </div>
-            <div className="rd-table-wrap">
-              <table className="rd-table">
-                <thead>
-                  <tr>
-                    <th>{t(locale, "status.col.room")}</th>
-                    <th>{t(locale, "status.col.deceased")}</th>
-                    <th>{t(locale, "status.col.host")}</th>
-                    <th>{t(locale, "status.col.farewell")}</th>
-                    <th>{t(locale, "status.col.place")}</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {rooms.length === 0 && (
-                    <tr>
-                      <td colSpan={5}>{t(locale, "status.empty")}</td>
-                    </tr>
-                  )}
-                  {rooms.map((room, index) => (
-                    <tr
-                      key={String(room._id)}
-                      className={
-                        isFarewellPassed(room.farewellAt, room.endAt) ? "is-past" : undefined
-                      }
-                    >
-                      <td className="room">{room.roomName}</td>
-                      <td>
-                        {t(locale, "deceased.prefix")} {maskName(room.deceasedName)}
-                      </td>
-                      <td>
-                        {t(locale, "host.prefix")} {maskName(room.hostName)}
-                      </td>
-                      <td>
-                        {room.farewellAt
-                          ? formatKstMonthDayTime(room.farewellAt, locale)
-                          : "-"}
-                      </td>
-                      <td>{burialPlaces[index] || "-"}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+            <StatusViewerTable
+              rooms={viewerRooms}
+              locale={locale}
+              emptyLabel={t(locale, "status.empty")}
+            />
             <p className="rd-status-note">
               ⓘ {page.body || t(locale, "status.note")}
             </p>

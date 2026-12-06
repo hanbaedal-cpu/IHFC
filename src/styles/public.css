@@ -1485,10 +1485,166 @@
   color: #9a9a9a;
 }
 
+/* funein viewer/inner 동일 빈소현황 테이블 */
+.fv-table-wrap {
+  margin-top: 2rem;
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.fv-table {
+  width: 100%;
+  min-width: 720px;
+  border-collapse: collapse;
+  table-layout: fixed;
+  border-top: 2px solid #276bc0;
+  font-size: 1.5rem;
+  font-weight: 500;
+}
+
+.fv-col-binso {
+  width: 10%;
+}
+
+.fv-col-pics {
+  width: 10%;
+}
+
+.fv-col-family {
+  width: 50%;
+}
+
+.fv-col-jangji {
+  width: 15%;
+}
+
+.fv-col-times {
+  width: 15%;
+}
+
+.fv-table th,
+.fv-table td {
+  height: 50px;
+  padding: 5px 10px;
+  vertical-align: middle;
+  text-align: center;
+  color: #696969;
+  border-bottom: 1px solid #dcdcdc;
+  font-weight: 500;
+}
+
+.fv-table .fv-th {
+  color: #276bc0;
+  background-color: #f7f7f7;
+  font-weight: 400;
+  font-size: 1.0625rem;
+}
+
+.fv-table td.fv-pics {
+  padding: 6px 0 0;
+}
+
+.fv-table td.fv-pics img {
+  width: 50%;
+  max-width: 96px;
+  height: auto;
+  object-fit: cover;
+  vertical-align: middle;
+}
+
+.fv-table td.fv-family {
+  text-align: left;
+  font-family: "NanumBarunGothic", "Noto Sans KR", sans-serif;
+  line-height: 1.45;
+}
+
+.fv-relation {
+  font-weight: 600;
+}
+
+.fv-mb-br,
+.fv-mb-only {
+  display: none;
+}
+
+.fv-table tr.is-past td,
+.fv-table tr.is-past .fv-relation {
+  color: #9a9a9a;
+}
+
 .rd-status-note {
   margin: 1rem 0 0;
   color: var(--rd-text-muted);
   font-size: 0.8rem;
+}
+
+@media (max-width: 1100px) {
+  .fv-table {
+    font-size: 1.125rem;
+  }
+
+  .fv-table td.fv-pics img {
+    width: 100%;
+    max-width: 72px;
+  }
+}
+
+@media (max-width: 767px) {
+  .fv-table {
+    min-width: 0;
+    font-size: 0.75rem;
+  }
+
+  .fv-table .fv-th,
+  .fv-table td {
+    padding: 0;
+    font-size: 0.75rem;
+  }
+
+  .fv-col-binso {
+    width: 13%;
+  }
+
+  .fv-col-pics {
+    width: 10%;
+  }
+
+  .fv-col-family {
+    width: 50%;
+  }
+
+  .fv-col-jangji {
+    width: 17%;
+  }
+
+  .fv-col-times {
+    width: 10%;
+  }
+
+  .fv-mb-br {
+    display: block;
+  }
+}
+
+@media (max-width: 500px) {
+  .fv-table .fv-pics {
+    display: none;
+  }
+
+  .fv-table {
+    font-size: 0.875rem;
+  }
+
+  .fv-table td {
+    font-size: 0.875rem;
+    word-break: keep-all;
+  }
+
+  .fv-table td.fv-binso,
+  .fv-table td.fv-jangji,
+  .fv-table td.fv-times {
+    font-size: 0.75rem;
+  }
 }
 
 @media (min-width: 640px) {

@@ -8,6 +8,10 @@ const RoomSchema = new Schema(
     deceasedName: { type: String, required: true, trim: true },
     hostName: { type: String, required: true, trim: true },
     burialPlace: { type: String, default: "" },
+    /** 고인 영정 사진 URL (공개 빈소현황) */
+    deceasedPhotoUrl: { type: String, default: "", trim: true },
+    /** 유가족 안내 문구 (줄바꿈, "관계 이름" 형식) */
+    familyText: { type: String, default: "" },
     startAt: { type: Date, required: true },
     endAt: { type: Date, required: true },
     farewellAt: { type: Date },

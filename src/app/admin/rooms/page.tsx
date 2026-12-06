@@ -17,12 +17,15 @@ import {
   todayKstKey,
   toKstDatetimeLocal,
 } from "@/lib/time";
+import { GalleryImageUpload } from "@/components/admin/GalleryImageUpload";
 
 type Room = CalendarRoom & {
   hostName: string;
   burialPlace?: string;
   farewellAt?: string;
   publicNote?: string;
+  deceasedPhotoUrl?: string;
+  familyText?: string;
 };
 
 const emptyForm = {
@@ -30,6 +33,8 @@ const emptyForm = {
   deceasedName: "",
   hostName: "",
   burialPlace: "",
+  deceasedPhotoUrl: "",
+  familyText: "",
   publicNote: "",
 };
 
@@ -296,6 +301,8 @@ export default function AdminRoomsPage() {
       deceasedName: room.deceasedName,
       hostName: room.hostName,
       burialPlace: room.burialPlace || "",
+      deceasedPhotoUrl: room.deceasedPhotoUrl || "",
+      familyText: room.familyText || "",
       publicNote: room.publicNote || "",
     });
     const start = splitScheduleDateTime(room.startAt);
@@ -557,6 +564,34 @@ export default function AdminRoomsPage() {
                   />
                 </div>
                 <div className="field">
+                  <label>유가족</label>
+                  <textarea
+                    rows={4}
+                    value={form.familyText}
+                    onChange={(e) => setField("familyText", e.target.value)}
+                    placeholder={"상주 홍길동\n자 홍일, 홍이\n녀 홍순"}
+                  />
+                  <p className="schedule-note">
+                    한 줄에 &quot;관계 이름&quot; 형식으로 입력합니다. 비우면 상주명만
+                    표시됩니다.
+                  </p>
+                </div>
+                <div className="field">
+                  <label>고인 사진</label>
+                  <input
+                    value={form.deceasedPhotoUrl}
+                    onChange={(e) =>
+                      setField("deceasedPhotoUrl", e.target.value)
+                    }
+                    placeholder="/api/gallery/media/… 또는 이미지 URL"
+                  />
+                  <GalleryImageUpload
+                    imageUrl={form.deceasedPhotoUrl}
+                    onUploaded={(url) => setField("deceasedPhotoUrl", url)}
+                    disabled={saving}
+                  />
+                </div>
+                <div className="field">
                   <label>공개 메모</label>
                   <input
                     value={form.publicNote}
@@ -651,6 +686,23 @@ export default function AdminRoomsPage() {
               <dd>{viewRoom.hostName || "-"}</dd>
               <dt>장지</dt>
               <dd>{viewRoom.burialPlace || "-"}</dd>
+              <dt>유가족</dt>
+              <dd style={{ whiteSpace: "pre-line" }}>
+                {viewRoom.familyText || "-"}
+              </dd>
+              <dt>고인 사진</dt>
+              <dd>
+                {viewRoom.deceasedPhotoUrl ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={viewRoom.deceasedPhotoUrl}
+                    alt=""
+                    style={{ width: 72, height: "auto" }}
+                  />
+                ) : (
+                  "-"
+                )}
+              </dd>
               <dt>공개 메모</dt>
               <dd>{viewRoom.publicNote || "-"}</dd>
             </dl>
