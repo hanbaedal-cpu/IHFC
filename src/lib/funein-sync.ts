@@ -1143,6 +1143,21 @@ function recentYearMonths(now: Date, count = 3): { year: number; month: number }
   return out;
 }
 
+/** 지난상가 수집 대상 월 (최근 N개월 + 2026년 7~11월 고정) */
+function pastSyncYearMonths(now: Date, count: number): { year: number; month: number }[] {
+  const map = new Map<string, { year: number; month: number }>();
+  for (const item of recentYearMonths(now, count)) {
+    map.set(`${item.year}-${pad2(item.month)}`, item);
+  }
+  // 사용자 요청: 2026-07 ~ 2026-11 지난상가 68건
+  for (let month = 7; month <= 11; month++) {
+    map.set(`2026-${pad2(month)}`, { year: 2026, month });
+  }
+  return [...map.values()].sort((a, b) =>
+    a.year === b.year ? b.month - a.month : b.year - a.year
+  );
+}
+
 function refDateForMonth(year: number, month: number) {
   return parseKstDatetimeLocal(`${year}-${pad2(month)}-15T12:00`) || new Date();
 }
@@ -1926,8 +1941,8 @@ async function fetchPastRoomsFromManage2(
   const seenDetail = new Set<string>();
   let pagesOk = 0;
   let detailOk = 0;
-  // 강제: 넉넉히 / 일반: 월당 상세 한도
-  let detailBudgetLeft = force ? 120 : 48;
+  // 7~11월 합계 68건 + 여유. 강제 시 전부, 일반도 최소 70건 확보
+  let detailBudgetLeft = force ? 100 : 70;
 
   const absorb = (room: FuneinViewerRoom | null | undefined, detailUrl?: string) => {
     if (!room) return false;
@@ -1938,7 +1953,8 @@ async function fetchPastRoomsFromManage2(
   };
 
   // URL: https://www.funein.com/ichos/manage2/past/funeral/?year=2026&month=11
-  const months = recentYearMonths(now, force ? 12 : 6);
+  // 항상 2026-07~11 포함 (+ 최근 개월)
+  const months = pastSyncYearMonths(now, force ? 12 : 6);
   const expectedByMonth: Record<string, number> = {
     "2026-07": 5,
     "2026-08": 14,
