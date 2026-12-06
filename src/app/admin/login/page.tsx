@@ -1,10 +1,9 @@
 "use client";
 
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
 
 function LoginForm() {
-  const router = useRouter();
   const searchParams = useSearchParams();
   const [username, setUsername] = useState("admin");
   const [password, setPassword] = useState("");
@@ -18,13 +17,16 @@ function LoginForm() {
     try {
       const res = await fetch("/api/auth/login", {
         method: "POST",
+        credentials: "include",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ username, password, type: "admin" }),
+        body: JSON.stringify({ username, password }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "로그인 실패");
-      router.push(searchParams.get("next") || "/admin/cms?slug=home");
-      router.refresh();
+      const next = searchParams.get("next") || "/admin/cms?slug=home";
+      // 모바일 Safari 등에서 클라이언트 라우팅만으로는 세션 쿠키가 반영되지 않는 경우 방지
+      window.location.assign(next);
+      return;
     } catch (err) {
       setError(err instanceof Error ? err.message : "로그인 실패");
     } finally {

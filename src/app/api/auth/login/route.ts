@@ -1,5 +1,10 @@
 import { z } from "zod";
-import { ensureAdminSeed, ensureCeoSeed, loginAdmin } from "@/lib/auth";
+import {
+  authenticateAdmin,
+  ensureAdminSeed,
+  ensureCeoSeed,
+  setSessionCookie,
+} from "@/lib/auth";
 import { jsonError } from "@/lib/utils";
 
 const schema = z.object({
@@ -12,14 +17,24 @@ export async function POST(request: Request) {
     const body = schema.parse(await request.json());
     await ensureAdminSeed();
     await ensureCeoSeed();
-    const user = await loginAdmin(body.username, body.password);
-    if (!user) return jsonError("아이디 또는 비밀번호가 올바르지 않습니다.", 401);
-    return Response.json({
-      ok: true,
-      role: user.role,
-      username: user.username,
-      name: user.name,
-    });
+    const auth = await authenticateAdmin(body.username, body.password);
+    if (!auth) {
+      return jsonError("아이디 또는 비밀번호가 올바르지 않습니다.", 401);
+    }
+    await setSessionCookie(auth.token);
+    return Response.json(
+      {
+        ok: true,
+        role: auth.user.role,
+        username: auth.user.username,
+        name: auth.user.name,
+      },
+      {
+        headers: {
+          "Cache-Control": "no-store",
+        },
+      }
+    );
   } catch (error) {
     if (error instanceof z.ZodError) {
       return jsonError("입력값을 확인해 주세요.");

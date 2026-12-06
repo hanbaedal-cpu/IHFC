@@ -468,6 +468,10 @@
   border-color: rgba(26, 67, 53, 0.28);
 }
 
+.rd-login-mobile {
+  display: none;
+}
+
 .rd-header-utils .lang-switcher {
   gap: 0.28rem;
   flex-shrink: 0;
@@ -785,6 +789,14 @@
     flex-shrink: 0;
     min-width: 2.5rem;
     min-height: 2.5rem;
+  }
+
+  .rd-login-mobile {
+    display: inline-flex !important;
+  }
+
+  .rd-mobile {
+    z-index: 5020;
   }
 
   .rd-brand {

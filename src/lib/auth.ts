@@ -85,7 +85,7 @@ export async function requireCeo() {
   return session;
 }
 
-export async function loginAdmin(username: string, password: string) {
+export async function authenticateAdmin(username: string, password: string) {
   await connectDB();
   const user = await User.findOne({ username, active: true });
   if (!user) return null;
@@ -98,8 +98,14 @@ export async function loginAdmin(username: string, password: string) {
     username: user.username,
     name: user.name,
   });
-  await setSessionCookie(token);
-  return user;
+  return { user, token };
+}
+
+export async function loginAdmin(username: string, password: string) {
+  const auth = await authenticateAdmin(username, password);
+  if (!auth) return null;
+  await setSessionCookie(auth.token);
+  return auth.user;
 }
 
 export async function ensureAdminSeed() {

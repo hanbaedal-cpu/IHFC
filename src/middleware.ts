@@ -49,24 +49,18 @@ export async function middleware(request: NextRequest) {
       url.pathname = "/admin/login";
       url.search = "";
       url.searchParams.set("next", nextPath);
-      const redirect = NextResponse.redirect(url);
-      redirect.headers.set("Clear-Site-Data", '"cache"');
-      return redirect;
+      return NextResponse.redirect(url);
     }
     // 경영관리 메뉴는 ceo만
     if (isMgmtPath(pathname) && session?.role !== "ceo") {
       const url = request.nextUrl.clone();
       url.pathname = "/admin";
       url.search = "";
-      const redirect = NextResponse.redirect(url);
-      redirect.headers.set("Clear-Site-Data", '"cache"');
-      return redirect;
+      return NextResponse.redirect(url);
     }
   }
 
-  const response = NextResponse.next();
-  response.headers.set("Clear-Site-Data", '"cache"');
-  return response;
+  return NextResponse.next();
 }
 
 export const config = {

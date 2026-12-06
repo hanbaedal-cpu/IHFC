@@ -117,7 +117,7 @@ export function SiteHeader({
   }
 
   useEffect(() => {
-    fetch("/api/auth/me")
+    fetch("/api/auth/me", { credentials: "include" })
       .then((r) => r.json())
       .then((data) => {
         const role = data?.session?.role;
@@ -131,7 +131,7 @@ export function SiteHeader({
   }, []);
 
   async function logout() {
-    await fetch("/api/auth/logout", { method: "POST" });
+    await fetch("/api/auth/logout", { method: "POST", credentials: "include" });
     setStaff(false);
     setCanMgmt(false);
     setOpen(false);
@@ -358,6 +358,26 @@ export function SiteHeader({
               <PhoneIcon />
               <span>{labels.consult24}</span>
             </a>
+            {staff ? (
+              <button
+                type="button"
+                className="rd-auth-icon rd-login-mobile"
+                onClick={logout}
+                aria-label={labels.logout}
+                title={labels.logout}
+              >
+                <LogoutIcon />
+              </button>
+            ) : (
+              <Link
+                href="/admin/login"
+                className="rd-auth-icon rd-login-mobile"
+                aria-label={labels.login}
+                title={labels.login}
+              >
+                <LoginIcon />
+              </Link>
+            )}
             <button
               className="rd-menu-btn"
               type="button"
