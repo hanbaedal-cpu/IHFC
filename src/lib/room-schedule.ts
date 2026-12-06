@@ -19,3 +19,11 @@ export function roomFarewellAt(room: {
   const date = raw instanceof Date ? raw : new Date(raw);
   return Number.isNaN(date.getTime()) ? null : date;
 }
+
+/**
+ * 입실 시각이 없을 때(공개 뷰어는 입관/발인만 제공) 3일장 관례로
+ * 입관과 같은 시각의 하루 전을 입실로 둔다. (manage2 「3일장」 버튼과 동일)
+ */
+export function inferStartAtFromEncoffin(encoffinAt: Date): Date {
+  return new Date(encoffinAt.getTime() - 24 * 60 * 60 * 1000);
+}

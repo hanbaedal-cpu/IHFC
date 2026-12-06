@@ -1,6 +1,7 @@
 import { connectDB } from "@/lib/mongodb";
 import { Room } from "@/models/Room";
 import { deriveRoomStatus, ROOM_OPTIONS } from "@/lib/rooms";
+import { inferStartAtFromEncoffin } from "@/lib/room-schedule";
 import { kstDateKey, parseKstDatetimeLocal, todayKstKey } from "@/lib/time";
 import { hashPassword } from "@/lib/auth";
 import { generateGuestCredentials } from "@/lib/utils";
@@ -208,8 +209,8 @@ export function parseFuneinViewerHtml(
       familyText,
       burialPlace,
       deceasedPhotoUrl,
-      // 입실은 manage2에서 보강. 없으면 입관 시각을 입실로 둔다.
-      startAt: encoffinAt,
+      // 입실은 manage2에서 보강. 없으면 입관 전날 0시(3일장)로 추정.
+      startAt: inferStartAtFromEncoffin(encoffinAt),
       encoffinAt,
       farewellAt,
       funeinKey,
@@ -219,35 +220,60 @@ export function parseFuneinViewerHtml(
   return rows;
 }
 
-/** 2026-12-07 13:00 / 2026.12.07 13:00 / 12/07 13:00 */
+const DATETIME_TOKEN =
+  "((?:\\d{4}[./-]\\d{1,2}[./-]\\d{1,2}|\\d{1,2}/\\d{1,2})(?:[ T]\\d{1,2}:\\d{2}(?::\\d{2})?)?)";
+
+/** 2026-12-07 13:00 / 2026.12.07 13:00 / 12/07 13:00 / 2026-12-06T13:00 */
 function parseFlexibleDateTime(value: string, now = new Date()): Date | null {
-  const trimmed = value.trim().replace(/\./g, "-");
+  const trimmed = value.trim().replace(/\./g, "-").replace("T", " ");
   const slash = parseFuneinSlashDateTime(trimmed, now);
   if (slash) return slash;
-  const m = trimmed.match(
-    /^(\d{4})-(\d{1,2})-(\d{1,2})\s+(\d{1,2}):(\d{2})$/
+  const withTime = trimmed.match(
+    /^(\d{4})-(\d{1,2})-(\d{1,2})\s+(\d{1,2}):(\d{2})(?::\d{2})?$/
   );
-  if (!m) return null;
-  return parseKstDatetimeLocal(
-    `${m[1]}-${pad2(Number(m[2]))}-${pad2(Number(m[3]))}T${pad2(
-      Number(m[4])
-    )}:${pad2(Number(m[5]))}`
-  );
+  if (withTime) {
+    return parseKstDatetimeLocal(
+      `${withTime[1]}-${pad2(Number(withTime[2]))}-${pad2(
+        Number(withTime[3])
+      )}T${pad2(Number(withTime[4]))}:${pad2(Number(withTime[5]))}`
+    );
+  }
+  const dateOnly = trimmed.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
+  if (dateOnly) {
+    return parseKstDatetimeLocal(
+      `${dateOnly[1]}-${pad2(Number(dateOnly[2]))}-${pad2(
+        Number(dateOnly[3])
+      )}T00:00`
+    );
+  }
+  return null;
 }
 
+/**
+ * manage2 폼은 「입실시간」 라벨 + input value="2026-12-06 13:00" 형태다.
+ * 라벨과 값 사이에 width= 등 숫자가 있어 [^\\d] 스캔은 실패하므로,
+ * 라벨 이후 구간에 value= 또는 날짜 토큰을 찾는다.
+ */
 function extractLabeledDateTime(
   html: string,
   labels: string[],
   now: Date
 ): Date | null {
   for (const label of labels) {
-    const re = new RegExp(
-      `${label}[^\\d]{0,160}?((?:\\d{4}[./-]\\d{1,2}[./-]\\d{1,2}|\\d{1,2}/\\d{1,2})\\s+\\d{1,2}:\\d{2})`,
-      "i"
+    const labelRe = new RegExp(label, "i");
+    const labelMatch = labelRe.exec(html);
+    if (!labelMatch || labelMatch.index == null) continue;
+    const window = html.slice(labelMatch.index, labelMatch.index + 600);
+    const valueMatch = window.match(
+      new RegExp(`value=["']${DATETIME_TOKEN}["']`, "i")
     );
-    const match = html.match(re);
-    if (match?.[1]) {
-      const parsed = parseFlexibleDateTime(match[1], now);
+    if (valueMatch?.[1]) {
+      const parsed = parseFlexibleDateTime(valueMatch[1], now);
+      if (parsed) return parsed;
+    }
+    const textMatch = window.match(new RegExp(DATETIME_TOKEN));
+    if (textMatch?.[1]) {
+      const parsed = parseFlexibleDateTime(textMatch[1], now);
       if (parsed) return parsed;
     }
   }
@@ -287,18 +313,30 @@ async function enrichFromManage2(
         out.push(room);
         continue;
       }
-      const startAt =
-        extractLabeledDateTime(html, ["입실일시", "입실 일시", "입실"], now) ||
-        room.startAt;
+      const parsedStart = extractLabeledDateTime(
+        html,
+        ["입실시간", "입실일시", "입실 일시", "입실"],
+        now
+      );
       const encoffinAt =
-        extractLabeledDateTime(html, ["입관일시", "입관 일시", "입관"], now) ||
-        room.encoffinAt;
+        extractLabeledDateTime(
+          html,
+          ["입관시간", "입관일시", "입관 일시", "입관"],
+          now
+        ) || room.encoffinAt;
       const farewellAt =
-        extractLabeledDateTime(html, ["발인일시", "발인 일시", "발인"], now) ||
-        room.farewellAt;
+        extractLabeledDateTime(
+          html,
+          ["발인시간", "발인일시", "발인 일시", "발인"],
+          now
+        ) || room.farewellAt;
+      const startAt =
+        parsedStart && parsedStart <= encoffinAt
+          ? parsedStart
+          : inferStartAtFromEncoffin(encoffinAt);
       out.push({
         ...room,
-        startAt: startAt <= encoffinAt ? startAt : encoffinAt,
+        startAt,
         encoffinAt,
         farewellAt: farewellAt >= encoffinAt ? farewellAt : room.farewellAt,
       });
