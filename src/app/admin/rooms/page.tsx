@@ -420,19 +420,19 @@ export default function AdminRoomsPage() {
                         {ROOM_STATUS_LABEL[previewStatus]}
                       </span>
                     ) : (
-                      <span style={{ color: "var(--muted)" }}>입실·발인 일시를 입력하면 정해집니다.</span>
+                      <span style={{ color: "var(--muted)" }}>입관·발인 일시를 입력하면 정해집니다.</span>
                     )}
                   </div>
                   <span style={{ color: "var(--muted)", fontSize: "0.82rem" }}>
-                    입실 전 예약 · 입실 후 2시간 준비중 · 이후 진행중 · 발인 후 종료
+                    입관 전 예약 · 입관 후 2시간 준비중 · 이후 진행중 · 발인 후 종료
                   </span>
                 </div>
                 <div className="field schedule-panel">
                   <div className="schedule-section">
-                    <div className="schedule-heading">입실</div>
+                    <div className="schedule-heading">입관</div>
                     <div className="schedule-grid">
                       <div className="field">
-                        <label>입실 날짜</label>
+                        <label>입관 날짜</label>
                         <input
                           type="date"
                           value={schedule.startDate}
@@ -441,7 +441,7 @@ export default function AdminRoomsPage() {
                         />
                       </div>
                       <div className="field">
-                        <label>입실 시각</label>
+                        <label>입관 시각</label>
                         <select
                           value={schedule.startTime}
                           onChange={(e) => chooseStartTime(e.target.value)}
@@ -464,7 +464,7 @@ export default function AdminRoomsPage() {
                         </select>
                       </div>
                     </div>
-                    <div className="schedule-quick" aria-label="입실 날짜·시각 빠른 선택">
+                    <div className="schedule-quick" aria-label="입관 날짜·시각 빠른 선택">
                       <button type="button" className="btn btn-ghost btn-sm" onClick={chooseToday}>
                         오늘
                       </button>
@@ -545,7 +545,7 @@ export default function AdminRoomsPage() {
                       </button>
                     )}
                     <p className="schedule-note">
-                      자동이면 입실일 + 2일 오전 8시로 계산됩니다.
+                      자동이면 입관일 + 2일 오전 8시로 계산됩니다.
                     </p>
                   </div>
                 </div>
@@ -609,7 +609,7 @@ export default function AdminRoomsPage() {
               </div>
 
               {rangeInvalid && (
-                <div className="msg err">발인 일시는 입실 일시보다 늦어야 합니다.</div>
+                <div className="msg err">발인 일시는 입관 일시보다 늦어야 합니다.</div>
               )}
               {conflict && (
                 <div className="msg err">
@@ -684,7 +684,7 @@ export default function AdminRoomsPage() {
                   {ROOM_STATUS_LABEL[viewRoom.status] || viewRoom.status}
                 </span>
               </dd>
-              <dt>입실 일시</dt>
+              <dt>입관 일시</dt>
               <dd>{formatKstDateTime(viewRoom.startAt)}</dd>
               <dt>발인 일시</dt>
               <dd>{formatKstDateTime(viewRoom.farewellAt || viewRoom.endAt)}</dd>
@@ -780,9 +780,9 @@ export default function AdminRoomsPage() {
         </div>
       </div>
       <p style={{ color: "var(--muted)" }}>
-        빈소는 101호·102호·201호·202호 중에서 고릅니다. 같은 빈소는 입실 ~ 발인 기간이 겹치게
-        등록할 수 없습니다. 모든 시각은 대한민국 표준시(KST) 기준입니다. funein 공개 현황과
-        자동 동기화되며, 필요하면 「funein 동기화」로 바로 맞출 수 있습니다.
+        빈소는 101호·102호·201호·202호 중에서 고릅니다. 같은 빈소는 입관 ~ 발인 기간이 겹치게
+        등록할 수 없습니다. 모든 시각은 대한민국 표준시(KST) 기준이며, funein 「입관/발인」
+        시각과 동기화됩니다. 필요하면 「funein 동기화」로 바로 맞출 수 있습니다.
       </p>
 
       {message && <div className="msg ok">{message}</div>}
@@ -823,7 +823,7 @@ export default function AdminRoomsPage() {
             )}
             <div className="room-board-sub">
               {next
-                ? `다음 입실 ${formatKstMonthDayTime(next.startAt)}`
+                ? `다음 입관 ${formatKstMonthDayTime(next.startAt)}`
                 : "예정된 일정 없음"}
             </div>
           </button>
@@ -848,7 +848,7 @@ export default function AdminRoomsPage() {
             <tr>
               <th>빈소</th>
               <th>고인/상주</th>
-              <th>입실 ~ 발인</th>
+              <th>입관 ~ 발인</th>
               <th>관리</th>
             </tr>
           </thead>

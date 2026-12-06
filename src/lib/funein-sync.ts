@@ -174,13 +174,13 @@ export function parseFuneinViewerHtml(
     const burialPlace = stripTags(jangjiHtml);
     const { familyText, hostName } = parseFamilyHtml(familyHtml);
 
-    const timeTexts = stripTags(timesHtml)
-      .split("\n")
-      .map((s) => s.trim())
-      .filter(Boolean);
-    const startAt = parseFuneinSlashDateTime(timeTexts[0] || "", now);
+    // br이 공백으로 붙어 한 줄이 되어도 시각 두 개를 뽑는다.
+    const timeMatches = [
+      ...timesHtml.matchAll(/(\d{1,2})\/(\d{1,2})\s+(\d{1,2}):(\d{2})/g),
+    ].map((m) => m[0]);
+    const startAt = parseFuneinSlashDateTime(timeMatches[0] || "", now);
     const farewellAt = parseFuneinSlashDateTime(
-      timeTexts[1] || timeTexts[0] || "",
+      timeMatches[1] || timeMatches[0] || "",
       now
     );
     if (!startAt || !farewellAt) continue;

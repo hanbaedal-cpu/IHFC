@@ -119,9 +119,9 @@ export async function POST(request: Request) {
     const startAt = parseKstDatetimeLocal(body.startAt);
     const endAt = parseKstDatetimeLocal(body.farewellAt || body.endAt || "");
     if (!startAt || !endAt) {
-      return jsonError("입실·발인 일시가 올바르지 않습니다.");
+      return jsonError("입관·발인 일시가 올바르지 않습니다.");
     }
-    if (endAt <= startAt) return jsonError("발인 일시는 입실 일시보다 늦어야 합니다.");
+    if (endAt <= startAt) return jsonError("발인 일시는 입관 일시보다 늦어야 합니다.");
 
     await connectDB();
     const conflict = await conflictMessage(body.roomName, startAt, endAt);
@@ -185,7 +185,7 @@ export async function PATCH(request: Request) {
     let nextStart = room.startAt as Date;
     if (body.startAt) {
       const parsed = parseKstDatetimeLocal(body.startAt);
-      if (!parsed) return jsonError("입실 일시가 올바르지 않습니다.");
+      if (!parsed) return jsonError("입관 일시가 올바르지 않습니다.");
       nextStart = parsed;
     }
     let nextEnd = (room.farewellAt || room.endAt) as Date;
@@ -196,7 +196,7 @@ export async function PATCH(request: Request) {
       nextEnd = parsed;
     }
     if (nextEnd <= nextStart) {
-      return jsonError("발인 일시는 입실 일시보다 늦어야 합니다.");
+      return jsonError("발인 일시는 입관 일시보다 늦어야 합니다.");
     }
 
     const conflict = await conflictMessage(
