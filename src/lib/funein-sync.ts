@@ -631,6 +631,105 @@ export async function fetchFuneinViewerRooms(
   return { rooms, authUsed };
 }
 
+/**
+ * manage2 HTML에서 「지난」 관련 링크를 찾아 종료 빈소 행을 파싱한다.
+ * 링크가 없거나 로그인 실패면 빈 배열.
+ */
+async function fetchPastRoomsFromManage2(
+  now: Date
+): Promise<FuneinViewerRoom[]> {
+  const cookie = await loginFuneinSession();
+  if (!cookie) return [];
+
+  const boardHtml = await fetchManage2Html(FUNEIN_MANAGE2_URL, cookie);
+  if (!boardHtml) return [];
+
+  const candidates = new Set<string>();
+  const envPast = process.env.FUNEIN_PAST_URL?.trim();
+  if (envPast) candidates.add(envPast);
+
+  for (const m of boardHtml.matchAll(
+    /href=["']([^"']+)["'][^>]*>[\s\S]{0,80}?지난[\s\S]{0,40}?</gi
+  )) {
+    const href = m[1]?.trim();
+    if (!href || href.startsWith("#") || href.startsWith("javascript:")) continue;
+    const abs = href.startsWith("http")
+      ? href
+      : `${FUNEIN_ORIGIN}${href.startsWith("/") ? "" : "/"}${href}`;
+    candidates.add(abs);
+  }
+  for (const m of boardHtml.matchAll(
+    /href=["']([^"']*(?:past|history|last|closed|complete|finish|sangga)[^"']*)["']/gi
+  )) {
+    const href = m[1]?.trim();
+    if (!href) continue;
+    const abs = href.startsWith("http")
+      ? href
+      : `${FUNEIN_ORIGIN}${href.startsWith("/") ? "" : "/"}${href}`;
+    if (/login/i.test(abs)) continue;
+    candidates.add(abs);
+  }
+
+  // 흔한 경로 후보 (없으면 404 → 무시)
+  for (const path of [
+    "/ichos/manage2/pastfuneral/",
+    "/ichos/manage2/funeral/past/",
+    "/ichos/manage2/sangga/",
+    "/ichos/manage2/history/",
+    "/ichos/manage2/closed/",
+  ]) {
+    candidates.add(`${FUNEIN_ORIGIN}${path}`);
+  }
+
+  const found: FuneinViewerRoom[] = [];
+  const seen = new Set<string>();
+  for (const url of candidates) {
+    const html = await fetchManage2Html(url, cookie);
+    if (!html) continue;
+    // 뷰어 테이블 형식
+    for (const row of parseFuneinViewerHtml(html, now)) {
+      if (seen.has(row.funeinKey)) continue;
+      seen.add(row.funeinKey);
+      found.push(row);
+    }
+    // 현황판 카드 형식 (이름·시각만 있는 경우)
+    const plain = stripTags(html);
+    for (const shortRoom of Object.keys(SHORT_TO_FULL)) {
+      const roomName = SHORT_TO_FULL[shortRoom];
+      const re = new RegExp(
+        `${shortRoom}[\\s\\S]{0,200}?故\\s*([^\\s\\d]{2,20})[\\s\\S]{0,500}?입실\\s*${BOARD_LABELED_TIME}[\\s\\S]{0,160}?입관\\s*${BOARD_LABELED_TIME}[\\s\\S]{0,160}?발인\\s*${BOARD_LABELED_TIME}`,
+        "gi"
+      );
+      let m: RegExpExecArray | null;
+      while ((m = re.exec(plain))) {
+        const deceasedName = m[1].trim();
+        const startAt = parseFlexibleDateTime(m[2], now);
+        const encoffinAt = parseFlexibleDateTime(m[3], now);
+        const farewellAt = parseFlexibleDateTime(m[4], now);
+        if (!startAt || !encoffinAt || !farewellAt) continue;
+        const funeinKey = `${shortRoom}|${deceasedName}|${kstDateKey(encoffinAt)}`;
+        if (seen.has(funeinKey)) continue;
+        seen.add(funeinKey);
+        found.push({
+          shortRoom,
+          roomName,
+          deceasedName,
+          hostName: "상주",
+          familyText: "",
+          burialPlace: "",
+          deceasedPhotoUrl: "",
+          startAt,
+          encoffinAt,
+          farewellAt,
+          funeinKey,
+        });
+      }
+    }
+    if (found.length > 0) break;
+  }
+  return found;
+}
+
 /** 공개/관리 화면 진입 시 호출. 짧은 간격이면 스킵. */
 export async function syncRoomsFromFunein(options?: {
   force?: boolean;
@@ -729,21 +828,76 @@ export async function syncRoomsFromFunein(options?: {
         }
       }
 
-      // 뷰어에서 빠진 일정은 종료 처리하되, 입실~발인 기록은 달력에 남긴다.
+      // 뷰어에서 빠진 일정은 종료만 표시. 입실·입관·발인 시각은 달력 기록용으로 절대 덮지 않는다.
       const stale = await Room.find({
         source: "funein",
         funeinKey: { $nin: keys },
         status: { $ne: "closed" },
       });
       for (const room of stale) {
-        const end = (room.farewellAt || room.endAt) as Date;
         room.status = "closed";
-        // 발인이 아직 미래면 점유 종료만 지금으로 맞추고, 달력용 발인 시각은 유지
-        if (end && end.getTime() > Date.now()) {
-          room.endAt = new Date();
-        }
         await room.save();
         result.closed += 1;
+      }
+
+      // 예전에 발인을 지금으로 덮어 달력 구간이 뒤집힌 기록 복구
+      const broken = await Room.find({
+        source: "funein",
+        status: "closed",
+      })
+        .sort({ updatedAt: -1 })
+        .limit(500);
+      for (const room of broken) {
+        const start = room.startAt as Date | undefined;
+        const encoffin = (room.encoffinAt || room.startAt) as Date | undefined;
+        const farewell = (room.farewellAt || room.endAt) as Date | undefined;
+        if (!start || !farewell || Number.isNaN(start.getTime())) continue;
+        if (farewell.getTime() >= start.getTime()) continue;
+        const base = encoffin && !Number.isNaN(encoffin.getTime()) ? encoffin : start;
+        const fixed = new Date(
+          Math.max(base.getTime(), start.getTime()) + 12 * 60 * 60 * 1000
+        );
+        room.farewellAt = fixed;
+        room.endAt = fixed;
+        await room.save();
+      }
+
+      // manage2 「지난」 페이지가 있으면 종료 일정도 가져와 달력에 남긴다.
+      if (authUsed && hasFuneinCredentials()) {
+        try {
+          const past = await fetchPastRoomsFromManage2(new Date());
+          for (const item of past) {
+            const existing = await Room.findOne({ funeinKey: item.funeinKey });
+            if (existing) continue;
+            const credentials = generateGuestCredentials(item.roomName);
+            await Room.create({
+              roomName: item.roomName,
+              roomCode: item.roomName,
+              deceasedName: item.deceasedName,
+              hostName: item.hostName,
+              burialPlace: item.burialPlace,
+              deceasedPhotoUrl: item.deceasedPhotoUrl,
+              familyText: item.familyText,
+              startAt: item.startAt,
+              encoffinAt: item.encoffinAt,
+              endAt: item.farewellAt,
+              farewellAt: item.farewellAt,
+              status: "closed",
+              source: "funein",
+              funeinKey: item.funeinKey,
+              guestUsername: credentials.username,
+              guestPasswordHash: await hashPassword(credentials.password),
+              guestPasswordPlain: credentials.password,
+              allowPublicMemorial: false,
+              publicNote: "",
+            });
+            result.created += 1;
+          }
+        } catch (err) {
+          result.errors.push(
+            `지난상가: ${err instanceof Error ? err.message : "가져오기 실패"}`
+          );
+        }
       }
 
       lastSyncAt = Date.now();

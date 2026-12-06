@@ -87,12 +87,28 @@ export function CalendarBoard({
   const byDay = useMemo(() => {
     const map = new Map<string, CalendarRoom[]>();
     for (const room of rooms) {
-      const enter = occupancyStartAt(room);
-      const farewell = roomFarewellAt(room);
-      if (!enter || !farewell) continue;
-      const startIndex = parseKey(kstDateKey(enter));
-      const endIndex = parseKey(kstDateKey(farewell));
+      // 달력 구간은 저장된 입실~발인을 우선. endAt이 잘린 종료 건도 farewellAt으로 복원.
+      const enter =
+        occupancyStartAt(room) ||
+        (room.startAt ? new Date(room.startAt) : null);
+      const farewell =
+        room.farewellAt
+          ? new Date(room.farewellAt)
+          : roomFarewellAt(room);
+      if (!enter || Number.isNaN(enter.getTime())) continue;
+      let end = farewell && !Number.isNaN(farewell.getTime()) ? farewell : enter;
+      // 발인이 입실보다 앞이면(과거 잘못된 종료 처리) 하루라도 보이게 맞춤
+      if (end.getTime() < enter.getTime()) {
+        end = new Date(enter.getTime() + 12 * 60 * 60 * 1000);
+      }
+      let startIndex = parseKey(kstDateKey(enter));
+      let endIndex = parseKey(kstDateKey(end));
       if (Number.isNaN(startIndex) || Number.isNaN(endIndex)) continue;
+      if (startIndex > endIndex) {
+        const swap = startIndex;
+        startIndex = endIndex;
+        endIndex = swap;
+      }
       for (let index = startIndex; index <= endIndex; index++) {
         const key = keyOfIndex(index);
         const list = map.get(key) ?? [];
@@ -128,7 +144,10 @@ export function CalendarBoard({
             <div className="calendar-events">
               {(byDay.get(day.key) ?? []).map((room) => {
                 const marks = dayMarks(room, day.key);
-                const closed = room.status === "closed";
+                const farewell = roomFarewellAt(room);
+                const closed =
+                  room.status === "closed" ||
+                  (!!farewell && farewell.getTime() <= Date.now());
                 const color = roomColor(room.roomName);
                 return (
                   <button

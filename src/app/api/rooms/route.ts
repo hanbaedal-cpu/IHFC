@@ -55,6 +55,10 @@ async function conflictMessage(
 }
 
 function serializeRoom(room: Record<string, unknown>) {
+  const farewell = (room.farewellAt || room.endAt) as Date | string;
+  // DB에서 종료 처리한 일정은 시각이 남아 있어도 달력에 지난 기록(회색)으로 유지
+  const derived = deriveRoomStatus(room.startAt as Date | string, farewell);
+  const status = room.status === "closed" ? "closed" : derived;
   return {
     id: String(room._id),
     roomCode: room.roomCode,
@@ -68,12 +72,9 @@ function serializeRoom(room: Record<string, unknown>) {
     familyText: room.familyText || "",
     startAt: room.startAt,
     encoffinAt: room.encoffinAt || room.startAt,
-    endAt: room.farewellAt || room.endAt,
-    farewellAt: room.farewellAt || room.endAt,
-    status: deriveRoomStatus(
-      room.startAt as Date | string,
-      (room.farewellAt || room.endAt) as Date | string
-    ),
+    endAt: farewell,
+    farewellAt: farewell,
+    status,
     publicNote: room.publicNote,
   };
 }
@@ -85,12 +86,10 @@ export async function GET(request: Request) {
   const calendar = searchParams.get("calendar") === "1";
   const publicOnly = searchParams.get("public") === "1";
 
-  const query: Record<string, unknown> =
-    publicOnly || !admin ? { ...publicRoomQuery() } : {};
-
-  const rooms = await Room.find(query).sort({ startAt: -1 }).lean();
-
-  if (calendar && admin) {
+  // 달력은 지난 사용 기록 전부 필요 — 공개 48시간 필터를 절대 쓰지 않는다.
+  if (calendar) {
+    if (!admin) return jsonError("권한이 없습니다.", 401);
+    const rooms = await Room.find({}).sort({ startAt: -1 }).lean();
     return Response.json({
       items: rooms.map((room) => ({
         ...serializeRoom(room as Record<string, unknown>),
@@ -98,6 +97,11 @@ export async function GET(request: Request) {
       })),
     });
   }
+
+  const query: Record<string, unknown> =
+    publicOnly || !admin ? { ...publicRoomQuery() } : {};
+
+  const rooms = await Room.find(query).sort({ startAt: -1 }).lean();
 
   return Response.json({
     items: rooms.map((room) => {

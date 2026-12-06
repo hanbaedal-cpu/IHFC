@@ -124,14 +124,22 @@ export default function AdminRoomsPage() {
 
   const shown = useMemo(() => {
     const at = new Date(now);
-    return rooms.map((room) => ({
-      ...room,
-      status: deriveRoomStatus(
+    return rooms.map((room) => {
+      const farewell = room.farewellAt || room.endAt;
+      const derived = deriveRoomStatus(
         new Date(occupancyStartMs(room)).toISOString(),
-        room.farewellAt || room.endAt,
+        farewell,
         at
-      ),
-    }));
+      );
+      // 동기화로 종료된 기록·발인 경과 건은 달력에 회색으로 유지
+      const status =
+        room.status === "closed" || derived === "closed" ? "closed" : derived;
+      return {
+        ...room,
+        endAt: farewell,
+        status,
+      };
+    });
   }, [rooms, now]);
 
   /** 빈소별 오늘 현황 (점유: 입실~발인) */
