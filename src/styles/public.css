@@ -119,11 +119,12 @@
   }
 
   html {
-    overflow-x: hidden;
+    /* hidden은 iOS에서 세로 스크롤까지 막는 경우가 있음 */
+    overflow-x: clip;
   }
 
   body {
-    overflow-x: hidden;
+    overflow-x: clip;
     max-width: 100%;
   }
 
@@ -141,8 +142,13 @@
     line-height: 1.35;
   }
 
-  main {
+  main.rd-page-fill {
     overflow-x: clip;
+    max-width: 100%;
+  }
+
+  main.cb-sitemap-main {
+    overflow: visible;
     max-width: 100%;
   }
 
@@ -470,6 +476,11 @@
 
 .rd-login-mobile {
   display: none;
+}
+
+html.rd-scroll-lock,
+html.rd-scroll-lock body {
+  overflow: hidden;
 }
 
 .rd-header-utils .lang-switcher {

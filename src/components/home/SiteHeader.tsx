@@ -164,15 +164,24 @@ export function SiteHeader({
     return () => document.removeEventListener("mousedown", onPointerDown);
   }, [anyMenuOpen]);
 
-  /* 모바일 전체 메뉴만 body 스크롤 잠금 (데스크톱 소메뉴는 호버로 유지) */
+  /* 모바일 전체 메뉴 열릴 때만 스크롤 잠금 (닫히면 반드시 해제) */
   useEffect(() => {
-    if (!open) return;
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
+    const root = document.documentElement;
+    if (!open) {
+      root.classList.remove("rd-scroll-lock");
+      return;
+    }
+    root.classList.add("rd-scroll-lock");
     return () => {
-      document.body.style.overflow = prev;
+      root.classList.remove("rd-scroll-lock");
     };
   }, [open]);
+
+  useEffect(() => {
+    return () => {
+      document.documentElement.classList.remove("rd-scroll-lock");
+    };
+  }, []);
 
   const desktopStaffMenus = useMemo(() => {
     const menus: {

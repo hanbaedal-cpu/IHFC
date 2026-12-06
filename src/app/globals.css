@@ -3687,6 +3687,7 @@ th {
 
 .cb-sitemap-main {
   min-height: 100dvh;
+  overflow: visible;
 }
 
 .cb-sitemap-page {
@@ -3694,8 +3695,7 @@ th {
   box-sizing: border-box;
   min-height: calc(100dvh - var(--rd-header-h, 4.5rem));
   padding: clamp(1.5rem, 3.5vh, 2.75rem) 0 clamp(1.75rem, 4vh, 3rem);
-  display: flex;
-  align-items: flex-start;
+  display: block;
 }
 
 .cb-sitemap-page-inner {
@@ -3812,20 +3812,27 @@ th {
 @media (max-width: 960px) {
   .cb-sitemap {
     grid-template-columns: 1fr;
-    max-width: 28rem;
+    max-width: none;
+    width: 100%;
   }
 
   .cb-sitemap:has(> :first-child:nth-last-child(2)),
   .cb-sitemap:has(> :only-child) {
     grid-template-columns: 1fr;
-    max-width: 28rem;
+    max-width: none;
+    width: 100%;
   }
 }
 
 @media (max-width: 700px) {
   .cb-sitemap-page {
-    min-height: 0;
-    padding: 1.25rem 0 2rem;
+    min-height: auto;
+    padding: 1.25rem 0 2.5rem;
+    overflow: visible;
+  }
+
+  .cb-sitemap-page-inner {
+    overflow: visible;
   }
 }
 
