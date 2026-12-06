@@ -247,6 +247,7 @@ img {
   background: transparent;
   padding: 0;
   opacity: 0.88;
+  border-radius: 0.15rem;
   box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.28);
 }
 
@@ -374,7 +375,7 @@ img {
   gap: 0;
   border: 1px solid transparent;
   background: transparent;
-  border-radius: 999px;
+  border-radius: 0.2rem;
   padding: 0.12rem;
   cursor: pointer;
   opacity: 0.72;
@@ -392,11 +393,12 @@ img {
 }
 
 .lang-btn-flag {
-  width: 1.7rem;
-  height: 1.7rem;
-  min-width: 1.7rem;
+  width: 1.85rem;
+  height: 1.25rem;
+  min-width: 1.85rem;
   padding: 0;
   overflow: hidden;
+  border-radius: 0.15rem;
   box-shadow: 0 0 0 1px rgba(26, 67, 53, 0.12);
 }
 
