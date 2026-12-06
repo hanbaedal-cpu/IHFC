@@ -81,19 +81,9 @@ export default function RoomStatusPage() {
   useEffect(() => {
     if (viewRoom) return;
     let cancelled = false;
-    let first = true;
 
-    async function tick() {
+    async function loadRooms() {
       if (cancelled) return;
-      try {
-        await fetch(
-          first ? "/api/rooms/funein-sync?force=1" : "/api/rooms/funein-sync",
-          { method: "POST" }
-        );
-      } catch {
-        /* 동기화 실패해도 목록은 표시 */
-      }
-      first = false;
       try {
         const res = await fetch("/api/rooms?calendar=1", {
           credentials: "same-origin",
@@ -106,11 +96,32 @@ export default function RoomStatusPage() {
       }
     }
 
-    tick();
-    const timer = setInterval(tick, 5_000);
+    async function syncThenRefresh() {
+      if (cancelled) return;
+      try {
+        const res = await fetch("/api/rooms/funein-sync", { method: "POST" });
+        const body = await res.json().catch(() => null);
+        if (!cancelled && res.ok && !body?.skipped) await loadRooms();
+      } catch {
+        /* 동기화 실패해도 목록은 유지 */
+      }
+    }
+
+    void loadRooms().then(() => {
+      if (!cancelled) void syncThenRefresh();
+    });
+
+    const roomsTimer = setInterval(() => {
+      void loadRooms();
+    }, 30_000);
+    const syncTimer = setInterval(() => {
+      void syncThenRefresh();
+    }, 3 * 60_000);
+
     return () => {
       cancelled = true;
-      clearInterval(timer);
+      clearInterval(roomsTimer);
+      clearInterval(syncTimer);
     };
   }, [viewRoom]);
 

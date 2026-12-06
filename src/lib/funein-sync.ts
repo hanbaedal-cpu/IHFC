@@ -214,7 +214,8 @@ export type FuneinViewerRoom = {
 };
 
 /** 현황판 폴링 간격(클라이언트 5초). 중복 스크래핑만 막는다. */
-const MIN_SYNC_INTERVAL_MS = 5_000;
+/** 현황판 폴링 최소 간격 (페이지가 자주 호출해도 스크랩은 이 주기만) */
+const MIN_SYNC_INTERVAL_MS = 60_000;
 /** 지난상가는 매 폴링마다 치지 않고  sparingly(10분) 가져온다. */
 const MIN_PAST_SYNC_INTERVAL_MS = 10 * 60 * 1000;
 const FUNEIN_PAST_FUNERAL_BASE =

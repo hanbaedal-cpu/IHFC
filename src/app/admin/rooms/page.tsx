@@ -98,11 +98,14 @@ function RoomChip({ name }: { name: string }) {
   );
 }
 
+const ROOMS_POLL_MS = 30_000;
+const FUNEIN_SYNC_MS = 3 * 60_000;
+const NOW_TICK_MS = 30_000;
+
 export default function AdminRoomsPage() {
   const [rooms, setRooms] = useState<Room[]>([]);
   const [viewRoom, setViewRoom] = useState<StatusViewerRoom | null>(null);
   const [error, setError] = useState("");
-  const [syncNote, setSyncNote] = useState("");
   const [now, setNow] = useState(() => Date.now());
   const closeView = useCallback(() => setViewRoom(null), []);
 
@@ -110,47 +113,8 @@ export default function AdminRoomsPage() {
     setViewRoom(toViewerRoom(room));
   }, []);
 
-  async function load(force = false, syncPast = false) {
-    try {
-      await fetch(
-        force ? "/api/rooms/funein-sync?force=1" : "/api/rooms/funein-sync",
-        { method: "POST" }
-      );
-    } catch {
-      /* 현황판 동기화 실패해도 기존 목록은 표시 */
-    }
-    if (syncPast) {
-      try {
-        const pastRes = await fetch("/api/rooms/funein-past-sync?force=1", {
-          method: "POST",
-        });
-        if (pastRes.ok) {
-          const sync = await pastRes.json();
-          const pastNotes = Array.isArray(sync.pastNotes) ? sync.pastNotes : [];
-          const monthLines = pastNotes.filter((n: string) =>
-            /^\d{4}-\d{2}:/.test(n)
-          );
-          if (typeof sync.pastFetched === "number") {
-            setSyncNote(
-              monthLines.length
-                ? `지난상가 ${sync.pastFetched}건 · ${monthLines.slice(0, 5).join(" · ")}`
-                : `지난상가 ${sync.pastFetched}건${
-                    sync.pastCreated ? ` (신규 ${sync.pastCreated})` : ""
-                  }`
-            );
-          } else if (sync.errors?.length) {
-            setSyncNote(String(sync.errors[0]));
-          }
-        } else if (pastRes.status >= 400) {
-          const body = await pastRes.json().catch(() => null);
-          if (body?.errors?.[0] || body?.error) {
-            setSyncNote(String(body.errors?.[0] || body.error));
-          }
-        }
-      } catch {
-        /* 지난상가 실패해도 현황은 표시 */
-      }
-    }
+  /** DB 일정만 빠르게 조회 (funein 스크랩과 분리) */
+  const loadRooms = useCallback(async () => {
     const res = await fetch("/api/rooms?calendar=1", {
       credentials: "same-origin",
       cache: "no-store",
@@ -161,19 +125,36 @@ export default function AdminRoomsPage() {
     const data = await res.json();
     setRooms(Array.isArray(data.items) ? data.items : []);
     setError("");
-  }
+  }, []);
+
+  /** 현황판만 가볍게 동기화. 지난상가 force 수집은 페이지에서 돌리지 않음 */
+  const syncFuneinLight = useCallback(async () => {
+    try {
+      const res = await fetch("/api/rooms/funein-sync", { method: "POST" });
+      if (!res.ok) return false;
+      const body = await res.json().catch(() => null);
+      if (body?.skipped) return false;
+      return true;
+    } catch {
+      return false;
+    }
+  }, []);
+
+  // 시계·상태 파생용 (네트워크 없음)
+  useEffect(() => {
+    const timer = setInterval(() => setNow(Date.now()), NOW_TICK_MS);
+    return () => clearInterval(timer);
+  }, []);
 
   // 상세 모달이 열려 있으면 폴링을 멈춰 조회가 끊기지 않게 한다.
   useEffect(() => {
     if (viewRoom) return;
     let cancelled = false;
-    let first = true;
-    async function tick() {
+
+    async function refreshRooms() {
       if (cancelled) return;
-      setNow(Date.now());
       try {
-        await load(first, first);
-        first = false;
+        await loadRooms();
       } catch (err) {
         if (!cancelled) {
           setError(
@@ -182,13 +163,32 @@ export default function AdminRoomsPage() {
         }
       }
     }
-    tick();
-    const timer = setInterval(tick, 5_000);
+
+    async function syncThenRefresh() {
+      if (cancelled) return;
+      const changed = await syncFuneinLight();
+      if (cancelled) return;
+      if (changed) await refreshRooms();
+    }
+
+    // 일정표는 즉시 DB에서 표시 → 그다음 백그라운드 동기화
+    void refreshRooms().then(() => {
+      if (!cancelled) void syncThenRefresh();
+    });
+
+    const roomsTimer = setInterval(() => {
+      void refreshRooms();
+    }, ROOMS_POLL_MS);
+    const syncTimer = setInterval(() => {
+      void syncThenRefresh();
+    }, FUNEIN_SYNC_MS);
+
     return () => {
       cancelled = true;
-      clearInterval(timer);
+      clearInterval(roomsTimer);
+      clearInterval(syncTimer);
     };
-  }, [viewRoom]);
+  }, [viewRoom, loadRooms, syncFuneinLight]);
 
   const shown = useMemo(() => {
     const at = new Date(now);
@@ -237,7 +237,6 @@ export default function AdminRoomsPage() {
         </div>
       </div>
       {error && <div className="msg err">{error}</div>}
-      {syncNote ? <div className="msg">{syncNote}</div> : null}
       {viewRoom ? (
         <StatusViewerModal
           room={viewRoom}

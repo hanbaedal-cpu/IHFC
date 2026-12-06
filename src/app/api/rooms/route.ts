@@ -89,7 +89,13 @@ export async function GET(request: Request) {
   // 달력은 지난 사용 기록 전부 필요 — 공개 48시간 필터를 절대 쓰지 않는다.
   if (calendar) {
     if (!admin) return jsonError("권한이 없습니다.", 401);
-    const rooms = await Room.find({}).sort({ startAt: -1 }).lean();
+    // 게스트 비밀번호 등 불필요 필드는 제외해 응답·파싱을 가볍게 유지
+    const rooms = await Room.find({})
+      .select(
+        "roomCode roomName deceasedName hostName burialPlace deceasedPhotoUrl familyText startAt encoffinAt endAt farewellAt status publicNote"
+      )
+      .sort({ startAt: -1 })
+      .lean();
     return Response.json({
       items: rooms.map((room) => ({
         ...serializeRoom(room as Record<string, unknown>),

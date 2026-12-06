@@ -176,16 +176,20 @@ export function CalendarBoard({
   }, [days]);
 
   const weekLayouts = useMemo(() => {
+    if (!weeks.length) return [];
+    const visibleStart = weeks[0][0].index;
+    const visibleEnd = weeks[weeks.length - 1][6].index;
+
+    // 화면에 보이는 달(주 그리드)과 겹치는 일정만 계산
     const ranges = rooms
       .map((room) => {
         const range = roomRange(room);
         return range ? { room, ...range } : null;
       })
-      .filter(Boolean) as {
-      room: CalendarRoom;
-      startIndex: number;
-      endIndex: number;
-    }[];
+      .filter(
+        (item): item is { room: CalendarRoom; startIndex: number; endIndex: number } =>
+          !!item && item.endIndex >= visibleStart && item.startIndex <= visibleEnd
+      );
 
     return weeks.map((weekDays, weekIndex) => {
       const weekStart = weekDays[0].index;
