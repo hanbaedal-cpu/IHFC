@@ -27,14 +27,14 @@
   --rd-text-soft: #4f5d56;
   --rd-text-muted: #7a857f;
   --rd-white: #ffffff;
-  --rd-max: 1200px;
+  --rd-max: 1280px;
   --rd-gutter: 2rem;
   --rd-banner-h: 2.35rem;
   --rd-nav-h: 4.5rem;
   --rd-header-h: calc(var(--rd-banner-h) + var(--rd-nav-h));
 }
 
-/* 공통 폭 1200px — 섹션 배경까지 포함 */
+/* 공통 폭 1280px — 섹션 배경까지 포함 */
 .rd-hero,
 .rd-about,
 .rd-facilities,
@@ -43,7 +43,7 @@
 .rd-footer {
   box-sizing: border-box;
   width: 100%;
-  max-width: 1200px;
+  max-width: 1280px;
   margin-inline: auto;
 }
 
@@ -55,7 +55,7 @@
 .rd-status-inner {
   box-sizing: border-box;
   width: 100%;
-  max-width: 1200px;
+  max-width: 1280px;
   margin-inline: auto;
   padding-inline: var(--rd-gutter);
 }
@@ -583,7 +583,7 @@
   display: grid;
   gap: 0.7rem;
   width: 100%;
-  max-width: 1200px;
+  max-width: 1280px;
   max-height: calc(100dvh - var(--rd-header-h));
   overflow-y: auto;
   overscroll-behavior: contain;
@@ -1414,7 +1414,7 @@
   }
 }
 
-/* Footer — 본문(빈소현황 등)과 같은 1200 좌측 라인으로 정렬 */
+/* Footer — 본문(빈소현황 등)과 같은 1280 좌측 라인으로 정렬 */
 .rd-footer {
   background: #121a17;
   color: rgba(255, 255, 255, 0.7);
@@ -1486,7 +1486,7 @@
 .loc-page {
   box-sizing: border-box;
   width: 100%;
-  max-width: 1200px;
+  max-width: 1280px;
   margin-inline: auto;
   padding: 4rem 0 5rem;
   background: #f3f5f3;

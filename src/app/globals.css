@@ -14,9 +14,9 @@
   --line: #d9e0db;
   --danger: #9b3b3b;
   --ok: #2f6b4f;
-  --site-max: 1200px;
+  --site-max: 1280px;
   --site-gutter: 2rem;
-  --rd-max: 1200px;
+  --rd-max: 1280px;
   --rd-gutter: 2rem;
 }
 
@@ -1666,8 +1666,8 @@ th {
 }
 
 .sns-bar {
-  /* 뷰포트가 아니라 1200px 콘텐츠 밴드 오른쪽 가장자리 */
-  --sns-band: var(--site-max, 1200px);
+  /* 뷰포트가 아니라 1280px 콘텐츠 밴드 오른쪽 가장자리 */
+  --sns-band: var(--site-max, 1280px);
   position: fixed;
   top: 45%;
   z-index: 45;
@@ -1979,7 +1979,7 @@ th {
 }
 
 .admin-shell-work .admin-main {
-  max-width: var(--site-max, 1200px);
+  max-width: var(--site-max, 1280px);
   margin: 0 auto;
   padding: 1.25rem clamp(0.75rem, 2vw, 1.5rem) 2rem;
 }
