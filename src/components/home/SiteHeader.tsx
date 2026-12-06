@@ -180,13 +180,19 @@ export function SiteHeader({
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src="/images/header-logo.png"
-              alt={siteName}
-              className="rd-brand-logo"
-              width={260}
-              height={40}
+              src="/images/logo-mark.png"
+              alt=""
+              className="rd-brand-mark"
+              width={48}
+              height={48}
               fetchPriority="high"
             />
+            <span className="rd-brand-text">
+              <span className="rd-brand-en">
+                KCOMWEL INCHEON HOSPITAL FUNERAL CENTER
+              </span>
+              <span className="rd-brand-ko">{siteName}</span>
+            </span>
           </Link>
 
           <nav className="rd-links" aria-label={labels.mainNav}>
