@@ -2,9 +2,8 @@
 import { connectDB } from "@/lib/mongodb";
 import { getSiteSettings } from "@/models/SiteSettings";
 import { docToPlain, loadSiteSettingsForLocale } from "@/lib/i18n/load-content";
-import { Room } from "@/models/Room";
-import { isFarewellPassed, publicRoomQuery } from "@/lib/rooms";
 import { formatKstDate } from "@/lib/time";
+import { loadPublicViewerRooms } from "@/lib/public-rooms";
 import { ABOUT_IMAGE, HERO_IMAGE } from "@/lib/site-content";
 import {
   getFacilitiesForLocale,
@@ -15,10 +14,7 @@ import { ConsultationForm } from "@/components/home/ConsultationForm";
 import { FacilityGallery } from "@/components/home/FacilityGallery";
 import { SiteFooter } from "@/components/home/SiteFooter";
 import { CopyAddressButton } from "@/components/home/CopyAddressButton";
-import {
-  StatusViewerTable,
-  type StatusViewerRoom,
-} from "@/components/home/StatusViewerTable";
+import { StatusViewerTable } from "@/components/home/StatusViewerTable";
 import { getLocale } from "@/lib/i18n/locale";
 import { t } from "@/lib/i18n/dictionaries";
 import {
@@ -26,7 +22,6 @@ import {
   publicAddress,
   publicSiteName,
 } from "@/lib/i18n/location-display";
-import { localizePlain } from "@/lib/i18n/content";
 import { pickLocalizedField } from "@/lib/i18n/locale-fields";
 import { publicUiLabels } from "@/lib/i18n/public-labels";
 import {
@@ -77,37 +72,17 @@ function renderHeroSubtitle(text: string) {
 
 export default async function HomePage() {
   await connectDB();
-  // 홈 빈소현황은 MongoDB만 조회. funein→DB는 서버 1분 스케줄러가 담당.
+  // 홈 빈소현황은 MongoDB(+짧은 캐시)만 조회. funein→DB는 1분 스케줄러.
   const locale = await getLocale();
-  const settingsRaw = await getSiteSettings();
-  const settings = await loadSiteSettingsForLocale(locale);
+  const [settingsRaw, settings, viewerRooms, facilities, guideSteps] =
+    await Promise.all([
+      getSiteSettings(),
+      loadSiteSettingsForLocale(locale),
+      loadPublicViewerRooms(locale),
+      getFacilitiesForLocale(locale),
+      getGuideStepsForLocale(locale),
+    ]);
   const settingsPlain = docToPlain(settingsRaw);
-  const rooms = await Room.find(publicRoomQuery())
-    .sort({ startAt: 1 })
-    .lean();
-
-  const [facilities, guideSteps] = await Promise.all([
-    getFacilitiesForLocale(locale),
-    getGuideStepsForLocale(locale),
-  ]);
-
-  const burialPlaces = await Promise.all(
-    rooms.map((room) => localizePlain(room.burialPlace || "", locale))
-  );
-  const viewerRooms: StatusViewerRoom[] = rooms.map((room, index) => ({
-    id: String(room._id),
-    roomName: room.roomName,
-    deceasedName: room.deceasedName,
-    hostName: room.hostName,
-    burialPlace: burialPlaces[index] || "",
-    deceasedPhotoUrl: room.deceasedPhotoUrl || "",
-    familyText: room.familyText || "",
-    startAt: room.startAt,
-    encoffinAt: room.encoffinAt || room.startAt,
-    farewellAt: room.farewellAt || room.endAt,
-    endAt: room.endAt,
-    isPast: isFarewellPassed(room.farewellAt, room.endAt),
-  }));
 
   const phone = settings.phone || "032-500-0444";
   const hospitalPhone = settings.hospitalPhone || "032-500-0114";

@@ -4,54 +4,31 @@ import {
   loadPageContentForLocale,
   loadSiteSettingsForLocale,
 } from "@/lib/i18n/load-content";
-import { Room } from "@/models/Room";
-import { isFarewellPassed, publicRoomQuery } from "@/lib/rooms";
 import { formatKstDate } from "@/lib/time";
 import { PublicShell } from "@/components/home/PublicShell";
 import { SiteFooter } from "@/components/home/SiteFooter";
-import {
-  StatusViewerTable,
-  type StatusViewerRoom,
-} from "@/components/home/StatusViewerTable";
+import { StatusViewerTable } from "@/components/home/StatusViewerTable";
 import { getLocale } from "@/lib/i18n/locale";
 import { t } from "@/lib/i18n/dictionaries";
-import { localizePlain } from "@/lib/i18n/content";
 import { pageSlotInlineStyle, pageTextBlockStyle } from "@/lib/page-visual";
+import { loadPublicViewerRooms } from "@/lib/public-rooms";
 
 export const dynamic = "force-dynamic";
 
 export default async function StatusPage() {
   await connectDB();
-  // 빈소현황은 MongoDB만 조회. funein→DB는 서버 1분 스케줄러가 담당.
+  // 빈소현황은 MongoDB(+짧은 메모리 캐시)만 조회. funein→DB는 1분 스케줄러.
   const locale = await getLocale();
-  const [settings, page, rooms] = await Promise.all([
+  const [settings, page, viewerRooms] = await Promise.all([
     loadSiteSettingsForLocale(locale),
     loadPageContentForLocale("status", locale),
-    Room.find(publicRoomQuery()).sort({ startAt: 1 }).lean(),
+    loadPublicViewerRooms(locale),
   ]);
   const pageRaw = docToPlain(page);
-  const burialPlaces = await Promise.all(
-    rooms.map((room) => localizePlain(room.burialPlace || "", locale))
-  );
   const pageRecord = pageRaw as unknown as Record<string, unknown>;
   const textStyle = pageTextBlockStyle(pageRecord);
   const titleStyle = pageSlotInlineStyle(pageRecord, "title");
   const bodyStyle = pageSlotInlineStyle(pageRecord, "body");
-
-  const viewerRooms: StatusViewerRoom[] = rooms.map((room, index) => ({
-    id: String(room._id),
-    roomName: room.roomName,
-    deceasedName: room.deceasedName,
-    hostName: room.hostName,
-    burialPlace: burialPlaces[index] || "",
-    deceasedPhotoUrl: room.deceasedPhotoUrl || "",
-    familyText: room.familyText || "",
-    startAt: room.startAt,
-    encoffinAt: room.encoffinAt || room.startAt,
-    farewellAt: room.farewellAt || room.endAt,
-    endAt: room.endAt,
-    isPast: isFarewellPassed(room.farewellAt, room.endAt),
-  }));
 
   return (
     <main className="rd-page-fill">

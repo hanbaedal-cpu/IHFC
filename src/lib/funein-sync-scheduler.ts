@@ -1,4 +1,5 @@
 import { hasFuneinCredentials, syncRoomsFromFunein } from "@/lib/funein-sync";
+import { invalidatePublicRoomsCache } from "@/lib/public-rooms";
 
 /** funein→DB 빈소 현황 백그라운드 동기화 주기 */
 export const FUNEIN_DB_SYNC_MS = 60_000;
@@ -16,6 +17,7 @@ async function tick() {
       return;
     }
     if (result.created || result.updated || result.closed) {
+      invalidatePublicRoomsCache();
       console.info(
         `[funein-sync-scheduler] created=${result.created} updated=${result.updated} closed=${result.closed}`
       );
