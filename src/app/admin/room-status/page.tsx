@@ -71,38 +71,48 @@ export default function RoomStatusPage() {
   const closeView = useCallback(() => setViewRoom(null), []);
 
   useEffect(() => {
-    let cancelled = false;
     const today = todayKstKey();
     setFrom(today);
     setTo(today);
     setReady(true);
+  }, []);
 
-    async function tick(force = false) {
+  // 상세 모달이 열려 있으면 폴링을 멈춰 조회가 끊기지 않게 한다.
+  useEffect(() => {
+    if (viewRoom) return;
+    let cancelled = false;
+    let first = true;
+
+    async function tick() {
       if (cancelled) return;
       try {
         await fetch(
-          force ? "/api/rooms/funein-sync?force=1" : "/api/rooms/funein-sync",
+          first ? "/api/rooms/funein-sync?force=1" : "/api/rooms/funein-sync",
           { method: "POST" }
         );
       } catch {
         /* 동기화 실패해도 목록은 표시 */
       }
+      first = false;
       try {
-        const res = await fetch("/api/rooms?calendar=1");
+        const res = await fetch("/api/rooms?calendar=1", {
+          credentials: "same-origin",
+          cache: "no-store",
+        });
         const data = await res.json();
-        if (!cancelled) setRooms(data.items || []);
+        if (!cancelled) setRooms(Array.isArray(data.items) ? data.items : []);
       } catch {
         if (!cancelled) setRooms([]);
       }
     }
 
-    tick(true);
-    const timer = setInterval(() => tick(false), 5_000);
+    tick();
+    const timer = setInterval(tick, 5_000);
     return () => {
       cancelled = true;
       clearInterval(timer);
     };
-  }, []);
+  }, [viewRoom]);
 
   const roomChoices = useMemo(() => {
     const list: string[] = [...ROOM_OPTIONS];

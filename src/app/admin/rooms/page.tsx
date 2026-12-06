@@ -68,12 +68,12 @@ type Room = CalendarRoom & {
 function toViewerRoom(room: Room): StatusViewerRoom {
   return {
     id: room.id,
-    roomName: room.roomName,
-    deceasedName: room.deceasedName,
-    hostName: room.hostName,
-    burialPlace: room.burialPlace,
-    deceasedPhotoUrl: room.deceasedPhotoUrl,
-    familyText: room.familyText,
+    roomName: room.roomName || "",
+    deceasedName: room.deceasedName || "",
+    hostName: room.hostName || "",
+    burialPlace: room.burialPlace || "",
+    deceasedPhotoUrl: room.deceasedPhotoUrl || "",
+    familyText: room.familyText || "",
     startAt: room.startAt,
     encoffinAt: room.encoffinAt || room.startAt,
     farewellAt: room.farewellAt || room.endAt,
@@ -99,26 +99,43 @@ export default function AdminRoomsPage() {
   const [now, setNow] = useState(() => Date.now());
   const closeView = useCallback(() => setViewRoom(null), []);
 
+  const openViewer = useCallback((room: Room) => {
+    setViewRoom(toViewerRoom(room));
+  }, []);
+
   async function load() {
     try {
       await fetch("/api/rooms/funein-sync", { method: "POST" });
     } catch {
       /* 동기화 실패해도 기존 목록은 표시 */
     }
-    const res = await fetch("/api/rooms?calendar=1");
+    const res = await fetch("/api/rooms?calendar=1", {
+      credentials: "same-origin",
+      cache: "no-store",
+    });
+    if (!res.ok) {
+      throw new Error(res.status === 401 ? "로그인이 필요합니다." : "목록 조회 실패");
+    }
     const data = await res.json();
-    setRooms(data.items || []);
+    setRooms(Array.isArray(data.items) ? data.items : []);
+    setError("");
   }
 
+  // 상세 모달이 열려 있으면 폴링을 멈춰 조회가 끊기지 않게 한다.
   useEffect(() => {
+    if (viewRoom) return;
     let cancelled = false;
     async function tick() {
       if (cancelled) return;
       setNow(Date.now());
       try {
         await load();
-      } catch {
-        if (!cancelled) setError("빈소 일정을 불러오지 못했습니다.");
+      } catch (err) {
+        if (!cancelled) {
+          setError(
+            err instanceof Error ? err.message : "빈소 일정을 불러오지 못했습니다."
+          );
+        }
       }
     }
     tick();
@@ -127,7 +144,7 @@ export default function AdminRoomsPage() {
       cancelled = true;
       clearInterval(timer);
     };
-  }, []);
+  }, [viewRoom]);
 
   const shown = useMemo(() => {
     const at = new Date(now);
@@ -209,7 +226,7 @@ export default function AdminRoomsPage() {
                     : undefined
               }
               onClick={() => {
-                if (focus) setViewRoom(toViewerRoom(focus));
+                if (focus) openViewer(focus);
               }}
             >
               <div className="room-board-name">
@@ -265,7 +282,12 @@ export default function AdminRoomsPage() {
         </div>
         <CalendarBoard
           rooms={shown}
-          onSelect={(room) => setViewRoom(toViewerRoom(room as Room))}
+          onSelect={(room) => {
+            const full =
+              shown.find((r) => r.id === room.id) ||
+              rooms.find((r) => r.id === room.id);
+            if (full) openViewer(full);
+          }}
         />
       </div>
     </div>

@@ -31,8 +31,9 @@ function familyLines(
 ) {
   const raw = familyText?.trim();
   if (!raw) {
-    if (!hostName.trim()) return [] as { relation: string; names: string }[];
-    return [{ relation: hostLabel, names: hostName.trim() }];
+    const host = (hostName || "").trim();
+    if (!host) return [] as { relation: string; names: string }[];
+    return [{ relation: hostLabel, names: host }];
   }
   return raw
     .split(/\r?\n/)
