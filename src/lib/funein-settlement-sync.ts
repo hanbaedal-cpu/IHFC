@@ -1,0 +1,260 @@
+import { connectDB } from "@/lib/mongodb";
+import { Settlement } from "@/models/Settlement";
+import { Room } from "@/models/Room";
+import { ROOM_OPTIONS } from "@/lib/rooms";
+import { kstDateKey, kstYearMonth } from "@/lib/time";
+import {
+  hasFuneinCredentials,
+  loginFuneinSession,
+} from "@/lib/funein-sync";
+
+const FUNEIN_ORIGIN = "https://www.funein.com";
+const FUNEIN_UA =
+  "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36";
+const SETTLEMENT_LIST_API =
+  `${FUNEIN_ORIGIN}/ichos/j/a/product/funeral/inout/list/get/api/`;
+
+const SHORT_TO_FULL: Record<string, (typeof ROOM_OPTIONS)[number]> = {
+  "101호": "101호(특실)",
+  "102호": "102호(일반실)",
+  "201호": "201호(VIP)",
+  "202호": "202호(특실)",
+  무빈소1: "무빈소1",
+  무빈소2: "무빈소2",
+  무빈소3: "무빈소3",
+  가족장: "가족장",
+};
+
+type FuneinSettlementItem = {
+  id: number | string;
+  funeral_name?: string;
+  room_name?: string;
+  leave_at?: string | null;
+  additional_etc1?: string | null;
+  cate_sum_1?: number | null;
+  cate_sum_2?: number | null;
+  cate_sum_3?: number | null;
+  total_sum?: number | null;
+  discount?: number | null;
+  binso_discount_payment?: number | null;
+  card?: number | null;
+  cash?: number | null;
+};
+
+function num(v: unknown) {
+  const n = typeof v === "number" ? v : Number(v);
+  return Number.isFinite(n) ? n : 0;
+}
+
+function mapRoomName(roomShort: string) {
+  const cleaned = roomShort.replace(/\s+/g, "");
+  return SHORT_TO_FULL[cleaned] || SHORT_TO_FULL[roomShort] || cleaned || roomShort;
+}
+
+function pad2(n: number) {
+  return String(n).padStart(2, "0");
+}
+
+/** 발인 기준 yearMonth (KST) */
+function yearMonthOf(date: Date) {
+  const { year, month } = kstYearMonth(date);
+  return `${year}-${pad2(month)}`;
+}
+
+function monthRange(year: number, month: number) {
+  const start = `${year}-${pad2(month)}-01`;
+  const next =
+    month === 12
+      ? `${year + 1}-01-01`
+      : `${year}-${pad2(month + 1)}-01`;
+  return { start, end: next };
+}
+
+async function fetchSettlementMonth(
+  cookie: string,
+  year: number,
+  month: number
+): Promise<FuneinSettlementItem[]> {
+  const { start, end } = monthRange(year, month);
+  const url = new URL(SETTLEMENT_LIST_API);
+  url.searchParams.set("search_start_date", start);
+  url.searchParams.set("search_end_date", end);
+  url.searchParams.set("search_funeral_name", "");
+
+  const res = await fetch(url.toString(), {
+    method: "GET",
+    cache: "no-store",
+    headers: {
+      "User-Agent": FUNEIN_UA,
+      Accept: "application/json",
+      "X-Requested-With": "XMLHttpRequest",
+      Cookie: cookie,
+      Referer: `${FUNEIN_ORIGIN}/ichos/j/a/inoutf/`,
+    },
+  });
+  if (!res.ok) {
+    throw new Error(`funein 정산 API 오류 (${res.status})`);
+  }
+  const data = await res.json();
+  if (!Array.isArray(data)) {
+    throw new Error("funein 정산 API 응답 형식이 올바르지 않습니다.");
+  }
+  return data as FuneinSettlementItem[];
+}
+
+export async function syncSettlementsFromFunein(opts?: {
+  /** 포함할 과거 개월 수 (현재 달 포함). 기본 6 */
+  months?: number;
+}) {
+  if (!hasFuneinCredentials()) {
+    return {
+      ok: false as const,
+      upserted: 0,
+      skipped: 0,
+      notes: [
+        "FUNEIN_USERNAME/PASSWORD가 없어 정산을 동기화하지 못했습니다.",
+      ],
+    };
+  }
+
+  const cookie = await loginFuneinSession();
+  if (!cookie) {
+    return {
+      ok: false as const,
+      upserted: 0,
+      skipped: 0,
+      notes: ["funein 로그인에 실패했습니다."],
+    };
+  }
+
+  await connectDB();
+  const months = Math.max(1, Math.min(24, opts?.months ?? 6));
+  const now = new Date();
+  const { year: cy, month: cm } = kstYearMonth(now);
+
+  const notes: string[] = [];
+  let upserted = 0;
+  let skipped = 0;
+  const seen = new Set<string>();
+
+  for (let i = 0; i < months; i++) {
+    let y = cy;
+    let m = cm - i;
+    while (m <= 0) {
+      m += 12;
+      y -= 1;
+    }
+    let items: FuneinSettlementItem[] = [];
+    try {
+      items = await fetchSettlementMonth(cookie, y, m);
+    } catch (err) {
+      notes.push(
+        `${y}-${pad2(m)}: ${err instanceof Error ? err.message : "조회 실패"}`
+      );
+      continue;
+    }
+
+    for (const item of items) {
+      const funeralId = String(item.id ?? "").trim();
+      if (!funeralId || seen.has(funeralId)) {
+        skipped++;
+        continue;
+      }
+      seen.add(funeralId);
+
+      const leaveRaw = item.leave_at;
+      if (!leaveRaw) {
+        skipped++;
+        continue;
+      }
+      const farewellAt = new Date(leaveRaw);
+      if (Number.isNaN(farewellAt.getTime())) {
+        skipped++;
+        continue;
+      }
+
+      const deceasedName = String(item.funeral_name || "").trim();
+      const roomShort = String(item.room_name || "").trim() || "미지정";
+      if (!deceasedName) {
+        skipped++;
+        continue;
+      }
+
+      const hallAmount = num(item.cate_sum_1);
+      const restaurantAmount = num(item.cate_sum_2);
+      const storeAmount = num(item.cate_sum_3);
+      const subtotal = num(item.total_sum);
+      const discount =
+        num(item.discount) + num(item.binso_discount_payment);
+      const totalAmount = Math.max(0, subtotal - discount);
+      const roomName = mapRoomName(roomShort);
+
+      const room = await Room.findOne({
+        deceasedName,
+        $or: [{ roomName }, { roomName: roomShort }],
+      })
+        .sort({ farewellAt: -1, endAt: -1 })
+        .select("_id")
+        .lean();
+
+      await Settlement.findOneAndUpdate(
+        { funeinFuneralId: funeralId },
+        {
+          $set: {
+            funeinFuneralId: funeralId,
+            serialNo: String(item.additional_etc1 || "").trim(),
+            deceasedName,
+            roomShort,
+            roomName,
+            farewellAt,
+            yearMonth: yearMonthOf(farewellAt),
+            hallAmount,
+            restaurantAmount,
+            storeAmount,
+            subtotal,
+            discount,
+            totalAmount,
+            cardAmount: num(item.card),
+            cashAmount: num(item.cash),
+            roomId: room?._id ?? null,
+            source: "funein",
+          },
+        },
+        { upsert: true, new: true }
+      );
+      upserted++;
+    }
+  }
+
+  notes.push(
+    `동기화 완료: ${upserted}건 반영` +
+      (skipped ? `, ${skipped}건 건너뜀` : "")
+  );
+
+  return { ok: true as const, upserted, skipped, notes };
+}
+
+export function serializeSettlement(doc: Record<string, unknown>) {
+  return {
+    id: String(doc._id),
+    funeinFuneralId: String(doc.funeinFuneralId || ""),
+    serialNo: String(doc.serialNo || ""),
+    deceasedName: String(doc.deceasedName || ""),
+    roomShort: String(doc.roomShort || ""),
+    roomName: String(doc.roomName || ""),
+    farewellAt: doc.farewellAt,
+    farewellDate: doc.farewellAt
+      ? kstDateKey(doc.farewellAt as Date)
+      : "",
+    yearMonth: String(doc.yearMonth || ""),
+    hallAmount: num(doc.hallAmount),
+    restaurantAmount: num(doc.restaurantAmount),
+    storeAmount: num(doc.storeAmount),
+    subtotal: num(doc.subtotal),
+    discount: num(doc.discount),
+    totalAmount: num(doc.totalAmount),
+    cardAmount: num(doc.cardAmount),
+    cashAmount: num(doc.cashAmount),
+    source: String(doc.source || "funein"),
+  };
+}

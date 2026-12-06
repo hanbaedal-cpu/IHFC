@@ -50,6 +50,7 @@ export function PublicShell({
           sitemap: t(locale, "nav.sitemap"),
           siteManage: t(locale, "nav.siteManage"),
           workManage: t(locale, "nav.workManage"),
+          mgmtManage: t(locale, "nav.mgmtManage"),
           login: ui.login,
           logout: ui.logout,
           menu: ui.menu,

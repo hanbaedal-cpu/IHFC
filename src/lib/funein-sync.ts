@@ -883,14 +883,14 @@ function cookieHeader(jar: Map<string, string>) {
   return [...jar.entries()].map(([k, v]) => `${k}=${v}`).join("; ");
 }
 
-function hasFuneinCredentials() {
+export function hasFuneinCredentials() {
   return Boolean(
     process.env.FUNEIN_USERNAME?.trim() && process.env.FUNEIN_PASSWORD?.trim()
   );
 }
 
 /** Django 로그인 후 세션 쿠키 문자열. 계정 없으면 빈 문자열. */
-async function loginFuneinSession(): Promise<string> {
+export async function loginFuneinSession(): Promise<string> {
   const username = process.env.FUNEIN_USERNAME?.trim();
   const password = process.env.FUNEIN_PASSWORD?.trim();
   if (!username || !password) return "";

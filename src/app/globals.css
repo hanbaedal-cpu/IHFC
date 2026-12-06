@@ -1213,7 +1213,12 @@ th {
 }
 
 .calendar-weekdays,
-.calendar-grid {
+.calendar-grid:not(.calendar-grid-weeks) {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+
+.calendar-weekdays {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
 }
@@ -1226,11 +1231,26 @@ th {
   background: #f3f6f4;
 }
 
-.calendar-cell {
-  min-height: 96px;
+.calendar-grid-weeks {
+  display: flex;
+  flex-direction: column;
+}
+
+.calendar-week {
+  position: relative;
   border-top: 1px solid var(--line);
+}
+
+.calendar-week-days {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  height: 100%;
+}
+
+.calendar-cell {
+  min-height: 72px;
   border-right: 1px solid var(--line);
-  padding: 0.4rem;
+  padding: 0.35rem 0.3rem;
 }
 
 .calendar-cell.muted {
@@ -1241,7 +1261,21 @@ th {
 .calendar-day {
   font-size: 0.8rem;
   font-weight: 700;
-  margin-bottom: 0.3rem;
+  line-height: 1.2;
+}
+
+.calendar-week-events {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 1.45rem;
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  column-gap: 0;
+  row-gap: 2px;
+  padding: 0;
+  pointer-events: none;
+  z-index: 1;
 }
 
 .calendar-events {
@@ -1251,26 +1285,53 @@ th {
 
 .cal-event {
   display: grid;
-  gap: 0.05rem;
+  align-content: center;
+  gap: 0.02rem;
   border: 0;
   border-radius: 0.35rem;
-  padding: 0.2rem 0.35rem;
+  padding: 0.15rem 0.35rem;
+  margin: 0 3px;
+  min-width: 0;
   font-size: 0.72rem;
   text-align: left;
   cursor: pointer;
   background: #e7f0eb;
   color: var(--green-900);
+  overflow: hidden;
+  white-space: nowrap;
+  pointer-events: auto;
+}
+
+.cal-event.is-multi {
+  margin-left: 3px;
+  margin-right: 3px;
+}
+
+.cal-event.continues-before {
+  margin-left: 0;
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
+}
+
+.cal-event.continues-after {
+  margin-right: 0;
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
 }
 
 .cal-event-room {
   font-weight: 700;
-  line-height: 1.2;
+  line-height: 1.15;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .cal-event-marks {
   font-size: 0.65rem;
   opacity: 0.9;
-  line-height: 1.2;
+  line-height: 1.15;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .cal-event.status-active {
@@ -2969,6 +3030,88 @@ th {
 @media (max-width: 800px) {
   .visit-kpis {
     grid-template-columns: 1fr;
+  }
+}
+
+.settlement-modes {
+  display: inline-flex;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  overflow: hidden;
+  margin: 0 0 1rem;
+}
+
+.settlement-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1rem;
+  align-items: end;
+  margin-bottom: 1.25rem;
+}
+
+.settlement-filters label {
+  display: grid;
+  gap: 0.3rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #4a554c;
+}
+
+.settlement-filters input,
+.settlement-filters select {
+  min-width: 10rem;
+  padding: 0.45rem 0.6rem;
+  border: 1px solid var(--line);
+  border-radius: 0.4rem;
+  background: #fff;
+}
+
+.settlement-kpis {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
+.settlement-room-summary {
+  margin-bottom: 1.5rem;
+}
+
+.settlement-table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: 0.75rem;
+  background: #fff;
+}
+
+.settlement-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.88rem;
+}
+
+.settlement-table th,
+.settlement-table td {
+  padding: 0.55rem 0.7rem;
+  border-bottom: 1px solid var(--line);
+  text-align: right;
+  white-space: nowrap;
+}
+
+.settlement-table th:nth-child(-n + 4),
+.settlement-table td:nth-child(-n + 4) {
+  text-align: left;
+}
+
+.settlement-table thead th {
+  background: #f3f6f4;
+  font-weight: 700;
+}
+
+.settlement-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+@media (max-width: 900px) {
+  .settlement-kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 

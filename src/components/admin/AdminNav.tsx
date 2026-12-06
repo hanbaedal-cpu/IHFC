@@ -5,6 +5,7 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { SITE_MANAGE_EXTRA_LINKS } from "@/lib/site-menu";
 import { SITE_MANAGE_LINKS } from "@/lib/sitemap";
 import { WORK_MANAGE_LINKS } from "@/lib/work-menu";
+import { MGMT_MANAGE_LINKS } from "@/lib/mgmt-menu";
 
 function isSiteManageActive(
   pathname: string,
@@ -33,7 +34,7 @@ export function AdminNav() {
     <aside className="admin-nav">
       <div className="admin-brand">
         <strong>IHFC 관리</strong>
-        <span>홈페이지관리 · 업무관리</span>
+        <span>홈페이지관리 · 업무관리 · 경영관리</span>
       </div>
       <nav>
         <div className="admin-group">
@@ -73,6 +74,18 @@ export function AdminNav() {
         <div className="admin-group">
           <div className="admin-group-title">업무관리</div>
           {WORK_MANAGE_LINKS.map((link) => (
+            <Link
+              key={link.href}
+              href={link.href}
+              className={pathname.startsWith(link.href) ? "active" : undefined}
+            >
+              {link.label}
+            </Link>
+          ))}
+        </div>
+        <div className="admin-group">
+          <div className="admin-group-title">경영관리</div>
+          {MGMT_MANAGE_LINKS.map((link) => (
             <Link
               key={link.href}
               href={link.href}

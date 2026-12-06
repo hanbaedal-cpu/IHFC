@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { ensureAdminSeed, loginAdmin } from "@/lib/auth";
+import { ensureAdminSeed, ensureCeoSeed, loginAdmin } from "@/lib/auth";
 import { jsonError } from "@/lib/utils";
 
 const schema = z.object({
@@ -11,6 +11,7 @@ export async function POST(request: Request) {
   try {
     const body = schema.parse(await request.json());
     await ensureAdminSeed();
+    await ensureCeoSeed();
     const user = await loginAdmin(body.username, body.password);
     if (!user) return jsonError("아이디 또는 비밀번호가 올바르지 않습니다.", 401);
     return Response.json({

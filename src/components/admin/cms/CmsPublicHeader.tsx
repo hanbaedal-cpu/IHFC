@@ -52,6 +52,7 @@ export function CmsPublicHeader() {
           sitemap: "사이트맵",
           siteManage: "홈페이지관리",
           workManage: "업무관리",
+          mgmtManage: "경영관리",
           login: "로그인",
           logout: "로그아웃",
           menu: "메뉴",

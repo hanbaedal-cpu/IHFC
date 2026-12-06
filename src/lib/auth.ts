@@ -111,3 +111,28 @@ export async function ensureAdminSeed() {
 
   return existing;
 }
+
+/** 경영관리용 CEO 계정 (기본 ceo / mygroup). 비밀번호는 환경값과 항상 맞춤. */
+export async function ensureCeoSeed() {
+  await connectDB();
+  const username = process.env.CEO_USERNAME || "ceo";
+  const password = process.env.CEO_PASSWORD || "mygroup";
+  const passwordHash = await hashPassword(password);
+  let existing = await User.findOne({ username });
+  if (!existing) {
+    existing = await User.create({
+      username,
+      passwordHash,
+      name: "경영관리자",
+      role: "admin",
+      active: true,
+    });
+    return existing;
+  }
+  existing.passwordHash = passwordHash;
+  existing.active = true;
+  if (!existing.name) existing.name = "경영관리자";
+  if (!existing.role) existing.role = "admin";
+  await existing.save();
+  return existing;
+}

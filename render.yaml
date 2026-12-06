@@ -18,6 +18,10 @@ services:
         value: admin
       - key: ADMIN_PASSWORD
         sync: false
+      - key: CEO_USERNAME
+        value: ceo
+      - key: CEO_PASSWORD
+        value: mygroup
       - key: SOLAPI_API_KEY
         sync: false
       - key: SOLAPI_API_SECRET

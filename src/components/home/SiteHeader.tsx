@@ -7,9 +7,10 @@ import { LanguageSwitcher } from "@/components/home/LanguageSwitcher";
 import type { Locale } from "@/lib/i18n/types";
 import { SiteManageMenuPanel } from "@/components/home/SiteManageMenuPanel";
 import { WorkManageMenuPanel } from "@/components/home/WorkManageMenuPanel";
+import { MgmtManageMenuPanel } from "@/components/home/MgmtManageMenuPanel";
 
 type NavItem = { href: string; label: string };
-type StaffMenu = "site" | "work";
+type StaffMenu = "site" | "work" | "mgmt";
 
 function LoginIcon() {
   return (
@@ -65,6 +66,7 @@ export function SiteHeader({
     sitemap: string;
     siteManage: string;
     workManage: string;
+    mgmtManage: string;
     login: string;
     logout: string;
     menu: string;
@@ -84,6 +86,7 @@ export function SiteHeader({
   const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const siteManageOpen = openMenu === "site";
   const workManageOpen = openMenu === "work";
+  const mgmtManageOpen = openMenu === "mgmt";
   const anyMenuOpen = openMenu !== null;
 
   function clearCloseTimer() {
@@ -214,7 +217,7 @@ export function SiteHeader({
                   {(
                     [
                       {
-                        menu: "site",
+                        menu: "site" as const,
                         label: labels.siteManage,
                         isOpen: siteManageOpen,
                         panel: (
@@ -224,11 +227,21 @@ export function SiteHeader({
                         ),
                       },
                       {
-                        menu: "work",
+                        menu: "work" as const,
                         label: labels.workManage,
                         isOpen: workManageOpen,
                         panel: (
                           <WorkManageMenuPanel
+                            onNavigate={() => setOpenMenu(null)}
+                          />
+                        ),
+                      },
+                      {
+                        menu: "mgmt" as const,
+                        label: labels.mgmtManage,
+                        isOpen: mgmtManageOpen,
+                        panel: (
+                          <MgmtManageMenuPanel
                             onNavigate={() => setOpenMenu(null)}
                           />
                         ),
@@ -331,8 +344,9 @@ export function SiteHeader({
               <div className="rd-mobile-staff-block">
                 {(
                   [
-                    { menu: "site", label: labels.siteManage },
-                    { menu: "work", label: labels.workManage },
+                    { menu: "site" as const, label: labels.siteManage },
+                    { menu: "work" as const, label: labels.workManage },
+                    { menu: "mgmt" as const, label: labels.mgmtManage },
                   ] as const
                 ).map(({ menu, label }) => {
                   const isOpen = mobileOpenMenu === menu;
@@ -340,6 +354,23 @@ export function SiteHeader({
                     setOpen(false);
                     setMobileOpenMenu(null);
                   };
+                  const panel =
+                    menu === "site" ? (
+                      <SiteManageMenuPanel
+                        className="rd-mobile-staff-panel"
+                        onNavigate={closeAll}
+                      />
+                    ) : menu === "work" ? (
+                      <WorkManageMenuPanel
+                        className="rd-mobile-staff-panel"
+                        onNavigate={closeAll}
+                      />
+                    ) : (
+                      <MgmtManageMenuPanel
+                        className="rd-mobile-staff-panel"
+                        onNavigate={closeAll}
+                      />
+                    );
                   return (
                     <div key={menu}>
                       <button
@@ -353,18 +384,7 @@ export function SiteHeader({
                         {label}
                         <span aria-hidden>{isOpen ? " ▴" : " ▾"}</span>
                       </button>
-                      {isOpen &&
-                        (menu === "site" ? (
-                          <SiteManageMenuPanel
-                            className="rd-mobile-staff-panel"
-                            onNavigate={closeAll}
-                          />
-                        ) : (
-                          <WorkManageMenuPanel
-                            className="rd-mobile-staff-panel"
-                            onNavigate={closeAll}
-                          />
-                        ))}
+                      {isOpen && panel}
                     </div>
                   );
                 })}

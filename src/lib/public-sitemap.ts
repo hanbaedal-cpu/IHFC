@@ -3,6 +3,7 @@ import {
   buildSiteManageLinks,
 } from "@/lib/site-menu";
 import { WORK_MANAGE_LINKS } from "@/lib/work-menu";
+import { MGMT_MANAGE_LINKS } from "@/lib/mgmt-menu";
 import { cmsAdminHref } from "@/lib/cms-slug";
 import { t } from "@/lib/i18n/dictionaries";
 import type { Locale } from "@/lib/i18n/types";
@@ -83,6 +84,21 @@ export function buildPublicSitemapSections(opts?: {
           title: t(locale, "sitemap.section.service"),
           href: WORK_MANAGE_LINKS[0]?.href || "/admin/consultations",
           children: WORK_MANAGE_LINKS.map((item) => ({
+            href: item.href,
+            label: item.label,
+          })),
+        },
+      ],
+    },
+    {
+      key: "mgmt",
+      title: t(locale, "sitemap.section.mgmt"),
+      columns: [
+        {
+          key: "mgmt",
+          title: t(locale, "sitemap.section.mgmt"),
+          href: MGMT_MANAGE_LINKS[0]?.href || "/admin/rooms",
+          children: MGMT_MANAGE_LINKS.map((item) => ({
             href: item.href,
             label: item.label,
           })),
