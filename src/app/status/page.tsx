@@ -6,6 +6,7 @@ import {
 } from "@/lib/i18n/load-content";
 import { Room } from "@/models/Room";
 import { isFarewellPassed, publicRoomQuery } from "@/lib/rooms";
+import { syncRoomsFromFunein } from "@/lib/funein-sync";
 import { formatKstDate } from "@/lib/time";
 import { PublicShell } from "@/components/home/PublicShell";
 import { SiteFooter } from "@/components/home/SiteFooter";
@@ -22,6 +23,10 @@ export const dynamic = "force-dynamic";
 
 export default async function StatusPage() {
   await connectDB();
+  // 공개 뷰어 기준으로 빈소 DB를 맞춘 뒤 목록을 보여 준다.
+  await syncRoomsFromFunein().catch((err) => {
+    console.error("[funein-sync]", err);
+  });
   const locale = await getLocale();
   const [settings, page, rooms] = await Promise.all([
     loadSiteSettingsForLocale(locale),
@@ -77,6 +82,7 @@ export default async function StatusPage() {
                 rooms={viewerRooms}
                 locale={locale}
                 emptyLabel={t(locale, "status.empty")}
+                siteName={settings.siteName}
               />
               <p className="rd-status-note">
                 ⓘ {page.body || t(locale, "status.note")}

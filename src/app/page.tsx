@@ -1,9 +1,10 @@
-import Link from "next/link";
+﻿import Link from "next/link";
 import { connectDB } from "@/lib/mongodb";
 import { getSiteSettings } from "@/models/SiteSettings";
 import { docToPlain, loadSiteSettingsForLocale } from "@/lib/i18n/load-content";
 import { Room } from "@/models/Room";
 import { isFarewellPassed, publicRoomQuery } from "@/lib/rooms";
+import { syncRoomsFromFunein } from "@/lib/funein-sync";
 import { formatKstDate } from "@/lib/time";
 import { ABOUT_IMAGE, HERO_IMAGE } from "@/lib/site-content";
 import {
@@ -77,6 +78,9 @@ function renderHeroSubtitle(text: string) {
 
 export default async function HomePage() {
   await connectDB();
+  await syncRoomsFromFunein().catch((err) => {
+    console.error("[funein-sync]", err);
+  });
   const locale = await getLocale();
   const settingsRaw = await getSiteSettings();
   const settings = await loadSiteSettingsForLocale(locale);
@@ -460,6 +464,7 @@ export default async function HomePage() {
               rooms={viewerRooms}
               locale={locale}
               emptyLabel={t(locale, "status.empty")}
+              siteName={settings.siteName}
             />
             <p className="rd-status-note">ⓘ {t(locale, "status.note")}</p>
           </div>
@@ -569,3 +574,4 @@ export default async function HomePage() {
     </main>
   );
 }
+

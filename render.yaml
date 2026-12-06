@@ -28,3 +28,9 @@ services:
         sync: false
       - key: NEXT_PUBLIC_PHONE
         value: 032-500-0444
+      # 공개 뷰어 동기화용 (로그인 불필요). 필요 시 URL만 덮어쓰기.
+      - key: FUNEIN_VIEWER_URL
+        value: https://www.funein.com/ichos/manage/viewer/inner/
+      # cron/외부 호출용 시크릿 (선택). Authorization: Bearer <secret>
+      - key: CRON_SECRET
+        sync: false

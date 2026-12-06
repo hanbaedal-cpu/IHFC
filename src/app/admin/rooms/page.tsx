@@ -130,7 +130,15 @@ export default function AdminRoomsPage() {
   const [saving, setSaving] = useState(false);
   const [now, setNow] = useState(() => Date.now());
 
-  async function load() {
+  async function load(options?: { sync?: boolean; forceSync?: boolean }) {
+    if (options?.sync !== false) {
+      try {
+        const q = options?.forceSync ? "?force=1" : "";
+        await fetch(`/api/rooms/funein-sync${q}`, { method: "POST" });
+      } catch {
+        /* 동기화 실패해도 기존 목록은 표시 */
+      }
+    }
     const res = await fetch("/api/rooms?calendar=1");
     const data = await res.json();
     setRooms(data.items || []);
@@ -735,6 +743,32 @@ export default function AdminRoomsPage() {
           <h1>빈소 등록 · 일정표</h1>
         </div>
         <div className="inline-actions">
+          <button
+            type="button"
+            className="btn btn-ghost"
+            onClick={async () => {
+              setMessage("");
+              setError("");
+              try {
+                const res = await fetch("/api/rooms/funein-sync?force=1", {
+                  method: "POST",
+                });
+                const data = await res.json();
+                if (!res.ok) {
+                  setError(data.error || "funein 동기화에 실패했습니다.");
+                } else {
+                  setMessage(
+                    `funein 동기화: 가져옴 ${data.fetched} · 신규 ${data.created} · 갱신 ${data.updated} · 종료 ${data.closed}`
+                  );
+                }
+              } catch {
+                setError("funein 동기화에 실패했습니다.");
+              }
+              await load({ sync: false });
+            }}
+          >
+            funein 동기화
+          </button>
           <button type="button" className="btn btn-primary" onClick={() => openCreate()}>
             빈소등록
           </button>
@@ -742,7 +776,8 @@ export default function AdminRoomsPage() {
       </div>
       <p style={{ color: "var(--muted)" }}>
         빈소는 101호·102호·201호·202호 중에서 고릅니다. 같은 빈소는 입실 ~ 발인 기간이 겹치게
-        등록할 수 없습니다. 모든 시각은 대한민국 표준시(KST) 기준입니다.
+        등록할 수 없습니다. 모든 시각은 대한민국 표준시(KST) 기준입니다. funein 공개 현황과
+        자동 동기화되며, 필요하면 「funein 동기화」로 바로 맞출 수 있습니다.
       </p>
 
       {message && <div className="msg ok">{message}</div>}

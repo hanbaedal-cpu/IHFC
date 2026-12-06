@@ -8,10 +8,13 @@ import { LOCALE_META, LOCALES, type Locale } from "@/lib/i18n/types";
 const FLAG_RX = 1.5;
 
 /** 태극기 사괘: s=양(실선), b=음(끊긴 선) */
-function FlagKoTrigram(
-  pattern: Array<"s" | "b">,
-  transform: string
-) {
+function FlagKoTrigram({
+  pattern,
+  transform,
+}: {
+  pattern: Array<"s" | "b">;
+  transform: string;
+}) {
   const ys = [-1.32, 0, 1.32];
   return (
     <g
