@@ -21,7 +21,7 @@ function assetToBuffer(data: unknown): Buffer {
   return Buffer.alloc(0);
 }
 
-export async function GET(_request: Request, { params }: Params) {
+export async function GET(request: Request, { params }: Params) {
   const { id } = await params;
   if (!/^[a-f0-9]{24}$/i.test(id)) {
     return new Response("Not found", { status: 404 });
@@ -39,12 +39,27 @@ export async function GET(_request: Request, { params }: Params) {
   }
 
   const body = new Uint8Array(buffer);
+  const mime = asset.mimeType || "application/octet-stream";
+  const wantDownload =
+    new URL(request.url).searchParams.get("download") === "1";
+  const headers: Record<string, string> = {
+    "Content-Type": mime,
+    "Cache-Control": wantDownload
+      ? "no-store"
+      : "public, max-age=31536000, immutable",
+    "Content-Length": String(body.byteLength),
+  };
+  if (wantDownload) {
+    const ext =
+      mime.includes("png")
+        ? "png"
+        : mime.includes("webp")
+          ? "webp"
+          : mime.includes("gif")
+            ? "gif"
+            : "jpg";
+    headers["Content-Disposition"] = `attachment; filename="gallery-${id}.${ext}"`;
+  }
 
-  return new Response(body, {
-    headers: {
-      "Content-Type": asset.mimeType || "application/octet-stream",
-      "Cache-Control": "public, max-age=31536000, immutable",
-      "Content-Length": String(body.byteLength),
-    },
-  });
+  return new Response(body, { headers });
 }

@@ -179,6 +179,57 @@ export default function AdminGalleryPage() {
     }
   }
 
+  function guessExt(url: string, mime?: string | null) {
+    if (mime?.includes("png")) return "png";
+    if (mime?.includes("webp")) return "webp";
+    if (mime?.includes("gif")) return "gif";
+    if (mime?.includes("jpeg") || mime?.includes("jpg")) return "jpg";
+    const fromUrl = url.match(/\.(png|jpe?g|webp|gif)(?:\?|$)/i)?.[1];
+    if (fromUrl) return fromUrl.toLowerCase() === "jpeg" ? "jpg" : fromUrl.toLowerCase();
+    return "jpg";
+  }
+
+  function safeFileName(title: string, ext: string) {
+    const base =
+      title
+        .trim()
+        .replace(/[\\/:*?"<>|]+/g, "_")
+        .replace(/\s+/g, "_")
+        .slice(0, 80) || "gallery";
+    return `${base}.${ext}`;
+  }
+
+  async function download(item: Item) {
+    try {
+      const href = item.imageUrl?.trim();
+      if (!href) {
+        notify("다운로드할 이미지가 없습니다.", true);
+        return;
+      }
+      const url = href.startsWith("/api/gallery/media/")
+        ? `${href}${href.includes("?") ? "&" : "?"}download=1`
+        : href;
+      const res = await fetch(url, { cache: "no-store" });
+      if (!res.ok) {
+        notify("이미지를 내려받지 못했습니다.", true);
+        return;
+      }
+      const blob = await res.blob();
+      const ext = guessExt(href, blob.type);
+      const objectUrl = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = objectUrl;
+      a.download = safeFileName(item.title || "gallery", ext);
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(objectUrl);
+      notify("다운로드를 시작했습니다.");
+    } catch {
+      notify("다운로드 중 오류가 발생했습니다.", true);
+    }
+  }
+
   // 기존 데이터에 목록에 없는 분류가 있어도 수정 시 값이 유지되도록 옵션에 포함
   const categoryOptions: string[] = (CATEGORIES as readonly string[]).includes(
     form.category
@@ -374,6 +425,13 @@ export default function AdminGalleryPage() {
                   onClick={() => openEdit(item)}
                 >
                   수정
+                </button>
+                <button
+                  className="btn btn-ghost"
+                  type="button"
+                  onClick={() => download(item)}
+                >
+                  다운로드
                 </button>
                 <button
                   className="btn btn-ghost"
