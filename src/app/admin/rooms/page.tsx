@@ -331,16 +331,6 @@ export default function AdminRoomsPage() {
     });
   }
 
-  function openCreate(roomName?: string) {
-    setMessage("");
-    setError("");
-    setEditingId(null);
-    setForm({ ...emptyForm, roomName: roomName || emptyForm.roomName });
-    setSchedule(emptySchedule);
-    setViewRoom(null);
-    setFormOpen(true);
-  }
-
   function openEdit(room: Room) {
     setMessage("");
     setError("");
@@ -383,36 +373,27 @@ export default function AdminRoomsPage() {
 
   async function save(e: React.FormEvent) {
     e.preventDefault();
-    if (saving) return;
+    if (saving || !editingId) return;
     setError("");
     setSaving(true);
     try {
       const res = await fetch("/api/rooms", {
-        method: editingId ? "PATCH" : "POST",
+        method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(
-          editingId
-            ? {
-                id: editingId,
-                ...form,
-                startAt: startAtValue,
-                encoffinAt: encoffinAtValue || startAtValue,
-                farewellAt: farewellAtValue,
-              }
-            : {
-                ...form,
-                startAt: startAtValue,
-                encoffinAt: encoffinAtValue || startAtValue,
-                farewellAt: farewellAtValue,
-              }
-        ),
+        body: JSON.stringify({
+          id: editingId,
+          ...form,
+          startAt: startAtValue,
+          encoffinAt: encoffinAtValue || startAtValue,
+          farewellAt: farewellAtValue,
+        }),
       });
       const data = await res.json();
       if (!res.ok) {
         setError(data.error || "저장 실패");
         return;
       }
-      setMessage(editingId ? "빈소가 수정되었습니다." : "빈소가 등록되었습니다.");
+      setMessage("빈소가 수정되었습니다.");
       setFormOpen(false);
       setEditingId(null);
       setForm(emptyForm);
@@ -438,11 +419,11 @@ export default function AdminRoomsPage() {
             className="admin-gallery-modal room-modal"
             role="dialog"
             aria-modal="true"
-            aria-label={editingId ? "빈소 수정" : "빈소 등록"}
+            aria-label="빈소 수정"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="admin-gallery-modal-title">
-              <h2>{editingId ? "빈소 수정" : "빈소 등록"}</h2>
+              <h2>빈소 수정</h2>
               <button
                 type="button"
                 className="btn btn-ghost btn-sm"
@@ -741,7 +722,7 @@ export default function AdminRoomsPage() {
                   type="submit"
                   disabled={saving || !!conflict}
                 >
-                  {editingId ? "수정 저장" : "등록"}
+                  수정 저장
                 </button>
                 <button
                   className="btn btn-ghost"
@@ -770,11 +751,11 @@ export default function AdminRoomsPage() {
             className="admin-gallery-modal room-modal"
             role="dialog"
             aria-modal="true"
-            aria-label="빈소 등록 내용"
+            aria-label="빈소 상세"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="admin-gallery-modal-title">
-              <h2>빈소 등록 내용</h2>
+              <h2>빈소 상세</h2>
               <button
                 type="button"
                 className="btn btn-ghost btn-sm"
@@ -854,12 +835,12 @@ export default function AdminRoomsPage() {
     <div>
       <div className="admin-gallery-head">
         <div>
-          <h1>빈소 등록 · 일정표</h1>
+          <h1>빈소 일정표</h1>
         </div>
         <div className="inline-actions">
           <button
             type="button"
-            className="btn btn-ghost"
+            className="btn btn-primary"
             onClick={async () => {
               setMessage("");
               setError("");
@@ -888,15 +869,11 @@ export default function AdminRoomsPage() {
           >
             funein 동기화
           </button>
-          <button type="button" className="btn btn-primary" onClick={() => openCreate()}>
-            빈소등록
-          </button>
         </div>
       </div>
       <p style={{ color: "var(--muted)" }}>
-        빈소는 101호·102호·201호·202호 중에서 고릅니다. 같은 빈소는 입실 ~ 발인 기간이 겹치게
-        등록할 수 없습니다. 시각은 KST 기준이며, funein에서는 입관/발인을 가져오고(로그인 시
-        manage2에서 입실도 보강) 「funein 동기화」로 맞출 수 있습니다.
+        빈소 일정은 funein 동기화로 가져옵니다. 공개 뷰어에서 입관/발인을 받고, 로그인 시
+        manage2에서 입실도 보강합니다. 필요하면 기존 일정을 수정·삭제할 수 있습니다.
       </p>
 
       {message && <div className="msg ok">{message}</div>}
@@ -916,20 +893,14 @@ export default function AdminRoomsPage() {
             ? formatKstMonthDayTime(focus.farewellAt || focus.endAt)
             : "";
           return (
-            <button
+            <div
               key={name}
-              type="button"
               className={`room-board-card ${current ? "busy" : "free"}`}
-              disabled={!!current}
-              aria-disabled={!!current}
               title={
                 current
                   ? `${name}은(는) 발인 일시(${farewellAt}) 전까지 사용 중입니다.`
-                  : `${name} 등록하기`
+                  : undefined
               }
-              onClick={() => {
-                if (!current) openCreate(name);
-              }}
             >
               <div className="room-board-name">
                 <RoomChip name={name} /> {name}
@@ -942,7 +913,7 @@ export default function AdminRoomsPage() {
                   <div className="room-board-sub">故 {current.deceasedName}</div>
                 </>
               ) : (
-                <div className="room-board-state">비어 있음 · 눌러서 등록</div>
+                <div className="room-board-state">비어 있음</div>
               )}
               {focus ? (
                 <div className="room-board-times">
@@ -961,7 +932,7 @@ export default function AdminRoomsPage() {
               ) : (
                 <div className="room-board-sub">예정된 일정 없음</div>
               )}
-            </button>
+            </div>
           );
         })}
       </div>

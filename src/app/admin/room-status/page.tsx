@@ -119,11 +119,11 @@ export default function RoomStatusPage() {
             className="admin-gallery-modal room-modal"
             role="dialog"
             aria-modal="true"
-            aria-label="빈소 등록 내용"
+            aria-label="빈소 상세"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="admin-gallery-modal-title">
-              <h2>빈소 등록 내용</h2>
+              <h2>빈소 상세</h2>
               <button
                 type="button"
                 className="btn btn-ghost btn-sm"
