@@ -863,8 +863,9 @@ export default function AdminRoomsPage() {
         </div>
       </div>
       <p style={{ color: "var(--muted)" }}>
-        빈소 일정은 페이지를 열 때 funein에서 자동으로 가져옵니다. 공개 뷰어의 입관/발인과,
-        로그인 시 manage2의 입실을 반영합니다. 필요하면 기존 일정을 수정·삭제할 수 있습니다.
+        빈소 일정은 페이지를 열 때 funein에서 자동으로 가져옵니다. 공개 뷰어의 입관/발인에 더해,
+        로그인 시 manage2 현황판의 입실·입관·발인을 반영합니다. 필요하면 기존 일정을
+        수정·삭제할 수 있습니다.
       </p>
 
       {message && <div className="msg ok">{message}</div>}

@@ -12,7 +12,11 @@ export const FUNEIN_VIEWER_URL =
   "https://www.funein.com/ichos/manage/viewer/inner/";
 
 const FUNEIN_ORIGIN = "https://www.funein.com";
-const FUNEIN_LOGIN_URL = `${FUNEIN_ORIGIN}/login/?next=/ichos/manage/viewer/inner/`;
+/** 관리 현황판 — 입실·입관·발인이 함께 표시됨 */
+export const FUNEIN_MANAGE2_URL =
+  process.env.FUNEIN_MANAGE2_URL?.trim() ||
+  `${FUNEIN_ORIGIN}/ichos/manage2/`;
+const FUNEIN_LOGIN_URL = `${FUNEIN_ORIGIN}/login/?next=/ichos/manage2/`;
 const FUNEIN_UA =
   process.env.FUNEIN_USER_AGENT?.trim() ||
   "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36";
@@ -280,69 +284,171 @@ function extractLabeledDateTime(
   return null;
 }
 
-/** 로그인 세션으로 manage2 빈소 상세에서 입실·입관·발인을 보강 */
+type Manage2Schedule = {
+  startAt?: Date | null;
+  encoffinAt?: Date | null;
+  farewellAt?: Date | null;
+};
+
+function applyManage2Schedule(
+  room: FuneinViewerRoom,
+  schedule: Manage2Schedule
+): FuneinViewerRoom {
+  const encoffinAt = schedule.encoffinAt || room.encoffinAt;
+  const farewellAt =
+    schedule.farewellAt && schedule.farewellAt >= encoffinAt
+      ? schedule.farewellAt
+      : room.farewellAt;
+  const startAt =
+    schedule.startAt && schedule.startAt <= encoffinAt
+      ? schedule.startAt
+      : inferStartAtFromEncoffin(encoffinAt);
+  return { ...room, startAt, encoffinAt, farewellAt };
+}
+
+function extractScheduleFromHtml(html: string, now: Date): Manage2Schedule {
+  return {
+    startAt: extractLabeledDateTime(
+      html,
+      ["입실시간", "입실일시", "입실 일시", "입실"],
+      now
+    ),
+    encoffinAt: extractLabeledDateTime(
+      html,
+      ["입관시간", "입관일시", "입관 일시", "입관"],
+      now
+    ),
+    farewellAt: extractLabeledDateTime(
+      html,
+      ["발인시간", "발인일시", "발인 일시", "발인"],
+      now
+    ),
+  };
+}
+
+/**
+ * 현황판(manage2/) HTML에서 호실별 입실·입관·발인 구간을 잘라 읽는다.
+ * 카드/표에 라벨이 있거나, 호실 링크 주변에 세 시각이 있는 경우를 모두 처리.
+ */
+function parseManage2BoardSchedules(
+  html: string,
+  now: Date
+): Map<string, Manage2Schedule> {
+  const map = new Map<string, Manage2Schedule>();
+  for (const [shortRoom, url] of Object.entries(FUNEIN_ROOM_PAGES)) {
+    const roomId = url.match(/\/room\/(\d+)\//)?.[1];
+    if (!roomId) continue;
+    const chunkRe = new RegExp(
+      `(?:href=["'][^"']*/room/${roomId}/["']|${shortRoom})[\\s\\S]{0,3500}`,
+      "i"
+    );
+    const chunkMatch = html.match(chunkRe);
+    if (!chunkMatch?.[0]) continue;
+    const chunk = chunkMatch[0];
+    let schedule = extractScheduleFromHtml(chunk, now);
+
+    // 라벨 없이 시각만 나란히 있는 현황판: 입실·입관·발인 순 3개
+    if (!schedule.startAt || !schedule.encoffinAt || !schedule.farewellAt) {
+      const times = [
+        ...chunk.matchAll(
+          new RegExp(
+            `(?:\\d{4}[./-]\\d{1,2}[./-]\\d{1,2}|\\d{1,2}/\\d{1,2})[ T]\\d{1,2}:\\d{2}`,
+            "g"
+          )
+        ),
+      ]
+        .map((m) => parseFlexibleDateTime(m[0], now))
+        .filter((d): d is Date => !!d);
+      if (times.length >= 3) {
+        schedule = {
+          startAt: schedule.startAt || times[0],
+          encoffinAt: schedule.encoffinAt || times[1],
+          farewellAt: schedule.farewellAt || times[2],
+        };
+      } else if (times.length === 2) {
+        schedule = {
+          startAt: schedule.startAt,
+          encoffinAt: schedule.encoffinAt || times[0],
+          farewellAt: schedule.farewellAt || times[1],
+        };
+      }
+    }
+    if (schedule.startAt || schedule.encoffinAt || schedule.farewellAt) {
+      map.set(shortRoom, schedule);
+    }
+  }
+  return map;
+}
+
+async function fetchManage2Html(
+  url: string,
+  cookie: string
+): Promise<string | null> {
+  try {
+    const res = await fetch(url, {
+      cache: "no-store",
+      headers: {
+        "User-Agent": FUNEIN_UA,
+        Accept: "text/html,application/xhtml+xml",
+        Cookie: cookie,
+        Referer: FUNEIN_MANAGE2_URL,
+      },
+    });
+    if (!res.ok) return null;
+    const html = await res.text();
+    if (/name="password"/i.test(html)) return null;
+    return html;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * 1) 현황판(manage2/)에서 입실·입관·발인 보강
+ * 2) 부족하면 빈소 상세(room/…)에서 추가 보강
+ */
 async function enrichFromManage2(
   rooms: FuneinViewerRoom[],
   cookie: string,
   now: Date
 ): Promise<FuneinViewerRoom[]> {
   if (!cookie) return rooms;
+
+  const boardHtml = await fetchManage2Html(FUNEIN_MANAGE2_URL, cookie);
+  const boardSchedules = boardHtml
+    ? parseManage2BoardSchedules(boardHtml, now)
+    : new Map<string, Manage2Schedule>();
+
   const out: FuneinViewerRoom[] = [];
   for (const room of rooms) {
-    const url = FUNEIN_ROOM_PAGES[room.shortRoom];
-    if (!url) {
-      out.push(room);
-      continue;
+    let next = room;
+    const fromBoard = boardSchedules.get(room.shortRoom);
+    if (fromBoard) {
+      next = applyManage2Schedule(next, fromBoard);
     }
-    try {
-      const res = await fetch(url, {
-        cache: "no-store",
-        headers: {
-          "User-Agent": FUNEIN_UA,
-          Accept: "text/html,application/xhtml+xml",
-          Cookie: cookie,
-          Referer: FUNEIN_LOGIN_URL,
-        },
-      });
-      if (!res.ok) {
-        out.push(room);
-        continue;
+
+    const needsDetail =
+      !fromBoard?.startAt ||
+      !fromBoard?.encoffinAt ||
+      !fromBoard?.farewellAt ||
+      Math.abs(next.startAt.getTime() - next.encoffinAt.getTime()) < 60_000;
+
+    const detailUrl = FUNEIN_ROOM_PAGES[room.shortRoom];
+    if (needsDetail && detailUrl) {
+      const detailHtml = await fetchManage2Html(detailUrl, cookie);
+      if (detailHtml) {
+        next = applyManage2Schedule(next, extractScheduleFromHtml(detailHtml, now));
       }
-      const html = await res.text();
-      if (/name="password"/i.test(html)) {
-        out.push(room);
-        continue;
-      }
-      const parsedStart = extractLabeledDateTime(
-        html,
-        ["입실시간", "입실일시", "입실 일시", "입실"],
-        now
-      );
-      const encoffinAt =
-        extractLabeledDateTime(
-          html,
-          ["입관시간", "입관일시", "입관 일시", "입관"],
-          now
-        ) || room.encoffinAt;
-      const farewellAt =
-        extractLabeledDateTime(
-          html,
-          ["발인시간", "발인일시", "발인 일시", "발인"],
-          now
-        ) || room.farewellAt;
-      const startAt =
-        parsedStart && parsedStart <= encoffinAt
-          ? parsedStart
-          : inferStartAtFromEncoffin(encoffinAt);
-      out.push({
-        ...room,
-        startAt,
-        encoffinAt,
-        farewellAt: farewellAt >= encoffinAt ? farewellAt : room.farewellAt,
-      });
-    } catch {
-      out.push(room);
     }
+
+    // 여전히 입실이 입관과 같으면 3일장 추정
+    if (Math.abs(next.startAt.getTime() - next.encoffinAt.getTime()) < 60_000) {
+      next = {
+        ...next,
+        startAt: inferStartAtFromEncoffin(next.encoffinAt),
+      };
+    }
+    out.push(next);
   }
   return out;
 }
