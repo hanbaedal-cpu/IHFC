@@ -145,7 +145,10 @@ export function StatusViewerTable({
                 {t(locale, "status.col.place")}
               </th>
               <th scope="col" className="fv-th fv-times">
-                {t(locale, "status.col.times")}
+                <span className="fv-times-pair">
+                  <span>{t(locale, "status.meta.encoffin")}</span>
+                  <span>{t(locale, "status.meta.farewell")}</span>
+                </span>
               </th>
               <th scope="col" className="fv-th fv-action">
                 {t(locale, "status.detail")}
@@ -206,10 +209,10 @@ export function StatusViewerTable({
                   </td>
                   <td className="fv-jangji">{room.burialPlace || "-"}</td>
                   <td className="fv-times">
-                    {entrance || "-"}
-                    <br className="fv-mb-br" />
-                    <br />
-                    {farewell || "-"}
+                    <span className="fv-times-pair">
+                      <span className="fv-time-line">{entrance || "-"}</span>
+                      <span className="fv-time-line">{farewell || "-"}</span>
+                    </span>
                   </td>
                   <td className="fv-action">
                     <button
