@@ -92,14 +92,14 @@ function stripTags(html: string) {
     .trim();
 }
 
-/** "12/07 13:00" → KST Date */
+/** "12/07 13:00" · "12-06 16:00"(현황판) → KST Date */
 export function parseFuneinSlashDateTime(
   value: string,
   now = new Date()
 ): Date | null {
   const m = value
     .trim()
-    .match(/^(\d{1,2})\/(\d{1,2})\s+(\d{1,2}):(\d{2})$/);
+    .match(/^(\d{1,2})[/-](\d{1,2})\s+(\d{1,2}):(\d{2})$/);
   if (!m) return null;
   const month = Number(m[1]);
   const day = Number(m[2]);
@@ -193,7 +193,7 @@ export function parseFuneinViewerHtml(
 
     // 공개 뷰어 컬럼은 「입관/발인」 두 시각이다.
     const timeMatches = [
-      ...timesHtml.matchAll(/(\d{1,2})\/(\d{1,2})\s+(\d{1,2}):(\d{2})/g),
+      ...timesHtml.matchAll(/(\d{1,2})[/-](\d{1,2})\s+(\d{1,2}):(\d{2})/g),
     ].map((m) => m[0]);
     const encoffinAt = parseFuneinSlashDateTime(timeMatches[0] || "", now);
     const farewellAt = parseFuneinSlashDateTime(
@@ -224,10 +224,14 @@ export function parseFuneinViewerHtml(
   return rows;
 }
 
+/** 연월일(+선택 시각) 또는 현황판 MM-DD/MM/DD + 시각(필수) */
 const DATETIME_TOKEN =
-  "((?:\\d{4}[./-]\\d{1,2}[./-]\\d{1,2}|\\d{1,2}/\\d{1,2})(?:[ T]\\d{1,2}:\\d{2}(?::\\d{2})?)?)";
+  "((?:\\d{4}[./-]\\d{1,2}[./-]\\d{1,2}(?:[ T]\\d{1,2}:\\d{2}(?::\\d{2})?)?)|(?:\\d{1,2}[/-]\\d{1,2}[ T]\\d{1,2}:\\d{2}(?::\\d{2})?))";
 
-/** 2026-12-07 13:00 / 2026.12.07 13:00 / 12/07 13:00 / 2026-12-06T13:00 */
+const BOARD_TIME_RE =
+  /(?:\d{4}[./-]\d{1,2}[./-]\d{1,2}|\d{1,2}[/-]\d{1,2})[ T]\d{1,2}:\d{2}/g;
+
+/** 2026-12-07 13:00 / 12/07 13:00 / 12-06 16:00(현황판) / 2026-12-06T13:00 */
 function parseFlexibleDateTime(value: string, now = new Date()): Date | null {
   const trimmed = value.trim().replace(/\./g, "-").replace("T", " ");
   const slash = parseFuneinSlashDateTime(trimmed, now);
@@ -347,16 +351,9 @@ function parseManage2BoardSchedules(
     const chunk = chunkMatch[0];
     let schedule = extractScheduleFromHtml(chunk, now);
 
-    // 라벨 없이 시각만 나란히 있는 현황판: 입실·입관·발인 순 3개
+    // 현황판 카드: 「입실 12-06 16:00 / 입관 12-07 13:00 / 발인 …」
     if (!schedule.startAt || !schedule.encoffinAt || !schedule.farewellAt) {
-      const times = [
-        ...chunk.matchAll(
-          new RegExp(
-            `(?:\\d{4}[./-]\\d{1,2}[./-]\\d{1,2}|\\d{1,2}/\\d{1,2})[ T]\\d{1,2}:\\d{2}`,
-            "g"
-          )
-        ),
-      ]
+      const times = [...chunk.matchAll(BOARD_TIME_RE)]
         .map((m) => parseFlexibleDateTime(m[0], now))
         .filter((d): d is Date => !!d);
       if (times.length >= 3) {
