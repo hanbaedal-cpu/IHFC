@@ -119,7 +119,8 @@ export function StatusViewerTable({
             <col className="fv-col-pics" />
             <col className="fv-col-family" />
             <col className="fv-col-jangji" />
-            <col className="fv-col-times" />
+            <col className="fv-col-encoffin" />
+            <col className="fv-col-farewell" />
             <col className="fv-col-action" />
           </colgroup>
           <thead>
@@ -144,11 +145,11 @@ export function StatusViewerTable({
               <th scope="col" className="fv-th fv-jangji">
                 {t(locale, "status.col.place")}
               </th>
-              <th scope="col" className="fv-th fv-times">
-                <span className="fv-times-pair">
-                  <span>{t(locale, "status.meta.encoffin")}</span>
-                  <span>{t(locale, "status.meta.farewell")}</span>
-                </span>
+              <th scope="col" className="fv-th fv-encoffin">
+                {t(locale, "status.meta.encoffin")}
+              </th>
+              <th scope="col" className="fv-th fv-farewell">
+                {t(locale, "status.meta.farewell")}
               </th>
               <th scope="col" className="fv-th fv-action">
                 {t(locale, "status.detail")}
@@ -158,7 +159,7 @@ export function StatusViewerTable({
           <tbody>
             {rooms.length === 0 && (
               <tr>
-                <td colSpan={6}>{emptyLabel}</td>
+                <td colSpan={7}>{emptyLabel}</td>
               </tr>
             )}
             {rooms.map((room) => {
@@ -208,11 +209,11 @@ export function StatusViewerTable({
                     )}
                   </td>
                   <td className="fv-jangji">{room.burialPlace || "-"}</td>
-                  <td className="fv-times">
-                    <span className="fv-times-pair">
-                      <span className="fv-time-line">{entrance || "-"}</span>
-                      <span className="fv-time-line">{farewell || "-"}</span>
-                    </span>
+                  <td className="fv-encoffin">
+                    <span className="fv-time-line">{entrance || "-"}</span>
+                  </td>
+                  <td className="fv-farewell">
+                    <span className="fv-time-line">{farewell || "-"}</span>
                   </td>
                   <td className="fv-action">
                     <button
