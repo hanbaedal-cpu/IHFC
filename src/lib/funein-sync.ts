@@ -1327,14 +1327,23 @@ export function parsePastFuneralTableHtml(
       photoHtml?.match(/<img[^>]+src=["']([^"']+)["']/i)?.[1]?.trim() || "";
 
     // 상세보기 링크 (입실시간·입관시간·발인시간 폼)
+    // 예: /ichos/manage2/past/funeral/123/ 또는 /ichos/manage2/room/6303/
     let detailUrl = "";
-    for (const cell of cells) {
-      const href =
-        cell.match(
-          /href=["']([^"']*(?:funeral|room|detail|past|sangga|binso)[^"']*)["']/i
-        )?.[1] ||
-        cell.match(/href=["']([^"']+)["'][^>]*>\s*상세/i)?.[1] ||
-        cell.match(/href=["']([^"']+)["']/i)?.[1];
+    const rowHtml = row[1];
+    const detailCandidates = [
+      rowHtml.match(
+        /href=["']([^"']+)["'][^>]*>\s*(?:상세(?:보기)?|보기)\s*</i
+      )?.[1],
+      ...cells.map(
+        (cell) =>
+          cell.match(
+            /href=["']([^"']*(?:funeral|room|detail|past|sangga|binso)[^"']*)["']/i
+          )?.[1] ||
+          cell.match(/href=["']([^"']+)["'][^>]*>\s*상세/i)?.[1] ||
+          cell.match(/href=["']([^"']+)["']/i)?.[1]
+      ),
+    ];
+    for (const href of detailCandidates) {
       if (!href || href.startsWith("#") || href.startsWith("javascript:")) {
         continue;
       }
@@ -1642,13 +1651,16 @@ async function fetchPastRoomsFromManage2(
   const seen = new Set<string>();
   let pagesOk = 0;
 
-  // 최근 6개월 + 당월 (지난상가는 월별)
-  const months = recentYearMonths(now, 6);
+  // 최근 12개월 (예: 2026-11, 2026-10 …) — 달력 지난 이용 기록
+  // https://www.funein.com/ichos/manage2/past/funeral/?year=2026&month=11
+  const months = recentYearMonths(now, 12);
   for (const { year, month } of months) {
     const candidates = [
+      `${FUNEIN_ORIGIN}/ichos/manage2/past/funeral/?year=${year}&month=${month}`,
       pastFuneralUrl(year, month),
       `${FUNEIN_PAST_FUNERAL_BASE}?year=${year}&month=${pad2(month)}`,
-      `${FUNEIN_ORIGIN}/ichos/manage2/past/funeral/?year=${year}&month=${month}`,
+      `${FUNEIN_PAST_FUNERAL_BASE}?year=${year}&month=${month}`,
+      `${FUNEIN_ORIGIN}/ichos/manage2/past/funeral/?year=${year}&month=${pad2(month)}`,
       `${FUNEIN_ORIGIN}/ichos/manage2/past/funeral/json/?year=${year}&month=${month}`,
       `${FUNEIN_ORIGIN}/ichos/manage2/past/funeral/list/?year=${year}&month=${month}`,
       `${FUNEIN_ORIGIN}/ichos/manage2/past/funeral/?year=${year}&month=${month}&format=json`,
@@ -1692,7 +1704,7 @@ async function fetchPastRoomsFromManage2(
 
   // 상세보기(입실시간·입관시간·발인시간 폼)로 입실 등 보강
   let detailOk = 0;
-  const detailBudget = Math.min(found.length, 80);
+  const detailBudget = Math.min(found.length, 200);
   for (let i = 0; i < detailBudget; i++) {
     const room = found[i];
     if (!room?.detailUrl) continue;
