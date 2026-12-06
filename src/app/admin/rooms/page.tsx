@@ -197,12 +197,6 @@ export default function AdminRoomsPage() {
           <h1>빈소 일정표</h1>
         </div>
       </div>
-      <p style={{ color: "var(--muted)" }}>
-        현황판·지난상가 일정을 MongoDB에 쌓아 보여 줍니다. 이미 있는 기록은 덮지 않고 새
-        일정만 추가합니다. 발인이 끝난 일정은 달력에 회색입니다. Render에
-        FUNEIN_USERNAME/PASSWORD가 있어야 지난상가를 읽습니다. 여기서는 조회만 합니다.
-      </p>
-
       {error && <div className="msg err">{error}</div>}
       {viewRoom ? (
         <StatusViewerModal

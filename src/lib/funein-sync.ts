@@ -1071,29 +1071,28 @@ export function parsePastFuneralHtml(
   const out: FuneinViewerRoom[] = [];
   const seen = new Set<string>();
 
-  // JSON 본문 또는 script 안 JSON
-  if (/^\s*[\[{]/.test(html.trim())) {
-    for (const room of parsePastJsonPayload(html, refDate)) {
+  const absorb = (rooms: FuneinViewerRoom[]) => {
+    for (const room of rooms) {
       if (seen.has(room.funeinKey)) continue;
       seen.add(room.funeinKey);
       out.push(room);
     }
+  };
+
+  // 지난상가 표는 공개 뷰어와 동일: 빈소/고인·사진·유가족·장지·입관·발인
+  absorb(parseFuneinViewerHtml(html, refDate));
+
+  // JSON 본문 또는 script 안 JSON
+  if (/^\s*[\[{]/.test(html.trim())) {
+    absorb(parsePastJsonPayload(html, refDate));
   }
   for (const m of html.matchAll(
     /(?:var\s+\w+\s*=\s*|data-rows=["']|json["']\s*:\s*)(\[[\s\S]*?\])/gi
   )) {
-    for (const room of parsePastJsonPayload(m[1], refDate)) {
-      if (seen.has(room.funeinKey)) continue;
-      seen.add(room.funeinKey);
-      out.push(room);
-    }
+    absorb(parsePastJsonPayload(m[1], refDate));
   }
 
-  for (const room of parseManage2BoardRooms(html, refDate)) {
-    if (seen.has(room.funeinKey)) continue;
-    seen.add(room.funeinKey);
-    out.push(room);
-  }
+  absorb(parseManage2BoardRooms(html, refDate));
 
   const plain = stripTags(html);
   for (const shortRoom of SHORT_ROOM_KEYS) {
@@ -1113,6 +1112,27 @@ export function parsePastFuneralHtml(
         parseFlexibleDateTime(m[3], refDate),
         parseFlexibleDateTime(m[4], refDate)
       );
+    }
+
+    // 입관·발인만 있는 지난상가(입실 열 없음)
+    const twoLabelRe = new RegExp(
+      `${shortRe}[^\\n]{0,120}?故?\\s*([가-힣A-Za-z·]{2,20})[\\s\\S]{0,500}?입관\\s*${PAST_DATETIME_TOKEN}[\\s\\S]{0,200}?발인\\s*${PAST_DATETIME_TOKEN}`,
+      "gi"
+    );
+    while ((m = twoLabelRe.exec(plain))) {
+      const encoffinAt = parseFlexibleDateTime(m[2], refDate);
+      const farewellAt = parseFlexibleDateTime(m[3], refDate);
+      if (encoffinAt && farewellAt) {
+        pushPastRoom(
+          out,
+          seen,
+          shortRoom,
+          m[1],
+          inferStartAtFromEncoffin(encoffinAt),
+          encoffinAt,
+          farewellAt
+        );
+      }
     }
 
     // 라벨 없이 날짜/시각 2~3개
@@ -1220,19 +1240,17 @@ async function fetchPastRoomsFromManage2(
   const seen = new Set<string>();
   let pagesOk = 0;
 
-  const months = recentYearMonths(now, 4);
+  // 최근 6개월 + 당월 (지난상가는 월별)
+  const months = recentYearMonths(now, 6);
   for (const { year, month } of months) {
     const candidates = [
       pastFuneralUrl(year, month),
       `${FUNEIN_PAST_FUNERAL_BASE}?year=${year}&month=${pad2(month)}`,
       `${FUNEIN_ORIGIN}/ichos/manage2/past/funeral/?year=${year}&month=${month}`,
-    ];
-    // JSON 후보
-    candidates.push(
       `${FUNEIN_ORIGIN}/ichos/manage2/past/funeral/json/?year=${year}&month=${month}`,
       `${FUNEIN_ORIGIN}/ichos/manage2/past/funeral/list/?year=${year}&month=${month}`,
-      `${FUNEIN_ORIGIN}/ichos/manage2/past/funeral/?year=${year}&month=${month}&format=json`
-    );
+      `${FUNEIN_ORIGIN}/ichos/manage2/past/funeral/?year=${year}&month=${month}&format=json`,
+    ];
 
     const refDate = refDateForMonth(year, month);
     let monthFound = 0;
@@ -1240,6 +1258,13 @@ async function fetchPastRoomsFromManage2(
       const html = await fetchManage2Html(url, cookie);
       if (!html) continue;
       pagesOk += 1;
+      // 뷰어 테이블이 보이면 파싱 가능
+      if (
+        !/<td class="binso"|입관|발인|무빈소|가족장|101호/i.test(html) &&
+        !/^\s*[\[{]/.test(html.trim())
+      ) {
+        continue;
+      }
       const parsed = parsePastFuneralHtml(html, refDate);
       for (const room of parsed) {
         if (seen.has(room.funeinKey)) continue;
@@ -1452,10 +1477,15 @@ export async function syncRoomsFromFunein(options?: {
             { force }
           );
           result.pastFetched = past.length;
+          // 안내 노트는 로그만 — 동기화 전체를 실패로 만들지 않음
           for (const note of notes) {
-            if (/실패|없어|못 읽|파싱하지/.test(note)) {
-              result.errors.push(note);
-            }
+            console.info("[funein-past]", note);
+          }
+          if (past.length === 0) {
+            const hard = notes.filter((n) =>
+              /실패|없어|못 읽|파싱하지/.test(n)
+            );
+            for (const note of hard) result.errors.push(note);
           }
           for (const item of past) {
             const existing = await Room.findOne({ funeinKey: item.funeinKey });
@@ -1491,8 +1521,8 @@ export async function syncRoomsFromFunein(options?: {
           );
         }
       } else {
-        result.errors.push(
-          "지난상가: FUNEIN_USERNAME/PASSWORD가 없어 가져오지 못했습니다."
+        console.info(
+          "[funein-past] FUNEIN_USERNAME/PASSWORD 없음 — 지난상가 생략"
         );
       }
 
