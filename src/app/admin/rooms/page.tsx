@@ -971,69 +971,6 @@ export default function AdminRoomsPage() {
         </div>
         <CalendarBoard rooms={shown} onSelect={(room) => setViewRoom(room as Room)} />
       </div>
-
-      <div className="table-wrap">
-        <table className="room-list-table">
-          <thead>
-            <tr>
-              <th>빈소</th>
-              <th>고인/상주</th>
-              <th>일정</th>
-              <th>관리</th>
-            </tr>
-          </thead>
-          <tbody>
-            {shown.map((room) => (
-              <tr key={room.id}>
-                <td>
-                  <span className="room-list-room">
-                    <RoomChip name={room.roomName} /> {room.roomName}
-                    <span className={`badge ${room.status}`}>
-                      {ROOM_STATUS_LABEL[room.status] || room.status}
-                    </span>
-                  </span>
-                </td>
-                <td>
-                  {room.deceasedName} · {room.hostName}
-                </td>
-                <td>
-                  {scheduleLines(room).map((line, index) => (
-                    <span key={line.label}>
-                      {index > 0 ? <br /> : null}
-                      {line.label} {line.value}
-                    </span>
-                  ))}
-                </td>
-                <td>
-                  <div className="inline-actions">
-                    <button
-                      className="btn btn-ghost"
-                      type="button"
-                      onClick={() => setViewRoom(room)}
-                    >
-                      보기
-                    </button>
-                    <button
-                      className="btn btn-ghost"
-                      type="button"
-                      onClick={() => openEdit(room)}
-                    >
-                      수정
-                    </button>
-                    <button
-                      className="btn btn-ghost"
-                      type="button"
-                      onClick={() => remove(room.id)}
-                    >
-                      삭제
-                    </button>
-                  </div>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
     </div>
   );
 }
