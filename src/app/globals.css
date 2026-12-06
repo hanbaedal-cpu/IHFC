@@ -1515,10 +1515,10 @@ th {
   font-weight: 700;
 }
 
+/* 지난상가도 빈소 원래 파스텔색 유지 (회색 덮어쓰기 금지) */
 .cal-event.status-closed,
 .cal-event.is-past {
-  background: #e5e5e5;
-  color: #757575;
+  opacity: 0.92;
 }
 
 .cal-event.status-closed .cal-event-room,
@@ -1540,7 +1540,7 @@ th {
 
 .room-board {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(11.5rem, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 0.8rem;
   margin-bottom: 1rem;
 }
@@ -1551,17 +1551,18 @@ th {
   text-align: left;
   font: inherit;
   color: inherit;
-  border: 1px solid var(--line);
+  border: 1px solid var(--room-border, var(--line));
   border-radius: 0.8rem;
-  background: #fff;
+  background: var(--room-bg, #fff);
+  color: var(--room-text, inherit);
   padding: 0.9rem 1rem;
-  border-top: 4px solid var(--ok);
+  border-top: 4px solid var(--room-border, var(--ok));
   cursor: pointer;
 }
 
 .room-board-card:disabled {
   cursor: default;
-  opacity: 0.85;
+  opacity: 0.9;
 }
 
 .room-board-card:not(:disabled):hover,
@@ -1570,7 +1571,7 @@ th {
 }
 
 .room-board-card.busy {
-  border-top-color: var(--danger);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--room-border, #999) 55%, transparent);
 }
 
 .room-board-name {
@@ -1581,16 +1582,17 @@ th {
 .room-board-state {
   margin: 0.35rem 0 0.2rem;
   font-weight: 700;
-  color: var(--ok);
+  color: var(--room-text, var(--ok));
 }
 
 .room-board-card.busy .room-board-state {
-  color: var(--danger);
+  color: var(--room-text, var(--danger));
+  font-weight: 800;
 }
 
 .room-board-sub {
   font-size: 0.85rem;
-  color: var(--muted);
+  color: color-mix(in srgb, var(--room-text, var(--muted)) 78%, #222);
 }
 
 .room-board-times {
@@ -1608,6 +1610,12 @@ th {
 @media (max-width: 900px) {
   .room-board {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 520px) {
+  .room-board {
+    grid-template-columns: 1fr;
   }
 }
 

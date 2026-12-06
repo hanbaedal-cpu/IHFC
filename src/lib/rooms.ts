@@ -26,16 +26,16 @@ export const ROOM_NO_BINSO_OPTIONS = [
   "가족장",
 ] as const;
 
-/** 빈소별 파스텔 색상 (달력·현황판·목록 공통) */
+/** 빈소별 파스텔 8색 (달력·현황 카드·범례 공통) */
 export const ROOM_COLORS: Record<string, { bg: string; border: string; text: string }> = {
-  "101호(특실)": { bg: "#d4e6f9", border: "#9ec3ea", text: "#1f4a77" },
-  "102호(일반실)": { bg: "#fbdcd2", border: "#f0b3a1", text: "#7a3a28" },
-  "201호(VIP)": { bg: "#e2d8f5", border: "#bba9e3", text: "#4a3a7a" },
-  "202호(특실)": { bg: "#d2eed6", border: "#a2d6aa", text: "#2c5f36" },
-  무빈소1: { bg: "#e8e8e8", border: "#bdbdbd", text: "#4a4a4a" },
-  무빈소2: { bg: "#efe8df", border: "#d2c4b4", text: "#5c4a3a" },
-  무빈소3: { bg: "#e4ebe8", border: "#b7c7bf", text: "#3d5248" },
-  가족장: { bg: "#f5e6ef", border: "#d4a8c0", text: "#6b3a52" },
+  "101호(특실)": { bg: "#d6e9fb", border: "#8ebbe8", text: "#1e4d7a" },
+  "102호(일반실)": { bg: "#fde0d6", border: "#efa890", text: "#7a3524" },
+  "201호(VIP)": { bg: "#e6dcf8", border: "#b6a0e4", text: "#4a3478" },
+  "202호(특실)": { bg: "#d5f0da", border: "#95d09f", text: "#275c32" },
+  무빈소1: { bg: "#fff0d6", border: "#efc87a", text: "#7a5618" },
+  무빈소2: { bg: "#ddeff2", border: "#8fc4cd", text: "#2f5c64" },
+  무빈소3: { bg: "#e8f0e4", border: "#a8c49a", text: "#3d5a34" },
+  가족장: { bg: "#f8e0ec", border: "#e0a0c0", text: "#6b3050" },
 };
 
 /** 이전 이름으로 저장된 빈소용 파스텔 (이름 기준으로 고정 선택) */
