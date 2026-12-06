@@ -36,6 +36,14 @@ const SHORT_TO_FULL: Record<string, (typeof ROOM_OPTIONS)[number]> = {
   "202호": "202호(특실)",
 };
 
+/** 사용자가 알려준 manage2 빈소 상세 URL (입실 시각 보강용) */
+const FUNEIN_ROOM_PAGES: Record<string, string> = {
+  "101호": "https://www.funein.com/ichos/manage2/room/6295/",
+  "102호": "https://www.funein.com/ichos/manage2/room/6297/",
+  "201호": "https://www.funein.com/ichos/manage2/room/6299/",
+  "202호": "https://www.funein.com/ichos/manage2/room/6301/",
+};
+
 export type FuneinViewerRoom = {
   shortRoom: string;
   roomName: (typeof ROOM_OPTIONS)[number];
@@ -44,7 +52,11 @@ export type FuneinViewerRoom = {
   familyText: string;
   burialPlace: string;
   deceasedPhotoUrl: string;
+  /** 입실 (없으면 입관과 동일) */
   startAt: Date;
+  /** 입관 */
+  encoffinAt: Date;
+  /** 발인 */
   farewellAt: Date;
   funeinKey: string;
 };
@@ -174,19 +186,19 @@ export function parseFuneinViewerHtml(
     const burialPlace = stripTags(jangjiHtml);
     const { familyText, hostName } = parseFamilyHtml(familyHtml);
 
-    // br이 공백으로 붙어 한 줄이 되어도 시각 두 개를 뽑는다.
+    // 공개 뷰어 컬럼은 「입관/발인」 두 시각이다.
     const timeMatches = [
       ...timesHtml.matchAll(/(\d{1,2})\/(\d{1,2})\s+(\d{1,2}):(\d{2})/g),
     ].map((m) => m[0]);
-    const startAt = parseFuneinSlashDateTime(timeMatches[0] || "", now);
+    const encoffinAt = parseFuneinSlashDateTime(timeMatches[0] || "", now);
     const farewellAt = parseFuneinSlashDateTime(
       timeMatches[1] || timeMatches[0] || "",
       now
     );
-    if (!startAt || !farewellAt) continue;
-    if (farewellAt <= startAt) continue;
+    if (!encoffinAt || !farewellAt) continue;
+    if (farewellAt <= encoffinAt) continue;
 
-    const funeinKey = `${shortRoom}|${deceasedName}|${kstDateKey(startAt)}`;
+    const funeinKey = `${shortRoom}|${deceasedName}|${kstDateKey(encoffinAt)}`;
 
     rows.push({
       shortRoom,
@@ -196,13 +208,105 @@ export function parseFuneinViewerHtml(
       familyText,
       burialPlace,
       deceasedPhotoUrl,
-      startAt,
+      // 입실은 manage2에서 보강. 없으면 입관 시각을 입실로 둔다.
+      startAt: encoffinAt,
+      encoffinAt,
       farewellAt,
       funeinKey,
     });
   }
 
   return rows;
+}
+
+/** 2026-12-07 13:00 / 2026.12.07 13:00 / 12/07 13:00 */
+function parseFlexibleDateTime(value: string, now = new Date()): Date | null {
+  const trimmed = value.trim().replace(/\./g, "-");
+  const slash = parseFuneinSlashDateTime(trimmed, now);
+  if (slash) return slash;
+  const m = trimmed.match(
+    /^(\d{4})-(\d{1,2})-(\d{1,2})\s+(\d{1,2}):(\d{2})$/
+  );
+  if (!m) return null;
+  return parseKstDatetimeLocal(
+    `${m[1]}-${pad2(Number(m[2]))}-${pad2(Number(m[3]))}T${pad2(
+      Number(m[4])
+    )}:${pad2(Number(m[5]))}`
+  );
+}
+
+function extractLabeledDateTime(
+  html: string,
+  labels: string[],
+  now: Date
+): Date | null {
+  for (const label of labels) {
+    const re = new RegExp(
+      `${label}[^\\d]{0,160}?((?:\\d{4}[./-]\\d{1,2}[./-]\\d{1,2}|\\d{1,2}/\\d{1,2})\\s+\\d{1,2}:\\d{2})`,
+      "i"
+    );
+    const match = html.match(re);
+    if (match?.[1]) {
+      const parsed = parseFlexibleDateTime(match[1], now);
+      if (parsed) return parsed;
+    }
+  }
+  return null;
+}
+
+/** 로그인 세션으로 manage2 빈소 상세에서 입실·입관·발인을 보강 */
+async function enrichFromManage2(
+  rooms: FuneinViewerRoom[],
+  cookie: string,
+  now: Date
+): Promise<FuneinViewerRoom[]> {
+  if (!cookie) return rooms;
+  const out: FuneinViewerRoom[] = [];
+  for (const room of rooms) {
+    const url = FUNEIN_ROOM_PAGES[room.shortRoom];
+    if (!url) {
+      out.push(room);
+      continue;
+    }
+    try {
+      const res = await fetch(url, {
+        cache: "no-store",
+        headers: {
+          "User-Agent": FUNEIN_UA,
+          Accept: "text/html,application/xhtml+xml",
+          Cookie: cookie,
+          Referer: FUNEIN_LOGIN_URL,
+        },
+      });
+      if (!res.ok) {
+        out.push(room);
+        continue;
+      }
+      const html = await res.text();
+      if (/name="password"/i.test(html)) {
+        out.push(room);
+        continue;
+      }
+      const startAt =
+        extractLabeledDateTime(html, ["입실일시", "입실 일시", "입실"], now) ||
+        room.startAt;
+      const encoffinAt =
+        extractLabeledDateTime(html, ["입관일시", "입관 일시", "입관"], now) ||
+        room.encoffinAt;
+      const farewellAt =
+        extractLabeledDateTime(html, ["발인일시", "발인 일시", "발인"], now) ||
+        room.farewellAt;
+      out.push({
+        ...room,
+        startAt: startAt <= encoffinAt ? startAt : encoffinAt,
+        encoffinAt,
+        farewellAt: farewellAt >= encoffinAt ? farewellAt : room.farewellAt,
+      });
+    } catch {
+      out.push(room);
+    }
+  }
+  return out;
 }
 
 function mergeSetCookie(jar: Map<string, string>, res: Response) {
@@ -323,7 +427,10 @@ export async function fetchFuneinViewerRooms(
         : "funein 뷰어가 로그인 페이지로 리다이렉트되었습니다. FUNEIN_USERNAME/PASSWORD를 설정하세요."
     );
   }
-  const rooms = parseFuneinViewerHtml(html, now);
+  let rooms = parseFuneinViewerHtml(html, now);
+  if (jarCookie) {
+    rooms = await enrichFromManage2(rooms, jarCookie, now);
+  }
   return { rooms, authUsed };
 }
 
@@ -383,6 +490,7 @@ export async function syncRoomsFromFunein(options?: {
             existing.deceasedPhotoUrl = item.deceasedPhotoUrl;
             existing.familyText = item.familyText;
             existing.startAt = item.startAt;
+            existing.encoffinAt = item.encoffinAt;
             existing.endAt = item.farewellAt;
             existing.farewellAt = item.farewellAt;
             existing.status = status;
@@ -402,6 +510,7 @@ export async function syncRoomsFromFunein(options?: {
             deceasedPhotoUrl: item.deceasedPhotoUrl,
             familyText: item.familyText,
             startAt: item.startAt,
+            encoffinAt: item.encoffinAt,
             endAt: item.farewellAt,
             farewellAt: item.farewellAt,
             status,

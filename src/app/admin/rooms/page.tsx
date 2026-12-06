@@ -22,6 +22,7 @@ import { GalleryImageUpload } from "@/components/admin/GalleryImageUpload";
 type Room = CalendarRoom & {
   hostName: string;
   burialPlace?: string;
+  encoffinAt?: string;
   farewellAt?: string;
   publicNote?: string;
   deceasedPhotoUrl?: string;
@@ -41,16 +42,23 @@ const emptyForm = {
 type Schedule = {
   startDate: string;
   startTime: string;
+  encoffinDate: string;
+  encoffinTime: string;
   farewellDate: string;
   farewellTime: string;
+  /** true면 입관 = 입실 */
+  autoEncoffin: boolean;
   autoFarewell: boolean;
 };
 
 const emptySchedule: Schedule = {
   startDate: "",
   startTime: "",
+  encoffinDate: "",
+  encoffinTime: "",
   farewellDate: "",
   farewellTime: "",
+  autoEncoffin: true,
   autoFarewell: true,
 };
 
@@ -79,10 +87,24 @@ function suggestedFarewell(startDate: string) {
   return { date: addDays(startDate, 2), time: "08:00" };
 }
 
-function applySuggestedFarewell(schedule: Schedule): Schedule {
-  if (!schedule.autoFarewell || !schedule.startDate) return schedule;
-  const farewell = suggestedFarewell(schedule.startDate);
-  return { ...schedule, farewellDate: farewell.date, farewellTime: farewell.time };
+function applySuggestedSchedule(schedule: Schedule): Schedule {
+  let next = { ...schedule };
+  if (next.autoEncoffin && next.startDate && next.startTime) {
+    next = {
+      ...next,
+      encoffinDate: next.startDate,
+      encoffinTime: next.startTime,
+    };
+  }
+  if (next.autoFarewell && next.startDate) {
+    const farewell = suggestedFarewell(next.startDate);
+    next = {
+      ...next,
+      farewellDate: farewell.date,
+      farewellTime: farewell.time,
+    };
+  }
+  return next;
 }
 
 function timeOptionLabel(time: string) {
@@ -182,6 +204,10 @@ export default function AdminRoomsPage() {
   }, [rooms, now]);
 
   const startAtValue = combineScheduleDateTime(schedule.startDate, schedule.startTime);
+  const encoffinAtValue = combineScheduleDateTime(
+    schedule.encoffinDate,
+    schedule.encoffinTime
+  );
   const farewellAtValue = combineScheduleDateTime(
     schedule.farewellDate,
     schedule.farewellTime
@@ -238,6 +264,7 @@ export default function AdminRoomsPage() {
     !conflict &&
     !rangeInvalid &&
     !!parseKstDatetimeLocal(startAtValue) &&
+    !!parseKstDatetimeLocal(encoffinAtValue || startAtValue) &&
     !!parseKstDatetimeLocal(farewellAtValue);
 
   function setField(key: keyof typeof emptyForm, value: string) {
@@ -246,7 +273,7 @@ export default function AdminRoomsPage() {
 
   function updateSchedule(update: Partial<Schedule>) {
     setSchedule((current) =>
-      applySuggestedFarewell({ ...current, ...update })
+      applySuggestedSchedule({ ...current, ...update })
     );
   }
 
@@ -258,12 +285,24 @@ export default function AdminRoomsPage() {
     updateSchedule({ startTime: time });
   }
 
+  function chooseEncoffinDate(date: string) {
+    updateSchedule({ encoffinDate: date, autoEncoffin: false });
+  }
+
+  function chooseEncoffinTime(time: string) {
+    updateSchedule({ encoffinTime: time, autoEncoffin: false });
+  }
+
   function chooseFarewellDate(date: string) {
     updateSchedule({ farewellDate: date, autoFarewell: false });
   }
 
   function chooseFarewellTime(time: string) {
     updateSchedule({ farewellTime: time, autoFarewell: false });
+  }
+
+  function toggleEncoffinAuto(autoEncoffin: boolean) {
+    updateSchedule({ autoEncoffin });
   }
 
   function toggleFarewellAuto(autoFarewell: boolean) {
@@ -314,13 +353,18 @@ export default function AdminRoomsPage() {
       publicNote: room.publicNote || "",
     });
     const start = splitScheduleDateTime(room.startAt);
+    const encoffin = splitScheduleDateTime(room.encoffinAt || room.startAt);
     const farewell = splitScheduleDateTime(room.farewellAt || room.endAt);
     const suggested = suggestedFarewell(start.date);
     setSchedule({
       startDate: start.date,
       startTime: start.time,
+      encoffinDate: encoffin.date,
+      encoffinTime: encoffin.time,
       farewellDate: farewell.date,
       farewellTime: farewell.time,
+      autoEncoffin:
+        encoffin.date === start.date && encoffin.time === start.time,
       autoFarewell:
         farewell.date === suggested.date && farewell.time === suggested.time,
     });
@@ -346,8 +390,19 @@ export default function AdminRoomsPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(
           editingId
-            ? { id: editingId, ...form, startAt: startAtValue, farewellAt: farewellAtValue }
-            : { ...form, startAt: startAtValue, farewellAt: farewellAtValue }
+            ? {
+                id: editingId,
+                ...form,
+                startAt: startAtValue,
+                encoffinAt: encoffinAtValue || startAtValue,
+                farewellAt: farewellAtValue,
+              }
+            : {
+                ...form,
+                startAt: startAtValue,
+                encoffinAt: encoffinAtValue || startAtValue,
+                farewellAt: farewellAtValue,
+              }
         ),
       });
       const data = await res.json();
@@ -420,19 +475,19 @@ export default function AdminRoomsPage() {
                         {ROOM_STATUS_LABEL[previewStatus]}
                       </span>
                     ) : (
-                      <span style={{ color: "var(--muted)" }}>입관·발인 일시를 입력하면 정해집니다.</span>
+                      <span style={{ color: "var(--muted)" }}>입실·발인 일시를 입력하면 정해집니다.</span>
                     )}
                   </div>
                   <span style={{ color: "var(--muted)", fontSize: "0.82rem" }}>
-                    입관 전 예약 · 입관 후 2시간 준비중 · 이후 진행중 · 발인 후 종료
+                    입실 전 예약 · 입실 후 2시간 준비중 · 이후 진행중 · 발인 후 종료
                   </span>
                 </div>
                 <div className="field schedule-panel">
                   <div className="schedule-section">
-                    <div className="schedule-heading">입관</div>
+                    <div className="schedule-heading">입실</div>
                     <div className="schedule-grid">
                       <div className="field">
-                        <label>입관 날짜</label>
+                        <label>입실 날짜</label>
                         <input
                           type="date"
                           value={schedule.startDate}
@@ -441,7 +496,7 @@ export default function AdminRoomsPage() {
                         />
                       </div>
                       <div className="field">
-                        <label>입관 시각</label>
+                        <label>입실 시각</label>
                         <select
                           value={schedule.startTime}
                           onChange={(e) => chooseStartTime(e.target.value)}
@@ -464,7 +519,7 @@ export default function AdminRoomsPage() {
                         </select>
                       </div>
                     </div>
-                    <div className="schedule-quick" aria-label="입관 날짜·시각 빠른 선택">
+                    <div className="schedule-quick" aria-label="입실 날짜·시각 빠른 선택">
                       <button type="button" className="btn btn-ghost btn-sm" onClick={chooseToday}>
                         오늘
                       </button>
@@ -485,6 +540,59 @@ export default function AdminRoomsPage() {
                         </button>
                       ))}
                     </div>
+                  </div>
+
+                  <div className="schedule-section">
+                    <div className="schedule-heading">
+                      입관{" "}
+                      {schedule.autoEncoffin ? (
+                        <span className="badge preparing">입실과 동일</span>
+                      ) : null}
+                    </div>
+                    <div className="schedule-grid">
+                      <div className="field">
+                        <label>입관 날짜</label>
+                        <input
+                          type="date"
+                          value={schedule.encoffinDate}
+                          onChange={(e) => chooseEncoffinDate(e.target.value)}
+                          disabled={schedule.autoEncoffin}
+                          required
+                        />
+                      </div>
+                      <div className="field">
+                        <label>입관 시각</label>
+                        <select
+                          value={schedule.encoffinTime}
+                          onChange={(e) => chooseEncoffinTime(e.target.value)}
+                          disabled={schedule.autoEncoffin}
+                          required
+                        >
+                          <option value="">선택</option>
+                          {schedule.encoffinTime &&
+                            !TIME_OPTIONS.some(
+                              (option) => option.value === schedule.encoffinTime
+                            ) && (
+                              <option value={schedule.encoffinTime}>
+                                {timeOptionLabel(schedule.encoffinTime)}
+                              </option>
+                            )}
+                          {TIME_OPTIONS.map((option) => (
+                            <option key={option.value} value={option.value}>
+                              {option.label}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                    </div>
+                    <label className="schedule-manual">
+                      <input
+                        type="checkbox"
+                        checked={!schedule.autoEncoffin}
+                        onChange={(e) => toggleEncoffinAuto(!e.target.checked)}
+                      />
+                      입관 시각 직접 입력
+                    </label>
                   </div>
 
                   <div className="schedule-section">
@@ -545,7 +653,7 @@ export default function AdminRoomsPage() {
                       </button>
                     )}
                     <p className="schedule-note">
-                      자동이면 입관일 + 2일 오전 8시로 계산됩니다.
+                      자동이면 입실일 + 2일 오전 8시로 계산됩니다.
                     </p>
                   </div>
                 </div>
@@ -609,7 +717,7 @@ export default function AdminRoomsPage() {
               </div>
 
               {rangeInvalid && (
-                <div className="msg err">발인 일시는 입관 일시보다 늦어야 합니다.</div>
+                <div className="msg err">발인 일시는 입실 일시보다 늦어야 합니다.</div>
               )}
               {conflict && (
                 <div className="msg err">
@@ -684,8 +792,12 @@ export default function AdminRoomsPage() {
                   {ROOM_STATUS_LABEL[viewRoom.status] || viewRoom.status}
                 </span>
               </dd>
-              <dt>입관 일시</dt>
+              <dt>입실 일시</dt>
               <dd>{formatKstDateTime(viewRoom.startAt)}</dd>
+              <dt>입관 일시</dt>
+              <dd>
+                {formatKstDateTime(viewRoom.encoffinAt || viewRoom.startAt)}
+              </dd>
               <dt>발인 일시</dt>
               <dd>{formatKstDateTime(viewRoom.farewellAt || viewRoom.endAt)}</dd>
               <dt>고인명</dt>
@@ -780,9 +892,9 @@ export default function AdminRoomsPage() {
         </div>
       </div>
       <p style={{ color: "var(--muted)" }}>
-        빈소는 101호·102호·201호·202호 중에서 고릅니다. 같은 빈소는 입관 ~ 발인 기간이 겹치게
-        등록할 수 없습니다. 모든 시각은 대한민국 표준시(KST) 기준이며, funein 「입관/발인」
-        시각과 동기화됩니다. 필요하면 「funein 동기화」로 바로 맞출 수 있습니다.
+        빈소는 101호·102호·201호·202호 중에서 고릅니다. 같은 빈소는 입실 ~ 발인 기간이 겹치게
+        등록할 수 없습니다. 시각은 KST 기준이며, funein에서는 입관/발인을 가져오고(로그인 시
+        manage2에서 입실도 보강) 「funein 동기화」로 맞출 수 있습니다.
       </p>
 
       {message && <div className="msg ok">{message}</div>}
@@ -823,7 +935,7 @@ export default function AdminRoomsPage() {
             )}
             <div className="room-board-sub">
               {next
-                ? `다음 입관 ${formatKstMonthDayTime(next.startAt)}`
+                ? `다음 입실 ${formatKstMonthDayTime(next.startAt)}`
                 : "예정된 일정 없음"}
             </div>
           </button>
@@ -848,7 +960,7 @@ export default function AdminRoomsPage() {
             <tr>
               <th>빈소</th>
               <th>고인/상주</th>
-              <th>입관 ~ 발인</th>
+              <th>입실 / 입관 / 발인</th>
               <th>관리</th>
             </tr>
           </thead>
@@ -867,7 +979,10 @@ export default function AdminRoomsPage() {
                   {room.deceasedName} · {room.hostName}
                 </td>
                 <td>
-                  {formatKstMonthDayTime(room.startAt)} ~{" "}
+                  {formatKstMonthDayTime(room.startAt)}
+                  <br />
+                  {formatKstMonthDayTime(room.encoffinAt || room.startAt)}
+                  <br />
                   {formatKstMonthDayTime(room.endAt)}
                 </td>
                 <td>

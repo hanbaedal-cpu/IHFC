@@ -15,7 +15,10 @@ export type StatusViewerRoom = {
   burialPlace?: string;
   deceasedPhotoUrl?: string;
   familyText?: string;
+  /** 입실 */
   startAt?: Date | string | null;
+  /** 입관 (공개 리스트·모달의 첫 시각) */
+  encoffinAt?: Date | string | null;
   farewellAt?: Date | string | null;
   endAt?: Date | string | null;
   isPast?: boolean;
@@ -156,7 +159,9 @@ export function StatusViewerTable({
               </tr>
             )}
             {rooms.map((room) => {
-              const entrance = formatKstSlashDateTime(room.startAt);
+              const entrance = formatKstSlashDateTime(
+                room.encoffinAt || room.startAt
+              );
               const farewell = formatKstSlashDateTime(
                 room.farewellAt || room.endAt
               );
@@ -295,8 +300,9 @@ export function StatusViewerTable({
                     <small>({t(locale, "status.meta.encoffinHan")})</small>
                   </span>
                   <strong>
-                    {formatKstSlashDateTime(selected.startAt) ||
-                      undecided(locale)}
+                    {formatKstSlashDateTime(
+                      selected.encoffinAt || selected.startAt
+                    ) || undecided(locale)}
                   </strong>
                 </div>
                 <div className="fv-modal-meta-row">

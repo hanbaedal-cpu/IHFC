@@ -11,9 +11,13 @@ const createSchema = z.object({
   deceasedName: z.string().min(1),
   hostName: z.string().min(1),
   burialPlace: z.string().optional(),
+  /** 입실 */
   startAt: z.string(),
+  /** 입관 (비우면 입실과 동일) */
+  encoffinAt: z.string().optional(),
   // 빈소 사용 종료 = 발인. (endAt은 레거시 호환용으로만 받는다)
   endAt: z.string().optional(),
+  /** 발인 */
   farewellAt: z.string().optional(),
   status: z.enum(["reserved", "preparing", "active", "closed"]).optional(),
   publicNote: z.string().optional(),
@@ -63,6 +67,7 @@ function serializeRoom(room: Record<string, unknown>) {
     deceasedPhotoUrl: room.deceasedPhotoUrl || "",
     familyText: room.familyText || "",
     startAt: room.startAt,
+    encoffinAt: room.encoffinAt || room.startAt,
     endAt: room.farewellAt || room.endAt,
     farewellAt: room.farewellAt || room.endAt,
     status: deriveRoomStatus(
@@ -118,10 +123,19 @@ export async function POST(request: Request) {
     }
     const startAt = parseKstDatetimeLocal(body.startAt);
     const endAt = parseKstDatetimeLocal(body.farewellAt || body.endAt || "");
+    const encoffinAt =
+      parseKstDatetimeLocal(body.encoffinAt || "") || startAt;
     if (!startAt || !endAt) {
-      return jsonError("입관·발인 일시가 올바르지 않습니다.");
+      return jsonError("입실·발인 일시가 올바르지 않습니다.");
     }
-    if (endAt <= startAt) return jsonError("발인 일시는 입관 일시보다 늦어야 합니다.");
+    if (!encoffinAt) return jsonError("입관 일시가 올바르지 않습니다.");
+    if (endAt <= startAt) return jsonError("발인 일시는 입실 일시보다 늦어야 합니다.");
+    if (encoffinAt < startAt) {
+      return jsonError("입관 일시는 입실 일시보다 빠를 수 없습니다.");
+    }
+    if (endAt < encoffinAt) {
+      return jsonError("발인 일시는 입관 일시보다 빠를 수 없습니다.");
+    }
 
     await connectDB();
     const conflict = await conflictMessage(body.roomName, startAt, endAt);
@@ -140,6 +154,7 @@ export async function POST(request: Request) {
       familyText: body.familyText || "",
       publicNote: body.publicNote || "",
       startAt,
+      encoffinAt,
       endAt,
       farewellAt: endAt,
       status,
@@ -185,8 +200,21 @@ export async function PATCH(request: Request) {
     let nextStart = room.startAt as Date;
     if (body.startAt) {
       const parsed = parseKstDatetimeLocal(body.startAt);
-      if (!parsed) return jsonError("입관 일시가 올바르지 않습니다.");
+      if (!parsed) return jsonError("입실 일시가 올바르지 않습니다.");
       nextStart = parsed;
+    }
+    let nextEncoffin = (room.encoffinAt || room.startAt) as Date;
+    if (body.encoffinAt !== undefined) {
+      if (body.encoffinAt) {
+        const parsed = parseKstDatetimeLocal(body.encoffinAt);
+        if (!parsed) return jsonError("입관 일시가 올바르지 않습니다.");
+        nextEncoffin = parsed;
+      } else {
+        nextEncoffin = nextStart;
+      }
+    } else if (body.startAt) {
+      // 입실만 바뀌고 입관을 안 보낸 경우, 기존 입관이 입실보다 이르면 입실에 맞춤
+      if (nextEncoffin < nextStart) nextEncoffin = nextStart;
     }
     let nextEnd = (room.farewellAt || room.endAt) as Date;
     const endInput = body.farewellAt || body.endAt;
@@ -196,7 +224,13 @@ export async function PATCH(request: Request) {
       nextEnd = parsed;
     }
     if (nextEnd <= nextStart) {
-      return jsonError("발인 일시는 입관 일시보다 늦어야 합니다.");
+      return jsonError("발인 일시는 입실 일시보다 늦어야 합니다.");
+    }
+    if (nextEncoffin < nextStart) {
+      return jsonError("입관 일시는 입실 일시보다 빠를 수 없습니다.");
+    }
+    if (nextEnd < nextEncoffin) {
+      return jsonError("발인 일시는 입관 일시보다 빠를 수 없습니다.");
     }
 
     const conflict = await conflictMessage(
@@ -220,6 +254,7 @@ export async function PATCH(request: Request) {
     if (body.familyText !== undefined) room.familyText = body.familyText;
     if (body.publicNote !== undefined) room.publicNote = body.publicNote;
     room.startAt = nextStart;
+    room.encoffinAt = nextEncoffin;
     room.endAt = nextEnd;
     room.farewellAt = nextEnd;
     room.status = deriveRoomStatus(nextStart, nextEnd);

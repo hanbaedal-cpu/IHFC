@@ -12,8 +12,13 @@ const RoomSchema = new Schema(
     deceasedPhotoUrl: { type: String, default: "", trim: true },
     /** 유가족 안내 문구 (줄바꿈, "관계 이름" 형식) */
     familyText: { type: String, default: "" },
+    /** 입실 일시 (빈소 점유 시작) */
     startAt: { type: Date, required: true },
+    /** 입관 일시 (없으면 startAt을 입관으로 본다) */
+    encoffinAt: { type: Date },
+    /** 빈소 사용 종료(레거시). 발인 일시와 동일하게 유지 */
     endAt: { type: Date, required: true },
+    /** 발인 일시 */
     farewellAt: { type: Date },
     status: {
       type: String,

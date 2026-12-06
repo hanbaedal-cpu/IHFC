@@ -18,6 +18,7 @@ type Room = {
   hostName: string;
   burialPlace?: string;
   startAt: string;
+  encoffinAt?: string;
   endAt: string;
   farewellAt?: string;
   status: string;
@@ -146,6 +147,8 @@ export default function RoomStatusPage() {
               </dd>
               <dt>입실 일시</dt>
               <dd>{formatKstDateTime(viewRoom.startAt)}</dd>
+              <dt>입관 일시</dt>
+              <dd>{formatKstDateTime(viewRoom.encoffinAt || viewRoom.startAt)}</dd>
               <dt>발인 일시</dt>
               <dd>{formatKstDateTime(viewRoom.farewellAt || viewRoom.endAt)}</dd>
               <dt>고인명</dt>

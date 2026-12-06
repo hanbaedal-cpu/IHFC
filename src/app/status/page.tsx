@@ -51,6 +51,7 @@ export default async function StatusPage() {
     deceasedPhotoUrl: room.deceasedPhotoUrl || "",
     familyText: room.familyText || "",
     startAt: room.startAt,
+    encoffinAt: room.encoffinAt || room.startAt,
     farewellAt: room.farewellAt || room.endAt,
     endAt: room.endAt,
     isPast: isFarewellPassed(room.farewellAt, room.endAt),
