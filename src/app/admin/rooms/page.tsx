@@ -10,6 +10,7 @@ import {
   findRoomConflict,
   roomColor,
 } from "@/lib/rooms";
+import { inferStartAtFromEncoffin } from "@/lib/room-schedule";
 import {
   formatKstDateTime,
   formatKstMonthDayTime,
@@ -18,6 +19,25 @@ import {
   toKstDatetimeLocal,
 } from "@/lib/time";
 import { GalleryImageUpload } from "@/components/admin/GalleryImageUpload";
+
+/** 입실이 입관과 같으면(옛 동기화) 3일장 기준으로 하루 전을 점유 시작으로 본다 */
+function occupancyStartMs(room: {
+  startAt: string;
+  encoffinAt?: string;
+}) {
+  const start = new Date(room.startAt).getTime();
+  const encoffin = new Date(room.encoffinAt || room.startAt).getTime();
+  if (
+    !Number.isNaN(start) &&
+    !Number.isNaN(encoffin) &&
+    Math.abs(start - encoffin) < 60_000
+  ) {
+    return inferStartAtFromEncoffin(
+      new Date(room.encoffinAt || room.startAt)
+    ).getTime();
+  }
+  return start;
+}
 
 type Room = CalendarRoom & {
   hostName: string;
@@ -199,7 +219,11 @@ export default function AdminRoomsPage() {
     const at = new Date(now);
     return rooms.map((room) => ({
       ...room,
-      status: deriveRoomStatus(room.startAt, room.farewellAt || room.endAt, at),
+      status: deriveRoomStatus(
+        new Date(occupancyStartMs(room)).toISOString(),
+        room.farewellAt || room.endAt,
+        at
+      ),
     }));
   }, [rooms, now]);
 
@@ -233,7 +257,7 @@ export default function AdminRoomsPage() {
         .filter((r) => r.roomName === name && r.status !== "closed")
         .map((r) => ({
           ...r,
-          s: new Date(r.startAt).getTime(),
+          s: occupancyStartMs(r),
           e: new Date(r.farewellAt || r.endAt).getTime(),
         }))
         .sort((a, b) => a.s - b.s);
