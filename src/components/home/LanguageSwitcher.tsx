@@ -7,17 +7,84 @@ import { LOCALE_META, LOCALES, type Locale } from "@/lib/i18n/types";
 /** 사각형 국기 viewBox (3:2) */
 const FLAG_RX = 1.5;
 
-function FlagKo() {
+/** 태극기 사괘: s=양(실선), b=음(끊긴 선) */
+function FlagKoTrigram(
+  pattern: Array<"s" | "b">,
+  transform: string
+) {
+  const ys = [-1.32, 0, 1.32];
+  return (
+    <g
+      transform={transform}
+      stroke="#0a0a0a"
+      strokeWidth="0.7"
+      strokeLinecap="butt"
+    >
+      {pattern.map((kind, index) =>
+        kind === "s" ? (
+          <line
+            key={index}
+            x1="-2.05"
+            y1={ys[index]}
+            x2="2.05"
+            y2={ys[index]}
+          />
+        ) : (
+          <g key={index}>
+            <line
+              x1="-2.05"
+              y1={ys[index]}
+              x2="-0.38"
+              y2={ys[index]}
+            />
+            <line
+              x1="0.38"
+              y1={ys[index]}
+              x2="2.05"
+              y2={ys[index]}
+            />
+          </g>
+        )
+      )}
+    </g>
+  );
+}
+
+function FlagKo({ clipId }: { clipId: string }) {
   return (
     <svg viewBox="0 0 24 16" aria-hidden="true" className="lang-flag-svg">
-      <rect width="24" height="16" rx={FLAG_RX} fill="#fff" />
-      <circle cx="12" cy="8" r="3.35" fill="#CD2E3A" />
-      <path d="M12 4.65a3.35 3.35 0 0 1 0 6.7 3.35 3.35 0 0 0 0-6.7z" fill="#0047A0" />
-      <g stroke="#111" strokeWidth="0.95" strokeLinecap="round">
-        <path d="M5.1 3.6l1.7-1.7M4.4 4.6l2.4-2.4M6.1 2.9l.65-.65" />
-        <path d="M18.9 12.4l-1.7 1.7M19.6 11.4l-2.4 2.4M17.9 13.1l-.65.65" />
-        <path d="M18.9 3.6l-1.7-1.7M19.6 4.6l-2.4-2.4M17.9 2.9l-.65-.65" />
-        <path d="M5.1 12.4l1.7 1.7M4.4 11.4l2.4 2.4M6.1 13.1l.65.65" />
+      <defs>
+        <clipPath id={clipId}>
+          <rect width="24" height="16" rx={FLAG_RX} />
+        </clipPath>
+      </defs>
+      <g clipPath={`url(#${clipId})`}>
+        <rect width="24" height="16" fill="#fff" />
+        {/* 태극: 위 홍 / 아래 청, 깃발 대각에 맞게 회전 */}
+        <g transform="translate(12 8) rotate(-33)">
+          <circle r="3.2" fill="#CD2E3A" />
+          <path
+            d="M0 3.2A3.2 3.2 0 0 1 0-3.2A1.6 1.6 0 0 1 0 0A1.6 1.6 0 0 0 0 3.2Z"
+            fill="#0047A0"
+          />
+        </g>
+        {/* 건(☰) 좌상 · 곤(☷) 우하 · 감(☵) 우상 · 이(☲) 좌하 */}
+        <FlagKoTrigram
+          pattern={["s", "s", "s"]}
+          transform="translate(5.15 3.55) rotate(-55)"
+        />
+        <FlagKoTrigram
+          pattern={["b", "b", "b"]}
+          transform="translate(18.85 12.45) rotate(-55)"
+        />
+        <FlagKoTrigram
+          pattern={["b", "s", "b"]}
+          transform="translate(18.85 3.55) rotate(55)"
+        />
+        <FlagKoTrigram
+          pattern={["s", "b", "s"]}
+          transform="translate(5.15 12.45) rotate(55)"
+        />
       </g>
     </svg>
   );
@@ -126,7 +193,7 @@ export function LanguageSwitcher({ locale }: { locale: Locale }) {
             aria-pressed={active}
             disabled={pending}
           >
-            {code === "ko" && <FlagKo />}
+            {code === "ko" && <FlagKo clipId={`lang-ko-${uid}`} />}
             {code === "en" && <FlagUs clipId={`lang-us-${uid}`} />}
             {code === "zh" && <FlagCn clipId={`lang-cn-${uid}`} />}
           </button>
