@@ -112,18 +112,43 @@
 @media (max-width: 767px) {
   :root {
     --rd-gutter: 1.25rem;
+    /* 본문 여백용(공지 실제 높이는 스택에서 자동) */
     --rd-banner-h: 0;
     --rd-nav-h: 3.6rem;
-    --rd-header-h: 3.6rem;
+    --rd-header-h: calc(env(safe-area-inset-top, 0px) + 5rem + var(--rd-nav-h));
+  }
+
+  html {
+    overflow-x: hidden;
+  }
+
+  body {
+    overflow-x: hidden;
+    max-width: 100%;
+  }
+
+  .rd-header-stack {
+    padding-top: env(safe-area-inset-top, 0px);
+  }
+
+  .rd-banner {
+    min-height: 0;
+    padding: 0.45rem 0.65rem;
+  }
+
+  .rd-banner-text {
+    font-size: 0.76rem;
+    line-height: 1.35;
+  }
+
+  main {
+    overflow-x: clip;
+    max-width: 100%;
   }
 
   .rd-section,
   .rd-section-lg {
     padding: 2.4rem 0;
-  }
-
-  .rd-banner {
-    display: none;
   }
 
   .rd-nav {
@@ -134,7 +159,7 @@
   }
 
   .rd-brand {
-    max-width: min(280px, 68vw);
+    max-width: 100%;
     gap: 0.5rem;
   }
 
@@ -212,17 +237,31 @@
   }
 }
 
-/* Header — 전 페이지 고정, 스크롤되지 않음 */
-.rd-banner {
+/* Header — 공지+네비를 한 덩어리로 고정 (겹침 방지) */
+.rd-header-stack {
   position: fixed;
   top: 0;
   left: 0;
   right: 0;
-  z-index: 52;
+  z-index: 5000;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 100%;
+  background: #fff;
+}
+
+.rd-banner {
+  position: relative;
+  top: auto;
+  left: auto;
+  right: auto;
   box-sizing: border-box;
   display: flex;
   align-items: center;
   justify-content: center;
+  flex: 0 0 auto;
+  width: 100%;
   min-height: var(--rd-banner-h);
   padding: 0.45rem 1rem;
   background: var(--rd-primary-deep);
@@ -241,19 +280,21 @@
 }
 
 .rd-header-wrap {
+  position: relative;
+  z-index: 5000;
   height: var(--rd-header-h);
 }
 
 .rd-header-wrap--menu-open {
-  z-index: 60;
+  z-index: 5010;
 }
 
 .rd-header {
-  position: fixed;
-  top: var(--rd-banner-h);
-  left: 0;
-  right: 0;
-  z-index: 50;
+  position: relative;
+  top: auto;
+  left: auto;
+  right: auto;
+  flex: 0 0 auto;
   box-sizing: border-box;
   width: 100%;
   max-width: none;
@@ -266,10 +307,11 @@
 }
 
 .rd-header--staff-open {
-  z-index: 55;
+  z-index: 5005;
 }
 
 .site-container--header {
+  position: relative;
   padding-block: 0;
   min-height: var(--rd-nav-h);
 }
@@ -627,17 +669,17 @@
 }
 
 .rd-mobile {
-  position: fixed;
-  top: var(--rd-header-h);
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 48;
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  z-index: 20;
   box-sizing: border-box;
   display: grid;
   gap: 0.7rem;
   width: 100%;
-  max-width: 1280px;
-  max-height: calc(100dvh - var(--rd-header-h));
+  max-width: none;
+  max-height: min(70dvh, calc(100dvh - var(--rd-header-h, 7rem)));
   overflow-y: auto;
   overscroll-behavior: contain;
   padding: 0.85rem var(--rd-gutter) 1rem;
@@ -694,6 +736,70 @@
 @media (min-width: 900px) {
   .rd-staff-utils {
     display: inline-flex;
+  }
+}
+
+/* 태블릿·좁은 화면: 공지 띠 유지, 네비는 그 아래(로고+햄버거) */
+@media (max-width: 1023px) {
+  :root {
+    --rd-banner-h: 0;
+    --rd-header-h: calc(env(safe-area-inset-top, 0px) + 4.25rem + var(--rd-nav-h));
+  }
+
+  .rd-header-stack {
+    padding-top: env(safe-area-inset-top, 0px);
+  }
+
+  .rd-banner {
+    min-height: 0;
+    padding: 0.4rem 0.85rem;
+  }
+
+  .rd-banner-text {
+    font-size: 0.8rem;
+  }
+
+  .rd-nav {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    width: 100%;
+    min-width: 0;
+  }
+
+  .rd-links {
+    display: none !important;
+  }
+
+  .rd-header-utils,
+  .rd-header-cta {
+    display: none !important;
+  }
+
+  .rd-menu-btn {
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    min-width: 2.5rem;
+    min-height: 2.5rem;
+  }
+
+  .rd-brand {
+    flex: 1 1 auto;
+    min-width: 0;
+    max-width: none;
+    width: auto;
+  }
+
+  .rd-nav-actions {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 0;
+    min-width: 0;
   }
 }
 
@@ -1445,11 +1551,12 @@
 .rd-status-inner {
   box-sizing: border-box;
   width: 100%;
-  max-width: var(--rd-max);
+  max-width: min(var(--rd-max), 100%);
   margin-left: auto;
   margin-right: auto;
   padding-left: var(--rd-gutter);
   padding-right: var(--rd-gutter);
+  overflow-x: clip;
 }
 
 .rd-status-head {
@@ -1633,6 +1740,10 @@
 
 .fv-mb-br,
 .fv-mb-only {
+  display: none;
+}
+
+.fv-th-mb {
   display: none;
 }
 
@@ -1853,6 +1964,78 @@
   text-align: right;
 }
 
+.fv-memorial-card {
+  background: #fff;
+}
+
+.fv-memorial-card.is-past {
+  opacity: 0.88;
+}
+
+.fv-modal .fv-memorial-card {
+  background: transparent;
+}
+
+.fv-only-mobile {
+  display: none;
+}
+
+.fv-only-desktop {
+  display: block;
+}
+
+.fv-mobile-cards {
+  display: block;
+  margin-top: 1.25rem;
+  margin-inline: calc(-1 * var(--rd-gutter));
+  padding-bottom: 0.35rem;
+  overflow-x: auto;
+  overflow-y: visible;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: var(--rd-gutter);
+}
+
+.fv-mobile-cards-track {
+  display: flex;
+  flex-direction: row;
+  align-items: stretch;
+  gap: 1rem;
+  width: max-content;
+  min-width: 100%;
+  padding-inline: var(--rd-gutter);
+  box-sizing: border-box;
+}
+
+.fv-mobile-empty {
+  margin: 1.25rem 0 0;
+  padding: 1.25rem;
+  text-align: center;
+  color: var(--rd-text-muted);
+  font-size: 0.92rem;
+  background: #fff;
+  border: 1px solid var(--rd-line);
+  border-radius: 0.35rem;
+}
+
+.fv-memorial-card--inline {
+  box-sizing: border-box;
+  flex: 0 0 min(20.5rem, calc(100vw - 2.75rem));
+  width: min(20.5rem, calc(100vw - 2.75rem));
+  max-width: none;
+  margin-inline: 0;
+  border: 2px solid #c5c5c5;
+  overflow: hidden;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
+  scroll-snap-align: start;
+}
+
+.fv-mobile-cards-track:has(.fv-memorial-card--inline:only-child) {
+  justify-content: center;
+  width: 100%;
+}
+
 .rd-status-note {
   margin: 1rem 0 0;
   color: var(--rd-text-muted);
@@ -1881,36 +2064,44 @@
 }
 
 @media (max-width: 767px) {
-  /* 모바일: 빈소·입관·발인·상세만. 사진·유가족·장지는 상세 모달에서 */
   .fv-table-wrap {
+    margin-top: 1.15rem;
     overflow-x: visible;
-    margin-top: 1.25rem;
   }
 
   .fv-table {
     min-width: 0;
-    font-size: 0.8rem;
-    line-height: 1.45;
+    width: 100%;
+    font-size: 0.78rem;
+    line-height: 1.35;
   }
 
   .fv-table .fv-th,
   .fv-table td {
-    padding: 0.55rem 0.3rem;
-    font-size: 0.8rem;
-    min-height: 2.75rem;
+    padding: 0.42rem 0.18rem;
+    min-height: 2.35rem;
   }
 
   .fv-table .fv-th {
-    font-size: 0.72rem;
-    padding: 0.5rem 0.25rem;
+    font-size: 0.66rem;
+    line-height: 1.3;
+    padding: 0.38rem 0.12rem;
   }
 
-  .fv-table .fv-pics,
-  .fv-table .fv-th.fv-pics,
+  .fv-th-desk {
+    display: none;
+  }
+
+  .fv-th-mb {
+    display: block;
+  }
+
   .fv-table .fv-family,
   .fv-table .fv-th.fv-family,
   .fv-table .fv-jangji,
-  .fv-table .fv-th.fv-jangji {
+  .fv-table .fv-th.fv-jangji,
+  .fv-table .fv-encoffin,
+  .fv-table .fv-th.fv-encoffin {
     display: none;
   }
 
@@ -1918,52 +2109,132 @@
     width: 28%;
   }
 
-  .fv-col-encoffin,
+  .fv-col-pics {
+    width: 14%;
+  }
+
   .fv-col-farewell {
-    width: 22%;
+    width: 28%;
   }
 
   .fv-col-action {
-    width: 28%;
+    width: 30%;
   }
 
   .fv-table td.fv-binso {
     text-align: left;
-    padding-left: 0.45rem;
+    padding-left: 0.35rem;
+    padding-right: 0.2rem;
     word-break: keep-all;
+    font-size: 0.74rem;
   }
 
-  .fv-table .fv-th.fv-encoffin,
+  .fv-table td.fv-binso .fv-relation {
+    font-size: 0.7rem;
+  }
+
+  .fv-table td.fv-pics {
+    padding: 0.3rem 0.12rem;
+  }
+
+  .fv-table td.fv-pics img {
+    width: 2.1rem;
+    max-width: 34px;
+  }
+
   .fv-table .fv-th.fv-farewell,
-  .fv-table td.fv-encoffin,
   .fv-table td.fv-farewell {
     white-space: normal;
+    padding-inline: 0.15rem;
   }
 
   .fv-time-line {
-    white-space: normal;
-    font-size: 0.72rem;
-    line-height: 1.35;
-  }
-
-  .fv-mb-br {
     display: block;
+    white-space: normal;
+    font-size: 0.68rem;
+    line-height: 1.28;
+    word-break: keep-all;
   }
 
-  .fv-table tr.fv-row {
-    cursor: pointer;
-  }
-
-  .fv-table .fv-th.fv-action {
-    font-size: 0.7rem;
+  .fv-table td.fv-action {
+    padding: 0.3rem 0.15rem;
   }
 
   .fv-detail-btn {
     min-width: 0;
     width: 100%;
-    min-height: 2.25rem;
-    padding: 0.45rem 0.35rem;
-    font-size: 0.72rem;
+    max-width: 4.25rem;
+    min-height: 2rem;
+    padding: 0.32rem 0.2rem;
+    font-size: 0.64rem;
+    border-radius: 0.35rem;
+    line-height: 1.2;
+  }
+
+  .fv-modal-ribbon {
+    width: min(82%, 11.5rem);
+    padding: 0.7rem 1rem 0.9rem;
+    font-size: 1.35rem;
+    letter-spacing: 0.02em;
+    clip-path: polygon(10% 0, 90% 0, 100% 100%, 0 100%);
+  }
+
+  .fv-modal-body {
+    padding: 1rem 1.1rem 0.85rem;
+  }
+
+  .fv-modal-profile {
+    grid-template-columns: 5.75rem 1fr;
+    gap: 0.75rem;
+  }
+
+  .fv-modal-photo {
+    width: 5.75rem;
+    height: 7rem;
+  }
+
+  .fv-modal-go {
+    font-size: 1.45rem;
+  }
+
+  .fv-modal-name strong {
+    font-size: 1.85rem;
+    line-height: 1.15;
+  }
+
+  .fv-modal-host {
+    margin-top: 0.85rem;
+    gap: 0.25rem;
+    font-size: 1.02rem;
+  }
+
+  .fv-modal-host-rel {
+    flex: 0 0 2.2rem;
+    font-size: 0.95rem;
+    color: #5a5a5a;
+  }
+
+  .fv-modal-brand {
+    margin-top: 0.75rem;
+    padding: 0.6rem 0.5rem;
+    text-align: center;
+    font-size: 0.8rem;
+    color: #444;
+  }
+
+  .fv-modal-meta {
+    padding: 0.75rem 1.1rem 1rem;
+  }
+
+  .fv-modal-meta-row {
+    font-size: 1rem;
+    padding: 0.5rem 0;
+  }
+
+  .fv-modal-meta-row strong {
+    font-size: 0.98rem;
+    max-width: 52%;
+    word-break: keep-all;
   }
 }
 

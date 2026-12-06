@@ -234,6 +234,7 @@ export function SiteHeader({
     <header
       className={`rd-header-wrap${open || anyMenuOpen ? " rd-header-wrap--menu-open" : ""}`}
     >
+      <div className="rd-header-stack">
       {notice ? (
         <div className="rd-banner" role="note">
           <p className="rd-banner-text">{notice}</p>
@@ -451,6 +452,7 @@ export function SiteHeader({
           </div>
         )}
         </div>
+      </div>
       </div>
     </header>
   );

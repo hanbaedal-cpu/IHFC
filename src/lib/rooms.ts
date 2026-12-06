@@ -10,6 +10,36 @@ export const ROOM_OPTIONS = [
   "가족장",
 ] as const;
 
+/** 빈소현황·일정표 표시 순서 (101→102→201→202→무빈소1~3→가족장) */
+export function roomDisplayOrderIndex(roomName: string): number {
+  const t = roomName.trim();
+  if (!t) return 9999;
+  const opts = ROOM_OPTIONS as readonly string[];
+  const direct = opts.indexOf(t);
+  if (direct >= 0) return direct;
+
+  for (let i = 0; i < opts.length; i++) {
+    const base = opts[i].split("(")[0];
+    if (t.startsWith(base)) return i;
+  }
+
+  const ho = t.match(/^(\d+)호/);
+  if (ho) {
+    const idx = opts.findIndex((o) => o.startsWith(`${ho[1]}호`));
+    if (idx >= 0) return idx;
+  }
+
+  const mu = t.match(/^무빈소\s*([123])/);
+  if (mu) {
+    const idx = opts.indexOf(`무빈소${mu[1]}` as (typeof ROOM_OPTIONS)[number]);
+    if (idx >= 0) return idx;
+  }
+
+  if (/^가족장/.test(t)) return opts.indexOf("가족장");
+
+  return 9999;
+}
+
 /** 호실 빈소만 (현황 카드 등) */
 export const ROOM_BINSO_OPTIONS = [
   "101호(특실)",

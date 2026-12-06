@@ -1,6 +1,10 @@
 import { connectDB } from "@/lib/mongodb";
 import { Room } from "@/models/Room";
-import { isFarewellPassed, publicRoomQuery } from "@/lib/rooms";
+import {
+  isFarewellPassed,
+  publicRoomQuery,
+  roomDisplayOrderIndex,
+} from "@/lib/rooms";
 import { localizePlain } from "@/lib/i18n/content";
 import type { Locale } from "@/lib/i18n/types";
 import type { StatusViewerRoom } from "@/components/home/StatusViewerTable";
@@ -49,7 +53,14 @@ export async function loadPublicViewerRooms(
   locale: Locale,
   now = new Date()
 ): Promise<StatusViewerRoom[]> {
-  const rooms = await getPublicRoomsLean(now);
+  const rooms = [...(await getPublicRoomsLean(now))].sort((a, b) => {
+    const oa = roomDisplayOrderIndex(a.roomName || "");
+    const ob = roomDisplayOrderIndex(b.roomName || "");
+    if (oa !== ob) return oa - ob;
+    const sa = a.startAt ? new Date(a.startAt).getTime() : 0;
+    const sb = b.startAt ? new Date(b.startAt).getTime() : 0;
+    return sa - sb;
+  });
   const burialPlaces =
     locale === "ko"
       ? rooms.map((room) => room.burialPlace || "")
