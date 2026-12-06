@@ -110,28 +110,46 @@ export default function AdminRoomsPage() {
     setViewRoom(toViewerRoom(room));
   }, []);
 
-  async function load(force = false) {
+  async function load(force = false, syncPast = false) {
     try {
-      const syncRes = await fetch(
+      await fetch(
         force ? "/api/rooms/funein-sync?force=1" : "/api/rooms/funein-sync",
         { method: "POST" }
       );
-      if (syncRes.ok) {
-        const sync = await syncRes.json();
-        const pastNotes = Array.isArray(sync.pastNotes) ? sync.pastNotes : [];
-        const monthLines = pastNotes.filter((n: string) =>
-          /^\d{4}-\d{2}:/.test(n)
-        );
-        if (typeof sync.pastFetched === "number" && monthLines.length) {
-          setSyncNote(
-            `지난상가 ${sync.pastFetched}건 · ${monthLines.slice(0, 4).join(" · ")}`
-          );
-        } else if (sync.errors?.length) {
-          setSyncNote(String(sync.errors[0]));
-        }
-      }
     } catch {
-      /* 동기화 실패해도 기존 목록은 표시 */
+      /* 현황판 동기화 실패해도 기존 목록은 표시 */
+    }
+    if (syncPast) {
+      try {
+        const pastRes = await fetch("/api/rooms/funein-past-sync?force=1", {
+          method: "POST",
+        });
+        if (pastRes.ok) {
+          const sync = await pastRes.json();
+          const pastNotes = Array.isArray(sync.pastNotes) ? sync.pastNotes : [];
+          const monthLines = pastNotes.filter((n: string) =>
+            /^\d{4}-\d{2}:/.test(n)
+          );
+          if (typeof sync.pastFetched === "number") {
+            setSyncNote(
+              monthLines.length
+                ? `지난상가 ${sync.pastFetched}건 · ${monthLines.slice(0, 5).join(" · ")}`
+                : `지난상가 ${sync.pastFetched}건${
+                    sync.pastCreated ? ` (신규 ${sync.pastCreated})` : ""
+                  }`
+            );
+          } else if (sync.errors?.length) {
+            setSyncNote(String(sync.errors[0]));
+          }
+        } else if (pastRes.status >= 400) {
+          const body = await pastRes.json().catch(() => null);
+          if (body?.errors?.[0] || body?.error) {
+            setSyncNote(String(body.errors?.[0] || body.error));
+          }
+        }
+      } catch {
+        /* 지난상가 실패해도 현황은 표시 */
+      }
     }
     const res = await fetch("/api/rooms?calendar=1", {
       credentials: "same-origin",
@@ -154,7 +172,7 @@ export default function AdminRoomsPage() {
       if (cancelled) return;
       setNow(Date.now());
       try {
-        await load(first);
+        await load(first, first);
         first = false;
       } catch (err) {
         if (!cancelled) {
