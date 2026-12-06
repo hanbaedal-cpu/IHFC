@@ -112,7 +112,7 @@ export default async function HomePage() {
   const tel = phone.replace(/\D/g, "");
   const displaySiteName = publicSiteName(locale, settings.siteName);
   const address = publicAddress(locale, settings.address);
-  const { open: googleMap, embed: googleMapEmbed } = googleMapsUrls(locale);
+  const { embed: googleMapEmbed } = googleMapsUrls(locale);
   const heroImg =
     (typeof settingsRaw.heroImageUrl === "string" && settingsRaw.heroImageUrl) ||
     HERO_IMAGE;
@@ -519,14 +519,6 @@ export default async function HomePage() {
                 </div>
               </div>
               <div className="loc-map">
-                <a
-                  className="loc-map-open"
-                  href={googleMap}
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  {loc("locOpenMapLabel")}
-                </a>
                 <iframe
                   className="loc-map-frame"
                   title={`${t(locale, "defaults.siteName")} ${t(locale, "location.map")}`}

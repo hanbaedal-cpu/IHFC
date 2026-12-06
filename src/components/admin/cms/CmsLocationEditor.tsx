@@ -303,13 +303,6 @@ export function CmsLocationEditor() {
                     }
                   }}
                 >
-                  <a
-                    className="loc-map-open"
-                    href={googleMapsUrls("ko").open}
-                    onClick={(e) => e.preventDefault()}
-                  >
-                    <span {...sp("locOpenMapLabel")}>{show("locOpenMapLabel")}</span>
-                  </a>
                   <iframe
                     className="loc-map-frame"
                     title="근로복지공단 인천병원 지도"

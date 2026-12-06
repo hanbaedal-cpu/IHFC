@@ -145,7 +145,7 @@ export default async function LocationPage() {
   
   const displaySiteName = publicSiteName(locale, settings.siteName);
   const fullAddress = publicAddress(locale, settings.address);
-  const { open: googleMap, embed: googleMapEmbed } = googleMapsUrls(locale);
+  const { embed: googleMapEmbed } = googleMapsUrls(locale);
   // 제목·설명은 홈페이지 편집기(settings) → 전용 페이지(PageContent) → 사전 순
   const locTitle =
     String(record.locTitle ?? "").trim() || page.title || t(locale, "location.title");
@@ -227,14 +227,6 @@ export default async function LocationPage() {
               </div>
 
               <div className="loc-map">
-                <a
-                  className="loc-map-open"
-                  href={googleMap}
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  {L("locOpenMapLabel")}
-                </a>
                 <iframe
                   className="loc-map-frame"
                   title={`${displaySiteName} ${t(locale, "location.map")}`}

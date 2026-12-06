@@ -887,9 +887,6 @@ export function CmsHomeEditor() {
                   </div>
                 </div>
                 <div className="loc-map">
-                  <a className="loc-map-open" href={googleMapsUrls("ko").open} target="_blank" rel="noreferrer">
-                    {displayLocValue(settings, "locOpenMapLabel")}
-                  </a>
                   <iframe
                     className="loc-map-frame"
                     title="근로복지공단 인천병원 지도"
