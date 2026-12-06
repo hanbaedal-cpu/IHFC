@@ -78,9 +78,14 @@ export function StatusViewerTable({
           <thead>
             <tr>
               <th scope="col" className="fv-th fv-binso">
-                {t(locale, "status.col.binso")}
-                <br />
-                {t(locale, "status.col.deceasedName")}
+                <span className="fv-th-desk">
+                  {t(locale, "status.col.binso")}
+                  <br />
+                  {t(locale, "status.col.deceasedName")}
+                </span>
+                <span className="fv-th-mb">
+                  {t(locale, "status.col.binso")}/{t(locale, "status.col.deceasedName")}
+                </span>
               </th>
               <th scope="col" className="fv-th fv-pics">
                 <span className="fv-th-desk">
@@ -138,9 +143,10 @@ export function StatusViewerTable({
                   className={`fv-row${room.isPast ? " is-past" : ""}`}
                 >
                   <td className="fv-binso">
-                    <span className="fv-relation">{shortName}</span>
-                    <br />
-                    {room.deceasedName}
+                    <span className="fv-binso-cell">
+                      <span className="fv-relation">{shortName}</span>
+                      <span className="fv-binso-name">{room.deceasedName}</span>
+                    </span>
                   </td>
                   <td className="fv-pics">
                     {photo ? (

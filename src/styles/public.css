@@ -1747,6 +1747,18 @@
   display: none;
 }
 
+.fv-binso-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.12rem;
+  line-height: 1.35;
+}
+
+.fv-binso-name {
+  word-break: keep-all;
+}
+
 .fv-table tr.is-past td,
 .fv-table tr.is-past .fv-relation {
   color: #9a9a9a;
@@ -2065,27 +2077,53 @@
 
 @media (max-width: 767px) {
   .fv-table-wrap {
-    margin-top: 1.15rem;
+    margin-top: 1.25rem;
+    width: 100%;
     overflow-x: visible;
   }
 
   .fv-table {
     min-width: 0;
     width: 100%;
-    font-size: 0.78rem;
-    line-height: 1.35;
+    table-layout: fixed;
+    font-size: 0.84rem;
+    line-height: 1.4;
+  }
+
+  /* 숨긴 열이 폭을 먹어 표가 왼쪽으로 몰리는 현상 방지 */
+  .fv-table .fv-col-family,
+  .fv-table .fv-col-jangji,
+  .fv-table .fv-col-encoffin {
+    width: 0 !important;
+  }
+
+  .fv-col-binso {
+    width: 30%;
+  }
+
+  .fv-col-pics {
+    width: 17%;
+  }
+
+  .fv-col-farewell {
+    width: 28%;
+  }
+
+  .fv-col-action {
+    width: 25%;
   }
 
   .fv-table .fv-th,
   .fv-table td {
-    padding: 0.42rem 0.18rem;
-    min-height: 2.35rem;
+    padding: 0.78rem 0.5rem;
+    min-height: 3.25rem;
   }
 
   .fv-table .fv-th {
-    font-size: 0.66rem;
-    line-height: 1.3;
-    padding: 0.38rem 0.12rem;
+    font-size: 0.74rem;
+    line-height: 1.35;
+    padding: 0.6rem 0.45rem;
+    white-space: nowrap;
   }
 
   .fv-th-desk {
@@ -2093,7 +2131,7 @@
   }
 
   .fv-th-mb {
-    display: block;
+    display: inline;
   }
 
   .fv-table .fv-family,
@@ -2103,72 +2141,76 @@
   .fv-table .fv-encoffin,
   .fv-table .fv-th.fv-encoffin {
     display: none;
+    width: 0;
+    padding: 0;
+    border: 0;
   }
 
-  .fv-col-binso {
-    width: 28%;
+  .fv-binso-cell {
+    flex-direction: row;
+    align-items: center;
+    gap: 0.45rem;
+    max-width: 100%;
+    white-space: nowrap;
   }
 
-  .fv-col-pics {
-    width: 14%;
-  }
-
-  .fv-col-farewell {
-    width: 28%;
-  }
-
-  .fv-col-action {
-    width: 30%;
+  .fv-binso-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    min-width: 0;
+    font-size: 0.8rem;
   }
 
   .fv-table td.fv-binso {
     text-align: left;
-    padding-left: 0.35rem;
-    padding-right: 0.2rem;
-    word-break: keep-all;
-    font-size: 0.74rem;
+    padding-left: 0.55rem;
+    padding-right: 0.4rem;
   }
 
   .fv-table td.fv-binso .fv-relation {
-    font-size: 0.7rem;
+    flex-shrink: 0;
+    font-size: 0.78rem;
   }
 
   .fv-table td.fv-pics {
-    padding: 0.3rem 0.12rem;
+    padding: 0.5rem 0.35rem;
   }
 
   .fv-table td.fv-pics img {
-    width: 2.1rem;
-    max-width: 34px;
+    width: 2.5rem;
+    max-width: 40px;
   }
 
   .fv-table .fv-th.fv-farewell,
   .fv-table td.fv-farewell {
-    white-space: normal;
-    padding-inline: 0.15rem;
+    white-space: nowrap;
+    padding-inline: 0.4rem;
+    text-align: center;
   }
 
   .fv-time-line {
-    display: block;
-    white-space: normal;
-    font-size: 0.68rem;
-    line-height: 1.28;
-    word-break: keep-all;
+    display: inline;
+    white-space: nowrap;
+    font-size: 0.78rem;
+    line-height: 1.35;
   }
 
   .fv-table td.fv-action {
-    padding: 0.3rem 0.15rem;
+    padding: 0.5rem 0.4rem;
+    text-align: center;
   }
 
   .fv-detail-btn {
-    min-width: 0;
-    width: 100%;
-    max-width: 4.25rem;
-    min-height: 2rem;
-    padding: 0.32rem 0.2rem;
-    font-size: 0.64rem;
-    border-radius: 0.35rem;
-    line-height: 1.2;
+    display: inline-flex;
+    width: auto;
+    min-width: 4.25rem;
+    max-width: none;
+    min-height: 2.4rem;
+    padding: 0.48rem 0.55rem;
+    font-size: 0.74rem;
+    border-radius: 0.4rem;
+    line-height: 1.25;
+    white-space: nowrap;
   }
 
   .fv-modal-ribbon {
