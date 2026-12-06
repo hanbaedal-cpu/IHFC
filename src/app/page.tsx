@@ -96,16 +96,13 @@ export default async function HomePage() {
   const tel = phone.replace(/\D/g, "");
   const displaySiteName = publicSiteName(locale, settings.siteName);
   const address = publicAddress(locale, settings.address);
-  const { open: googleMap } = googleMapsUrls(locale);
+  const { open: googleMap, embed: googleMapEmbed } = googleMapsUrls(locale);
   const heroImg =
     (typeof settingsRaw.heroImageUrl === "string" && settingsRaw.heroImageUrl) ||
     HERO_IMAGE;
   const aboutImg =
     (typeof settingsRaw.aboutImageUrl === "string" && settingsRaw.aboutImageUrl) ||
     ABOUT_IMAGE;
-  const mapImg =
-    (typeof settingsRaw.locationMapUrl === "string" && settingsRaw.locationMapUrl) ||
-    "/images/location-guide-map.png";
   const loc = (field: string) => pickLocalizedField(settingsRecord, field, locale);
   const settingsRecord = settingsPlain;
   const heroCopyStyle = settingsHeroCopyStyle(settingsRecord);
@@ -551,12 +548,13 @@ export default async function HomePage() {
                 >
                   {loc("locOpenMapLabel")}
                 </a>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  className="loc-map-img"
-                  src={mapImg}
-                  alt={loc("locTitle")}
+                <iframe
+                  className="loc-map-frame"
+                  title={`${t(locale, "defaults.siteName")} ${t(locale, "location.map")}`}
+                  src={googleMapEmbed}
                   loading="lazy"
+                  referrerPolicy="no-referrer-when-downgrade"
+                  allowFullScreen
                 />
               </div>
             </div>

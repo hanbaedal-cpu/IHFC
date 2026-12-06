@@ -145,10 +145,7 @@ export default async function LocationPage() {
   
   const displaySiteName = publicSiteName(locale, settings.siteName);
   const fullAddress = publicAddress(locale, settings.address);
-  const { open: googleMap } = googleMapsUrls(locale);
-  const mapImg =
-    (typeof record.locationMapUrl === "string" && record.locationMapUrl) ||
-    "/images/location-guide-map.png";
+  const { open: googleMap, embed: googleMapEmbed } = googleMapsUrls(locale);
   // 제목·설명은 홈페이지 편집기(settings) → 전용 페이지(PageContent) → 사전 순
   const locTitle =
     String(record.locTitle ?? "").trim() || page.title || t(locale, "location.title");
@@ -238,12 +235,13 @@ export default async function LocationPage() {
                 >
                   {L("locOpenMapLabel")}
                 </a>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  className="loc-map-img"
-                  src={mapImg}
-                  alt={locTitle}
+                <iframe
+                  className="loc-map-frame"
+                  title={`${displaySiteName} ${t(locale, "location.map")}`}
+                  src={googleMapEmbed}
                   loading="lazy"
+                  referrerPolicy="no-referrer-when-downgrade"
+                  allowFullScreen
                 />
               </div>
             </div>

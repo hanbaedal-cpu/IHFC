@@ -144,7 +144,7 @@ const ko: Dict = {
   "defaults.aboutBody":
     "근로복지공단 인천병원 장례식장은 합리적인 요금과 투명한 운영을 원칙으로 합니다. 유가족께서 오직 고인을 추모하는 일에만 마음을 쓰실 수 있도록 모든 절차를 세심하게 돕겠습니다.",
   "location.addressLabel": "주소",
-  "location.mapQuery": "근로복지공단 인천병원 장례식장",
+  "location.mapQuery": "근로복지공단 인천병원",
   "location.addressLine1": "인천광역시 부평구 무네미로 446",
   "location.addressLine2": "근로복지공단 인천병원 (구산동 47-3)",
 };

@@ -310,11 +310,12 @@ export function CmsLocationEditor() {
                   >
                     <span {...sp("locOpenMapLabel")}>{show("locOpenMapLabel")}</span>
                   </a>
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    className="loc-map-img"
-                    src={mapUrl || "/images/location-guide-map.png"}
-                    alt="오시는길 지도"
+                  <iframe
+                    className="loc-map-frame"
+                    title="근로복지공단 인천병원 지도"
+                    src={googleMapsUrls("ko").embed}
+                    loading="lazy"
+                    referrerPolicy="no-referrer-when-downgrade"
                   />
                 </div>
               </div>
