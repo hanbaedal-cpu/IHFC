@@ -79,7 +79,7 @@ export default function RoomStatusPage() {
       setReady(true);
       (async () => {
         try {
-          await fetch("/api/rooms/funein-sync", { method: "POST" });
+          await fetch("/api/rooms/funein-sync?force=1", { method: "POST" });
         } catch {
           /* 동기화 실패해도 목록은 표시 */
         }

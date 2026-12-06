@@ -257,21 +257,58 @@ function parseFlexibleDateTime(value: string, now = new Date()): Date | null {
   return null;
 }
 
+function labelPattern(label: string) {
+  // 「입실」이 「입관」에 섞이지 않게, 「입관」이 「입관시간」만 보도록
+  if (label === "입실") return /입실(?!관)/i;
+  if (label === "입관") return /입관/i;
+  return new RegExp(label.replace(/\s+/g, "\\s*"), "i");
+}
+
 /**
- * manage2 폼은 「입실시간」 라벨 + input value="2026-12-06 13:00" 형태다.
- * 라벨과 값 사이에 width= 등 숫자가 있어 [^\\d] 스캔은 실패하므로,
- * 라벨 이후 구간에 value= 또는 날짜 토큰을 찾는다.
+ * manage2 폼은 「입실시간」 라벨 + input value="2026-12-06 16:00" 형태다.
+ * 다음 일정 라벨(입관/발인) 앞에서 끊어야 입관 시각을 입실로 오인하지 않는다.
  */
 function extractLabeledDateTime(
   html: string,
   labels: string[],
-  now: Date
+  now: Date,
+  stopLabels: string[] = []
 ): Date | null {
   for (const label of labels) {
-    const labelRe = new RegExp(label, "i");
+    const labelRe = labelPattern(label);
     const labelMatch = labelRe.exec(html);
     if (!labelMatch || labelMatch.index == null) continue;
-    const window = html.slice(labelMatch.index, labelMatch.index + 600);
+    const start = labelMatch.index;
+    let end = Math.min(html.length, start + 900);
+    const afterStart = start + labelMatch[0].length;
+    for (const stop of stopLabels) {
+      const stopRe = labelPattern(stop);
+      const rest = html.slice(afterStart);
+      const stopMatch = stopRe.exec(rest);
+      if (stopMatch && stopMatch.index != null) {
+        end = Math.min(end, afterStart + stopMatch.index);
+      }
+    }
+    const window = html.slice(start, end);
+
+    const namedValue =
+      window.match(
+        new RegExp(
+          `name=["'][^"']*(?:입실|입관|발인|enter|encoffin|farewell)[^"']*["'][^>]*value=["']${DATETIME_TOKEN}["']`,
+          "i"
+        )
+      ) ||
+      window.match(
+        new RegExp(
+          `value=["']${DATETIME_TOKEN}["'][^>]*name=["'][^"']*(?:입실|입관|발인|enter|encoffin|farewell)[^"']*["']`,
+          "i"
+        )
+      );
+    if (namedValue?.[1]) {
+      const parsed = parseFlexibleDateTime(namedValue[1], now);
+      if (parsed) return parsed;
+    }
+
     const valueMatch = window.match(
       new RegExp(`value=["']${DATETIME_TOKEN}["']`, "i")
     );
@@ -315,17 +352,20 @@ function extractScheduleFromHtml(html: string, now: Date): Manage2Schedule {
     startAt: extractLabeledDateTime(
       html,
       ["입실시간", "입실일시", "입실 일시", "입실"],
-      now
+      now,
+      ["입관시간", "입관일시", "입관 일시", "입관", "발인시간", "발인일시", "발인"]
     ),
     encoffinAt: extractLabeledDateTime(
       html,
       ["입관시간", "입관일시", "입관 일시", "입관"],
-      now
+      now,
+      ["발인시간", "발인일시", "발인", "입실시간", "입실"]
     ),
     farewellAt: extractLabeledDateTime(
       html,
       ["발인시간", "발인일시", "발인 일시", "발인"],
-      now
+      now,
+      ["입실시간", "입실", "입관시간", "입관"]
     ),
   };
 }
@@ -441,30 +481,20 @@ async function enrichFromManage2(
   for (const room of rooms) {
     let next = room;
     const fromBoard = boardSchedules.get(room.shortRoom);
-    if (fromBoard) {
-      next = applyManage2Schedule(next, fromBoard);
-    }
-
-    // 현황판에 입실이 없으면 빈소 상세로 보강. 현황판 값이 있으면 유지(정본).
     const detailUrl = FUNEIN_ROOM_PAGES[room.shortRoom];
-    if (
-      detailUrl &&
-      (!fromBoard?.startAt ||
-        !fromBoard?.encoffinAt ||
-        !fromBoard?.farewellAt)
-    ) {
+    // 현황판을 정본으로 두고, 빈 값은 빈소 상세(입실시간 input)로 채운다.
+    let detail: Manage2Schedule = {};
+    if (detailUrl) {
       const detailHtml = await fetchManage2Html(detailUrl, cookie);
-      if (detailHtml) {
-        const detail = extractScheduleFromHtml(detailHtml, now);
-        next = applyManage2Schedule(next, {
-          startAt: fromBoard?.startAt || detail.startAt,
-          encoffinAt: fromBoard?.encoffinAt || detail.encoffinAt,
-          farewellAt: fromBoard?.farewellAt || detail.farewellAt,
-        });
-      }
+      if (detailHtml) detail = extractScheduleFromHtml(detailHtml, now);
     }
+    next = applyManage2Schedule(next, {
+      startAt: fromBoard?.startAt || detail.startAt,
+      encoffinAt: fromBoard?.encoffinAt || detail.encoffinAt,
+      farewellAt: fromBoard?.farewellAt || detail.farewellAt,
+    });
 
-    // 여전히 입실이 입관과 같으면 3일장 추정
+    // 여전히 입실이 입관과 같으면 3일장 추정(최후 수단)
     if (Math.abs(next.startAt.getTime() - next.encoffinAt.getTime()) < 60_000) {
       next = {
         ...next,
