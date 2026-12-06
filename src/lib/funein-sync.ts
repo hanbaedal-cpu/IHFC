@@ -1,4 +1,5 @@
 import { connectDB } from "@/lib/mongodb";
+import { dedupeRoomsInDb } from "@/lib/rooms-dedupe";
 import { Room } from "@/models/Room";
 import { deriveRoomStatus, ROOM_OPTIONS } from "@/lib/rooms";
 import { inferStartAtFromEncoffin } from "@/lib/room-schedule";
@@ -2623,6 +2624,16 @@ export async function syncRoomsFromFunein(options?: {
           await room.save();
           result.closed += 1;
         }
+      }
+
+      // 이중 백업·잘못된 호실 유령 일정 정리
+      try {
+        const dedupe = await dedupeRoomsInDb();
+        if (dedupe.deleted) {
+          result.closed += dedupe.deleted;
+        }
+      } catch {
+        /* 중복 정리는 실패해도 동기화 자체는 유지 */
       }
 
       // 예전에 발인이 입실보다 앞당겨진 기록 복구

@@ -171,9 +171,18 @@ export default function AdminRoomsPage() {
       if (changed) await refreshRooms();
     }
 
-    // 일정표는 즉시 DB에서 표시 → 그다음 백그라운드 동기화
-    void refreshRooms().then(() => {
-      if (!cancelled) void syncThenRefresh();
+    // 일정표는 즉시 DB에서 표시 → 중복 정리 후 백그라운드 동기화
+    void refreshRooms().then(async () => {
+      if (cancelled) return;
+      try {
+        await fetch("/api/rooms/dedupe", { method: "POST" });
+      } catch {
+        /* 중복 정리 실패해도 목록은 유지 */
+      }
+      if (!cancelled) {
+        await refreshRooms();
+        void syncThenRefresh();
+      }
     });
 
     const roomsTimer = setInterval(() => {
