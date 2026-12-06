@@ -117,10 +117,11 @@ export function StatusViewerTable({
             <col className="fv-col-family" />
             <col className="fv-col-jangji" />
             <col className="fv-col-times" />
+            <col className="fv-col-action" />
           </colgroup>
           <thead>
             <tr>
-              <th scope="col" className="fv-th">
+              <th scope="col" className="fv-th fv-binso">
                 {t(locale, "status.col.binso")}
                 <br />
                 {t(locale, "status.col.deceasedName")}
@@ -134,21 +135,24 @@ export function StatusViewerTable({
                   </>
                 ) : null}
               </th>
-              <th scope="col" className="fv-th">
+              <th scope="col" className="fv-th fv-family">
                 {t(locale, "status.col.family")}
               </th>
-              <th scope="col" className="fv-th">
+              <th scope="col" className="fv-th fv-jangji">
                 {t(locale, "status.col.place")}
               </th>
-              <th scope="col" className="fv-th">
+              <th scope="col" className="fv-th fv-times">
                 {t(locale, "status.col.times")}
+              </th>
+              <th scope="col" className="fv-th fv-action">
+                {t(locale, "status.detail")}
               </th>
             </tr>
           </thead>
           <tbody>
             {rooms.length === 0 && (
               <tr>
-                <td colSpan={5}>{emptyLabel}</td>
+                <td colSpan={6}>{emptyLabel}</td>
               </tr>
             )}
             {rooms.map((room) => {
@@ -168,16 +172,6 @@ export function StatusViewerTable({
                 <tr
                   key={room.id}
                   className={`fv-row${room.isPast ? " is-past" : ""}`}
-                  tabIndex={0}
-                  role="button"
-                  aria-label={`${shortName} ${room.deceasedName} ${t(locale, "status.detail")}`}
-                  onClick={() => setSelected(room)}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter" || e.key === " ") {
-                      e.preventDefault();
-                      setSelected(room);
-                    }
-                  }}
                 >
                   <td className="fv-binso">
                     <span className="fv-relation">{shortName}</span>
@@ -211,6 +205,15 @@ export function StatusViewerTable({
                     <br className="fv-mb-br" />
                     <br />
                     {farewell || "-"}
+                  </td>
+                  <td className="fv-action">
+                    <button
+                      type="button"
+                      className="fv-detail-btn"
+                      onClick={() => setSelected(room)}
+                    >
+                      {t(locale, "status.detail")}
+                    </button>
                   </td>
                 </tr>
               );

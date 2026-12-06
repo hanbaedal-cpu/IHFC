@@ -1513,16 +1513,17 @@
 
 .fv-table {
   width: 100%;
-  min-width: 720px;
+  min-width: 760px;
   border-collapse: collapse;
   table-layout: fixed;
   border-top: 2px solid #276bc0;
-  font-size: 1.5rem;
+  font-size: 1rem;
   font-weight: 500;
+  line-height: 1.55;
 }
 
 .fv-col-binso {
-  width: 10%;
+  width: 12%;
 }
 
 .fv-col-pics {
@@ -1530,51 +1531,64 @@
 }
 
 .fv-col-family {
-  width: 50%;
+  width: 34%;
 }
 
 .fv-col-jangji {
-  width: 15%;
+  width: 16%;
 }
 
 .fv-col-times {
-  width: 15%;
+  width: 14%;
+}
+
+.fv-col-action {
+  width: 14%;
 }
 
 .fv-table th,
 .fv-table td {
-  height: 50px;
-  padding: 5px 10px;
+  min-height: 3.5rem;
+  padding: 0.85rem 0.75rem;
   vertical-align: middle;
   text-align: center;
   color: #696969;
   border-bottom: 1px solid #dcdcdc;
   font-weight: 500;
+  font-size: inherit;
+  line-height: inherit;
 }
 
 .fv-table .fv-th {
   color: #276bc0;
   background-color: #f7f7f7;
-  font-weight: 400;
-  font-size: 1.0625rem;
+  font-weight: 600;
+  font-size: 0.95rem;
+  padding: 0.85rem 0.75rem;
+}
+
+.fv-table .fv-th.fv-family,
+.fv-table td.fv-family {
+  text-align: left;
+  padding-left: 1rem;
 }
 
 .fv-table td.fv-pics {
-  padding: 6px 0 0;
+  padding: 0.75rem 0.5rem;
 }
 
 .fv-table td.fv-pics img {
-  width: 50%;
-  max-width: 96px;
+  width: 3.5rem;
+  max-width: 56px;
   height: auto;
+  aspect-ratio: 3 / 4;
   object-fit: cover;
   vertical-align: middle;
 }
 
 .fv-table td.fv-family {
-  text-align: left;
   font-family: "NanumBarunGothic", "Noto Sans KR", sans-serif;
-  line-height: 1.45;
+  line-height: 1.55;
 }
 
 .fv-relation {
@@ -1591,17 +1605,33 @@
   color: #9a9a9a;
 }
 
-.fv-table tr.fv-row {
+.fv-table tr.fv-row:hover td {
+  background: #f7faf8;
+}
+
+.fv-table td.fv-action {
+  padding: 0.75rem 0.5rem;
+}
+
+.fv-detail-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 5.5rem;
+  padding: 0.45rem 0.75rem;
+  border: 1px solid #c5d4cc;
+  border-radius: 0.4rem;
+  background: #fff;
+  color: var(--rd-primary, #1a4335);
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 700;
   cursor: pointer;
 }
 
-.fv-table tr.fv-row:hover td {
-  background: #f3f8ff;
-}
-
-.fv-table tr.fv-row:focus-visible {
-  outline: 2px solid #276bc0;
-  outline-offset: -2px;
+.fv-detail-btn:hover {
+  border-color: var(--rd-primary, #1a4335);
+  background: #f3f7f5;
 }
 
 /* 빈소 상세 모달 (funein 카드형) */
@@ -1794,70 +1824,94 @@
 
 @media (max-width: 1100px) {
   .fv-table {
-    font-size: 1.125rem;
+    font-size: 0.95rem;
+  }
+
+  .fv-table .fv-th {
+    font-size: 0.88rem;
   }
 
   .fv-table td.fv-pics img {
-    width: 100%;
-    max-width: 72px;
+    width: 3rem;
+    max-width: 48px;
+  }
+
+  .fv-detail-btn {
+    min-width: 4.75rem;
+    font-size: 0.85rem;
+    padding: 0.4rem 0.55rem;
   }
 }
 
 @media (max-width: 767px) {
   .fv-table {
     min-width: 0;
-    font-size: 0.75rem;
+    font-size: 0.82rem;
   }
 
   .fv-table .fv-th,
   .fv-table td {
-    padding: 0;
-    font-size: 0.75rem;
+    padding: 0.65rem 0.35rem;
+    font-size: 0.82rem;
+  }
+
+  .fv-table .fv-th {
+    font-size: 0.78rem;
+  }
+
+  .fv-table .fv-th.fv-family,
+  .fv-table td.fv-family {
+    padding-left: 0.5rem;
   }
 
   .fv-col-binso {
-    width: 13%;
+    width: 14%;
   }
 
   .fv-col-pics {
-    width: 10%;
+    width: 12%;
   }
 
   .fv-col-family {
-    width: 50%;
+    width: 28%;
   }
 
   .fv-col-jangji {
-    width: 17%;
+    width: 16%;
   }
 
   .fv-col-times {
-    width: 10%;
+    width: 14%;
+  }
+
+  .fv-col-action {
+    width: 16%;
   }
 
   .fv-mb-br {
     display: block;
   }
+
+  .fv-detail-btn {
+    min-width: 0;
+    width: 100%;
+    padding: 0.4rem 0.3rem;
+    font-size: 0.75rem;
+  }
 }
 
 @media (max-width: 500px) {
-  .fv-table .fv-pics {
+  .fv-table .fv-pics,
+  .fv-table .fv-th.fv-pics {
     display: none;
   }
 
   .fv-table {
-    font-size: 0.875rem;
+    font-size: 0.8rem;
   }
 
   .fv-table td {
-    font-size: 0.875rem;
     word-break: keep-all;
-  }
-
-  .fv-table td.fv-binso,
-  .fv-table td.fv-jangji,
-  .fv-table td.fv-times {
-    font-size: 0.75rem;
   }
 }
 
