@@ -1143,15 +1143,25 @@ function recentYearMonths(now: Date, count = 3): { year: number; month: number }
   return out;
 }
 
-/** 지난상가 수집 대상 월 (최근 N개월 + 2026년 7~11월 고정) */
+/** 지난상가 수집 대상 월: 2026-07부터 현재 월까지 (+ 최근 N개월 여유) */
 function pastSyncYearMonths(now: Date, count: number): { year: number; month: number }[] {
   const map = new Map<string, { year: number; month: number }>();
   for (const item of recentYearMonths(now, count)) {
     map.set(`${item.year}-${pad2(item.month)}`, item);
   }
-  // 사용자 요청: 2026-07 ~ 2026-11 지난상가 68건
-  for (let month = 7; month <= 11; month++) {
-    map.set(`2026-${pad2(month)}`, { year: 2026, month });
+  // 사용자 요청: 2026-07 ~ 현재(오늘)까지 백업
+  const today = todayKstKey(now);
+  const endYear = Number(today.slice(0, 4));
+  const endMonth = Number(today.slice(5, 7));
+  let y = 2026;
+  let m = 7;
+  while (y < endYear || (y === endYear && m <= endMonth)) {
+    map.set(`${y}-${pad2(m)}`, { year: y, month: m });
+    m += 1;
+    if (m > 12) {
+      m = 1;
+      y += 1;
+    }
   }
   return [...map.values()].sort((a, b) =>
     a.year === b.year ? b.month - a.month : b.year - a.year
@@ -1595,7 +1605,10 @@ export type PastSidebarLink = {
   id?: string;
 };
 
-/** 지난상가 상세 후보 URL — manage2 빈소 상세(/room/{id}/)를 최우선 */
+/**
+ * 지난상가 상세 후보 URL.
+ * 실제 형식: /past/funeral/?funeral_id=282254&year=2026&month=07
+ */
 export function pastFuneralDetailUrlCandidates(
   id: string,
   year: number,
@@ -1605,13 +1618,13 @@ export function pastFuneralDetailUrlCandidates(
   const m = month;
   const base = `${FUNEIN_ORIGIN}/ichos/manage2/past/funeral`;
   return [
-    `${FUNEIN_ORIGIN}/ichos/manage2/room/${id}/`,
-    `${base}/${id}/`,
+    `${base}/?funeral_id=${id}&year=${y}&month=${m}`,
+    `${base}/?year=${y}&month=${m}&funeral_id=${id}`,
     `${base}/${id}/?year=${y}&month=${m}`,
+    `${base}/${id}/`,
+    `${FUNEIN_ORIGIN}/ichos/manage2/room/${id}/`,
     `${base}/?year=${y}&month=${m}&id=${id}`,
     `${base}/?year=${y}&month=${m}&pk=${id}`,
-    `${base}/?year=${y}&month=${m}&funeral_id=${id}`,
-    `${base}/?year=${y}&month=${m}&sangga_id=${id}`,
     `${FUNEIN_ORIGIN}/ichos/manage2/sangga/${id}/`,
   ];
 }
@@ -1677,12 +1690,14 @@ export function parsePastFuneralSidebarLinks(
     }
     const path = href.toLowerCase();
     const idInPath =
+      path.match(/[?&]funeral_id=(\d+)/)?.[1] ||
       path.match(/\/room\/(\d+)/)?.[1] ||
       path.match(/past\/funeral\/(\d+)/)?.[1] ||
-      path.match(/[?&](?:id|pk|fid|funeral_id|sangga_id)=(\d+)/)?.[1] ||
+      path.match(/[?&](?:id|pk|fid|sangga_id)=(\d+)/)?.[1] ||
       path.match(/\/sangga\/(\d+)/)?.[1];
     const looksPast =
       Boolean(idInPath) ||
+      href.startsWith("?") ||
       /past\/funeral|past\/sangga|\/room\/|\/sangga\//i.test(path) ||
       (path.includes("past") && /funeral|sangga|detail/i.test(path));
     if (!looksPast) continue;
@@ -1750,25 +1765,40 @@ export function parsePastFuneralSidebarLinks(
   return [...byKey.values()];
 }
 
-/** HTML에서 빈소/상가 숫자 id만 수집 (이름 없이도 상세 폼 시도) */
+/** HTML에서 funeral_id(우선) · room id 수집 */
 export function extractPastDetailIds(html: string): string[] {
-  const ids = new Set<string>();
+  const funeralIds = new Set<string>();
+  const otherIds = new Set<string>();
+  for (const m of html.matchAll(/[?&]funeral_id=(\d{3,})/gi)) {
+    funeralIds.add(m[1]);
+  }
+  for (const m of html.matchAll(
+    /data-(?:funeral(?:_id)?|fid)=["'](\d{3,})["']/gi
+  )) {
+    funeralIds.add(m[1]);
+  }
+  for (const m of html.matchAll(
+    /"(?:funeral_id|fid)"\s*:\s*(\d{3,})/gi
+  )) {
+    funeralIds.add(m[1]);
+  }
   for (const m of html.matchAll(
     /\/(?:room|past\/funeral|sangga)\/(\d{3,})\//gi
   )) {
-    ids.add(m[1]);
+    otherIds.add(m[1]);
   }
   for (const m of html.matchAll(
-    /data-(?:id|pk|fid|room(?:_id)?|funeral(?:_id)?)=["'](\d{3,})["']/gi
+    /data-(?:id|pk|room(?:_id)?)=["'](\d{3,})["']/gi
   )) {
-    ids.add(m[1]);
+    otherIds.add(m[1]);
   }
   for (const m of html.matchAll(
-    /[?&](?:id|pk|fid|funeral_id|sangga_id|room_id)=(\d{3,})/gi
+    /[?&](?:id|pk|sangga_id|room_id)=(\d{3,})/gi
   )) {
-    ids.add(m[1]);
+    otherIds.add(m[1]);
   }
-  return [...ids];
+  // funeral_id를 앞에 둬 상세 예산을 올바른 URL에 먼저 씀
+  return [...funeralIds, ...[...otherIds].filter((id) => !funeralIds.has(id))];
 }
 
 /**
@@ -2112,6 +2142,7 @@ async function fetchPastRoomsFromManage2(
     "2026-09": 15,
     "2026-10": 19,
     "2026-11": 15,
+    // 12월~는 월 페이지 건수로 확인 (기대치 고정 없음)
   };
 
   for (const { year, month } of months) {
