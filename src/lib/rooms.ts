@@ -95,9 +95,6 @@ export function deriveRoomStatus(
   return "active";
 }
 
-/** 발인 후 공개 목록에 회색으로 남겨 두는 시간 */
-export const PUBLIC_ROOM_HOLD_MS = 48 * 60 * 60 * 1000;
-
 /** 빈소 이용 종료 시각. 발인 일시가 없으면 옛 데이터의 endAt. */
 export function roomUsageEnd(
   farewellAt?: Date | string | null,
@@ -120,29 +117,17 @@ export function isFarewellPassed(
 }
 
 /**
- * 공개 화면용 조회 조건.
- * - 발인 후 48시간 이내만 노출 (발인 없으면 endAt 기준)
- * - 현황판에서 빠져 closed 된 건은 발인 전이라도 숨김
- * - 발인이 지난 closed 건만 48시간 동안 회색으로 남김
- * (비교는 절대 시각이고, 입력·표시의 시간 계산은 KST(Asia/Seoul)이다.)
+ * 공개 빈소현황 조회 조건 (한국시간 기준 절대시각 비교).
+ * 입실(startAt) ~ 발인(farewellAt) 사이, 지금 사용 중인 건만.
+ * 발인이 지나면 바로 제외. 현황판에서 빠진 closed 건도 제외.
  */
 export function publicRoomQuery(now = new Date()) {
-  const cutoff = new Date(now.getTime() - PUBLIC_ROOM_HOLD_MS);
   return {
-    $and: [
-      {
-        $or: [
-          { farewellAt: { $gt: cutoff } },
-          { farewellAt: null, endAt: { $gt: cutoff } },
-        ],
-      },
-      {
-        $or: [
-          { status: { $ne: "closed" } },
-          { farewellAt: { $lte: now, $gt: cutoff } },
-          { farewellAt: null, endAt: { $lte: now, $gt: cutoff } },
-        ],
-      },
+    status: { $ne: "closed" },
+    startAt: { $lte: now },
+    $or: [
+      { farewellAt: { $gt: now } },
+      { farewellAt: null, endAt: { $gt: now } },
     ],
   };
 }

@@ -86,7 +86,7 @@ export async function GET(request: Request) {
   const calendar = searchParams.get("calendar") === "1";
   const publicOnly = searchParams.get("public") === "1";
 
-  // 달력은 지난 사용 기록 전부 필요 — 공개 48시간 필터를 절대 쓰지 않는다.
+  // 달력은 지난 사용 기록 전부 필요 — 공개(입실~발인) 필터를 쓰지 않는다.
   if (calendar) {
     if (!admin) return jsonError("권한이 없습니다.", 401);
     // 게스트 비밀번호 등 불필요 필드는 제외해 응답·파싱을 가볍게 유지
