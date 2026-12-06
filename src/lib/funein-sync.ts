@@ -1061,6 +1061,153 @@ function parsePastJsonPayload(
 }
 
 /**
+ * 지난상가 전용 표: 빈소/고인 | 사진 | 유가족 | 장지 | 입관 | 발인 | 상세보기
+ * (입관·발인이 각각 별도 열 — 공개 뷰어의 times 한 칸과 다름)
+ */
+export function parsePastFuneralTableHtml(
+  html: string,
+  refDate: Date
+): FuneinViewerRoom[] {
+  const out: FuneinViewerRoom[] = [];
+  const seen = new Set<string>();
+
+  let roomIdx = 0;
+  let encoffinIdx = -1;
+  let farewellIdx = -1;
+  let familyIdx = -1;
+  let burialIdx = -1;
+  let photoIdx = -1;
+
+  const headerRow = html.match(
+    /<tr[^>]*>\s*((?:<th[^>]*>[\s\S]*?<\/th>\s*){3,})<\/tr>/i
+  );
+  if (headerRow) {
+    const headers = [
+      ...headerRow[1].matchAll(/<th[^>]*>([\s\S]*?)<\/th>/gi),
+    ].map((h) => stripTags(h[1]).replace(/\s+/g, ""));
+    headers.forEach((h, i) => {
+      if (/빈소|고인/.test(h)) roomIdx = i;
+      if (/사진/.test(h)) photoIdx = i;
+      if (/유가족|상주/.test(h)) familyIdx = i;
+      if (/장지/.test(h)) burialIdx = i;
+      if (/입관/.test(h)) encoffinIdx = i;
+      if (/발인/.test(h)) farewellIdx = i;
+    });
+  }
+
+  const rowRe = /<tr[^>]*>([\s\S]*?)<\/tr>/gi;
+  let row: RegExpExecArray | null;
+  while ((row = rowRe.exec(html))) {
+    if (/<th[\s>]/i.test(row[1])) continue;
+    const cells = [...row[1].matchAll(/<td[^>]*>([\s\S]*?)<\/td>/gi)].map(
+      (c) => c[1]
+    );
+    if (cells.length < 4) continue;
+
+    const roomHtml = cells[roomIdx] || cells[0];
+    const roomPlain = stripTags(roomHtml).replace(/\s+/g, " ").trim();
+    const shortRoom = SHORT_ROOM_KEYS.find(
+      (s) =>
+        roomPlain.includes(s) ||
+        roomPlain.replace(/\s+/g, "").includes(s.replace(/\s+/g, "")) ||
+        roomHtml.includes(s)
+    );
+    if (!shortRoom) continue;
+
+    const relation = roomHtml.match(
+      /class="relation"[^>]*>\s*([^<]+)\s*<\/span>/i
+    );
+    let deceased = cleanDeceasedName(
+      stripTags(
+        roomHtml.replace(/<span class="relation">[\s\S]*?<\/span>/i, "")
+      )
+        .split("\n")
+        .map((s) => s.trim())
+        .filter(Boolean)[0] || ""
+    );
+    if (!deceased) {
+      deceased = cleanDeceasedName(
+        roomPlain
+          .replace(new RegExp(escapeRegExp(shortRoom), "i"), "")
+          .replace(/^故\s*/u, "")
+          .trim()
+      );
+    }
+    if (!deceased && relation) {
+      deceased = cleanDeceasedName(
+        roomPlain.replace(stripTags(relation[1]), "").replace(/^故\s*/u, "")
+      );
+    }
+    if (!deceased) continue;
+
+    let encoffinAt: Date | null = null;
+    let farewellAt: Date | null = null;
+
+    if (encoffinIdx >= 0 && farewellIdx >= 0 && cells[encoffinIdx] && cells[farewellIdx]) {
+      const eText = stripTags(cells[encoffinIdx]).trim();
+      const fText = stripTags(cells[farewellIdx]).trim();
+      encoffinAt =
+        parseFlexibleDateTime(eText, refDate) ||
+        parseFuneinSlashDateTime(eText, refDate);
+      farewellAt =
+        parseFlexibleDateTime(fText, refDate) ||
+        parseFuneinSlashDateTime(fText, refDate);
+    }
+
+    if (!encoffinAt || !farewellAt) {
+      // 열 헤더를 못 읽은 경우: 뒤에서부터 날짜 칸 2개
+      const cellDates = cells
+        .map((c) => {
+          const t = stripTags(c).replace(/\s+/g, " ").trim();
+          return (
+            parseFlexibleDateTime(t, refDate) ||
+            parseFuneinSlashDateTime(t, refDate)
+          );
+        })
+        .filter((d): d is Date => !!d);
+      if (cellDates.length >= 2) {
+        encoffinAt = encoffinAt || cellDates[cellDates.length - 2];
+        farewellAt = farewellAt || cellDates[cellDates.length - 1];
+      }
+    }
+
+    if (!encoffinAt || !farewellAt) continue;
+
+    const familyHtml =
+      familyIdx >= 0 ? cells[familyIdx] : cells[Math.min(2, cells.length - 1)];
+    const burialHtml =
+      burialIdx >= 0 ? cells[burialIdx] : cells[Math.min(3, cells.length - 1)];
+    const photoHtml =
+      photoIdx >= 0 ? cells[photoIdx] : cells[Math.min(1, cells.length - 1)];
+    const { familyText, hostName } = parseFamilyHtml(familyHtml || "");
+    const burialPlace = stripTags(burialHtml || "");
+    const deceasedPhotoUrl =
+      photoHtml?.match(/<img[^>]+src=["']([^"']+)["']/i)?.[1]?.trim() || "";
+
+    const startAt = inferStartAtFromEncoffin(encoffinAt);
+    const shortCanon = canonicalShortRoom(shortRoom);
+    const funeinKey = `${shortCanon}|${deceased}|${kstDateKey(encoffinAt)}`;
+    if (seen.has(funeinKey)) continue;
+    seen.add(funeinKey);
+    out.push({
+      shortRoom: shortCanon,
+      roomName: SHORT_TO_FULL[shortRoom],
+      deceasedName: deceased,
+      hostName,
+      familyText,
+      burialPlace,
+      deceasedPhotoUrl,
+      startAt,
+      encoffinAt,
+      farewellAt,
+      funeinKey,
+    });
+  }
+
+  return out;
+}
+
+/**
  * 지난상가 HTML/JSON 파싱.
  * https://www.funein.com/ichos/manage2/past/funeral/?year=2026&month=11
  */
@@ -1079,7 +1226,10 @@ export function parsePastFuneralHtml(
     }
   };
 
-  // 지난상가 표는 공개 뷰어와 동일: 빈소/고인·사진·유가족·장지·입관·발인
+  // 1순위: 입관/발인 분리 열 (지난상가 실제 표)
+  absorb(parsePastFuneralTableHtml(html, refDate));
+
+  // 공개 뷰어형(times 한 칸)도 시도
   absorb(parseFuneinViewerHtml(html, refDate));
 
   // JSON 본문 또는 script 안 JSON
