@@ -33,13 +33,31 @@ export type FuneinSyncResult = {
   errors: string[];
 };
 
-/** 뷰어의 "101호" → 우리 ROOM_OPTIONS 이름 */
+/** funein 짧은 이름 → 우리 ROOM_OPTIONS 이름 */
 const SHORT_TO_FULL: Record<string, (typeof ROOM_OPTIONS)[number]> = {
   "101호": "101호(특실)",
   "102호": "102호(일반실)",
   "201호": "201호(VIP)",
   "202호": "202호(특실)",
+  무빈소1: "무빈소1",
+  "무빈소 1": "무빈소1",
+  무빈소2: "무빈소2",
+  "무빈소 2": "무빈소2",
+  무빈소3: "무빈소3",
+  "무빈소 3": "무빈소3",
 };
+
+/** 파싱 시 긴 이름부터 매칭 (무빈소 1 vs 무빈소10 혼동 방지) */
+const SHORT_ROOM_KEYS = Object.keys(SHORT_TO_FULL).sort(
+  (a, b) => b.length - a.length
+);
+
+/** funeinKey용 짧은 이름 정규화 (무빈소 1 → 무빈소1) */
+function canonicalShortRoom(shortRoom: string) {
+  const full = SHORT_TO_FULL[shortRoom];
+  if (full?.startsWith("무빈소")) return full;
+  return shortRoom.replace(/\s+/g, "");
+}
 
 /** 사용자가 알려준 manage2 빈소 상세 URL (입실 시각 보강용) */
 const FUNEIN_ROOM_PAGES: Record<string, string> = {
@@ -181,7 +199,11 @@ export function parseFuneinViewerHtml(
     const shortMatch = binsoHtml.match(
       /class="relation"[^>]*>\s*([^<]+)\s*<\/span>/i
     );
-    const shortRoom = stripTags(shortMatch?.[1] || "").replace(/\s+/g, "");
+    const shortRaw = stripTags(shortMatch?.[1] || "").trim();
+    const shortRoom =
+      SHORT_ROOM_KEYS.find(
+        (k) => k === shortRaw || k.replace(/\s+/g, "") === shortRaw.replace(/\s+/g, "")
+      ) || shortRaw.replace(/\s+/g, "");
     const roomName = SHORT_TO_FULL[shortRoom];
     if (!roomName) continue;
 
@@ -210,10 +232,11 @@ export function parseFuneinViewerHtml(
     if (!encoffinAt || !farewellAt) continue;
     if (farewellAt <= encoffinAt) continue;
 
-    const funeinKey = `${shortRoom}|${deceasedName}|${kstDateKey(encoffinAt)}`;
+    const shortCanon = canonicalShortRoom(shortRoom);
+    const funeinKey = `${shortCanon}|${deceasedName}|${kstDateKey(encoffinAt)}`;
 
     rows.push({
-      shortRoom,
+      shortRoom: shortCanon,
       roomName,
       deceasedName,
       hostName,
@@ -476,11 +499,12 @@ export function parseManage2BoardRooms(
       startAt && startAt.getTime() <= encoffinAt.getTime()
         ? startAt
         : inferStartAtFromEncoffin(encoffinAt);
-    const funeinKey = `${shortRoom}|${name}|${kstDateKey(encoffinAt)}`;
+    const shortCanon = canonicalShortRoom(shortRoom);
+    const funeinKey = `${shortCanon}|${name}|${kstDateKey(encoffinAt)}`;
     if (seen.has(funeinKey)) return;
     seen.add(funeinKey);
     out.push({
-      shortRoom,
+      shortRoom: shortCanon,
       roomName,
       deceasedName: name,
       hostName: "상주",
@@ -494,7 +518,7 @@ export function parseManage2BoardRooms(
     });
   };
 
-  for (const shortRoom of Object.keys(SHORT_TO_FULL)) {
+  for (const shortRoom of SHORT_ROOM_KEYS) {
     const roomId = FUNEIN_ROOM_PAGES[shortRoom]?.match(/\/room\/(\d+)\//)?.[1];
     const shortRe = escapeRegExp(shortRoom);
 
@@ -818,7 +842,7 @@ export async function fetchManage2BoardRooms(
       next = {
         ...next,
         deceasedName: cleanDeceasedName(detailName),
-        funeinKey: `${room.shortRoom}|${cleanDeceasedName(detailName)}|${kstDateKey(next.encoffinAt)}`,
+        funeinKey: `${canonicalShortRoom(room.shortRoom)}|${cleanDeceasedName(detailName)}|${kstDateKey(next.encoffinAt)}`,
       };
     }
     enriched.push(next);
@@ -909,11 +933,12 @@ function pushPastRoom(
     startAt && startAt.getTime() <= encoffinAt.getTime()
       ? startAt
       : inferStartAtFromEncoffin(encoffinAt);
-  const funeinKey = `${shortRoom}|${deceasedName}|${kstDateKey(encoffinAt)}`;
+  const shortCanon = canonicalShortRoom(shortRoom);
+  const funeinKey = `${shortCanon}|${deceasedName}|${kstDateKey(encoffinAt)}`;
   if (seen.has(funeinKey)) return;
   seen.add(funeinKey);
   out.push({
-    shortRoom,
+    shortRoom: shortCanon,
     roomName,
     deceasedName,
     hostName: "상주",
@@ -945,7 +970,7 @@ export function parsePastFuneralHtml(
   }
 
   const plain = stripTags(html);
-  for (const shortRoom of Object.keys(SHORT_TO_FULL)) {
+  for (const shortRoom of SHORT_ROOM_KEYS) {
     const shortRe = escapeRegExp(shortRoom);
     const labeledRe = new RegExp(
       `${shortRe}[^\\n]{0,80}?故?\\s*([가-힣A-Za-z·]{2,20})[\\s\\S]{0,500}?입실\\s*${BOARD_LABELED_TIME}[\\s\\S]{0,160}?입관\\s*${BOARD_LABELED_TIME}[\\s\\S]{0,160}?발인\\s*${BOARD_LABELED_TIME}`,
@@ -992,8 +1017,8 @@ export function parsePastFuneralHtml(
     );
     if (cells.length < 2) continue;
     const joined = cells.join(" | ");
-    const shortRoom = Object.keys(SHORT_TO_FULL).find((s) =>
-      cells.some((c) => c.includes(s)) || joined.includes(s)
+    const shortRoom = SHORT_ROOM_KEYS.find(
+      (s) => cells.some((c) => c.includes(s)) || joined.includes(s)
     );
     if (!shortRoom) continue;
     const name =
@@ -1001,8 +1026,8 @@ export function parsePastFuneralHtml(
       cells.find(
         (c) =>
           /[가-힣]{2,}/.test(c) &&
-          !Object.keys(SHORT_TO_FULL).some((s) => c.includes(s)) &&
-          !/입실|입관|발인|빈소|고인|상주|장지/.test(c)
+          !SHORT_ROOM_KEYS.some((s) => c.includes(s)) &&
+          !/입실|입관|발인|빈소|고인|상주|장지|무빈소/.test(c)
       ) ||
       "";
     const times = [...joined.matchAll(BOARD_TIME_RE)]

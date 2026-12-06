@@ -171,7 +171,7 @@ export default function AdminRoomsPage() {
     });
   }, [rooms, now]);
 
-  /** 빈소별 오늘 현황 (점유: 입실~발인) */
+  /** 빈소·무빈소별 오늘 현황 (점유: 입실~발인) */
   const board = useMemo(() => {
     return ROOM_OPTIONS.map((name) => {
       const mine = shown

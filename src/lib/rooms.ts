@@ -1,10 +1,24 @@
-/** 빈소 4실 (표시 순서 고정) */
+/** 빈소 4실 + 무빈소 3 (표시 순서 고정) */
 export const ROOM_OPTIONS = [
   "101호(특실)",
   "102호(일반실)",
   "201호(VIP)",
   "202호(특실)",
+  "무빈소1",
+  "무빈소2",
+  "무빈소3",
 ] as const;
+
+/** 호실 빈소만 (현황 카드 등) */
+export const ROOM_BINSO_OPTIONS = [
+  "101호(특실)",
+  "102호(일반실)",
+  "201호(VIP)",
+  "202호(특실)",
+] as const;
+
+/** 무빈소 */
+export const ROOM_NO_BINSO_OPTIONS = ["무빈소1", "무빈소2", "무빈소3"] as const;
 
 /** 빈소별 파스텔 색상 (달력·현황판·목록 공통) */
 export const ROOM_COLORS: Record<string, { bg: string; border: string; text: string }> = {
@@ -12,6 +26,9 @@ export const ROOM_COLORS: Record<string, { bg: string; border: string; text: str
   "102호(일반실)": { bg: "#fbdcd2", border: "#f0b3a1", text: "#7a3a28" },
   "201호(VIP)": { bg: "#e2d8f5", border: "#bba9e3", text: "#4a3a7a" },
   "202호(특실)": { bg: "#d2eed6", border: "#a2d6aa", text: "#2c5f36" },
+  무빈소1: { bg: "#e8e8e8", border: "#bdbdbd", text: "#4a4a4a" },
+  무빈소2: { bg: "#efe8df", border: "#d2c4b4", text: "#5c4a3a" },
+  무빈소3: { bg: "#e4ebe8", border: "#b7c7bf", text: "#3d5248" },
 };
 
 /** 이전 이름으로 저장된 빈소용 파스텔 (이름 기준으로 고정 선택) */
