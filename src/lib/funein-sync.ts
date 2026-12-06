@@ -359,7 +359,7 @@ export function parseFuneinViewerHtml(
       now
     );
     if (!encoffinAt || !farewellAt) continue;
-    if (farewellAt <= encoffinAt) continue;
+    if (farewellAt.getTime() < encoffinAt.getTime()) continue;
 
     const shortCanon = canonicalShortRoom(shortRoom);
     const funeinKey = `${shortCanon}|${deceasedName}|${kstDateKey(encoffinAt)}`;
@@ -1265,6 +1265,100 @@ function parsePastJsonPayload(
 }
 
 /**
+ * 지난상가: binso 행 + 입관/발인 분리 td (class=times 없음)
+ */
+function parsePastBinsoSplitDateRows(
+  html: string,
+  refDate: Date
+): FuneinViewerRoom[] {
+  const out: FuneinViewerRoom[] = [];
+  const seen = new Set<string>();
+  const rowRe =
+    /<tr[^>]*>\s*<td class="binso">([\s\S]*?)<\/td>\s*<td class="pics">([\s\S]*?)<\/td>\s*<td class="funeral_family">([\s\S]*?)<\/td>\s*<td class="jangji">([\s\S]*?)<\/td>\s*<td[^>]*>([\s\S]*?)<\/td>\s*<td[^>]*>([\s\S]*?)<\/td>([\s\S]*?)<\/tr>/gi;
+  let m: RegExpExecArray | null;
+  while ((m = rowRe.exec(html))) {
+    const [, binsoHtml, picsHtml, familyHtml, jangjiHtml, colA, colB, rest] = m;
+    // times 한 칸 구조는 parseFuneinViewerHtml가 처리
+    if (/class=["']times["']/i.test(colA) || /입실|입관|발인/.test(colA)) {
+      continue;
+    }
+    const eText = stripTags(colA).trim();
+    const fText = stripTags(colB).trim();
+    const encoffinAt =
+      parseFlexibleDateTime(eText, refDate) ||
+      parseFuneinSlashDateTime(eText, refDate);
+    const farewellAt =
+      parseFlexibleDateTime(fText, refDate) ||
+      parseFuneinSlashDateTime(fText, refDate);
+    if (!encoffinAt || !farewellAt) continue;
+
+    const shortMatch = binsoHtml.match(
+      /class="relation"[^>]*>\s*([^<]+)\s*<\/span>/i
+    );
+    const shortRaw = stripTags(shortMatch?.[1] || binsoHtml)
+      .replace(/\s+/g, " ")
+      .trim();
+    const shortRoom =
+      SHORT_ROOM_KEYS.find(
+        (k) =>
+          shortRaw.includes(k) ||
+          shortRaw.replace(/\s+/g, "") === k.replace(/\s+/g, "")
+      ) || "";
+    if (!shortRoom || !SHORT_TO_FULL[shortRoom]) continue;
+
+    let deceased = cleanDeceasedName(
+      stripTags(
+        binsoHtml.replace(/<span class="relation">[\s\S]*?<\/span>/i, "")
+      )
+        .split("\n")
+        .map((s) => s.trim())
+        .filter(Boolean)[0] || ""
+    );
+    const shortCanon = canonicalShortRoom(shortRoom);
+    deceased = cleanDeceasedName(
+      deceased
+        .replace(new RegExp(escapeRegExp(shortCanon), "i"), "")
+        .replace(/^故\s*/u, "")
+        .trim()
+    );
+    if (!deceased) continue;
+
+    const { familyText, hostName } = parseFamilyHtml(familyHtml);
+    const detailHref =
+      rest.match(
+        /href=["']([^"']+)["'][^>]*>\s*(?:상세(?:보기)?|보기)\s*</i
+      )?.[1] ||
+      rest.match(/href=["']([^"']*(?:funeral|room|detail|past)[^"']*)["']/i)?.[1];
+    const detailUrl = detailHref
+      ? detailHref.startsWith("http")
+        ? detailHref
+        : `${FUNEIN_ORIGIN}${detailHref.startsWith("/") ? "" : "/"}${detailHref}`
+      : undefined;
+
+    pushPastRoom(
+      out,
+      seen,
+      shortRoom,
+      deceased,
+      inferStartAtFromEncoffin(encoffinAt),
+      encoffinAt,
+      farewellAt
+    );
+    const last = out[out.length - 1];
+    if (last && detailUrl) {
+      last.detailUrl = detailUrl;
+      last.burialPlace = stripTags(jangjiHtml) || last.burialPlace;
+      last.deceasedPhotoUrl =
+        picsHtml.match(/<img[^>]+src=["']([^"']+)["']/i)?.[1]?.trim() ||
+        last.deceasedPhotoUrl;
+      last.familyText = familyText || last.familyText;
+      last.hostName = hostName || last.hostName;
+    }
+  }
+  return out;
+}
+
+/**
  * 지난상가 전용 표: 빈소/고인 | 사진 | 유가족 | 장지 | 입관 | 발인 | 상세보기
  * (입관·발인이 각각 별도 열 — 공개 뷰어의 times 한 칸과 다름)
  */
@@ -1566,6 +1660,8 @@ export function parsePastFuneralHtml(
 
   // 1순위: 입관/발인 분리 열 (지난상가 실제 표)
   absorb(parsePastFuneralTableHtml(html, refDate));
+  // binso + 입관/발인 분리 td
+  absorb(parsePastBinsoSplitDateRows(html, refDate));
 
   // 공개 뷰어형(times 한 칸)도 시도
   absorb(parseFuneinViewerHtml(html, refDate));
@@ -1739,20 +1835,26 @@ async function fetchPastRoomsFromManage2(
     const html = await fetchManage2Html(url, cookie);
     if (html) {
       pagesOk += 1;
-      if (
-        /<td class="binso"|입관|발인|무빈소|가족장|101호/i.test(html) ||
-        /^\s*[\[{]/.test(html.trim())
-      ) {
-        const parsed = parsePastFuneralHtml(html, refDate);
-        for (const room of parsed) {
-          if (seen.has(room.funeinKey)) continue;
-          seen.add(room.funeinKey);
-          found.push(room);
-          monthFound += 1;
-        }
+      const parsed = parsePastFuneralHtml(html, refDate);
+      for (const room of parsed) {
+        if (seen.has(room.funeinKey)) continue;
+        seen.add(room.funeinKey);
+        found.push(room);
+        monthFound += 1;
       }
+      if (monthFound === 0) {
+        const hasBinso = /class=["']binso["']/i.test(html);
+        const hasTh = /<th[\s>]/i.test(html);
+        const hasLogin = looksLikeLoginPage(html);
+        notes.push(
+          `${year}-${pad2(month)}: 0건 (html ${html.length}B, binso=${hasBinso}, th=${hasTh}, login=${hasLogin})`
+        );
+      } else {
+        notes.push(`${year}-${pad2(month)}: ${monthFound}건`);
+      }
+    } else {
+      notes.push(`${year}-${pad2(month)}: 페이지 읽기 실패`);
     }
-    notes.push(`${year}-${pad2(month)}: ${monthFound}건 (${url})`);
   }
 
   // 상세보기(입실시간·입관시간·발인시간 폼)로 입실 보강 — 예산 제한

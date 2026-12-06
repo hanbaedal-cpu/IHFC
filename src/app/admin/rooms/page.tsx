@@ -1,6 +1,12 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+  type CSSProperties,
+} from "react";
 import { CalendarBoard, type CalendarRoom } from "@/components/CalendarBoard";
 import {
   StatusViewerModal,
@@ -226,6 +232,7 @@ export default function AdminRoomsPage() {
         {board.map(({ name, current, next }) => {
           const focus = current || next;
           const lines = focus ? scheduleLines(focus) : [];
+          const color = roomColor(name);
           const farewellLabel =
             lines.find((line) => line.label === "발인")?.value || "";
           return (
@@ -233,6 +240,13 @@ export default function AdminRoomsPage() {
               key={name}
               type="button"
               className={`room-board-card ${current ? "busy" : "free"}`}
+              style={
+                {
+                  ["--room-bg"]: color.bg,
+                  ["--room-border"]: color.border,
+                  ["--room-text"]: color.text,
+                } as CSSProperties
+              }
               disabled={!focus}
               title={
                 current

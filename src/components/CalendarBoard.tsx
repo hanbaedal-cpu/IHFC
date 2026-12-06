@@ -149,24 +149,26 @@ export function CalendarBoard({
                   room.status === "closed" ||
                   (!!farewell && farewell.getTime() <= Date.now());
                 const color = roomColor(room.roomName);
+                // 지난상가: 원래 빈소색 유지, 발인일에는 「발인」 표시
+                const markLabel = closed
+                  ? marks.includes("발인")
+                    ? "발인"
+                    : marks.length
+                      ? marks.join("·")
+                      : `故 ${room.deceasedName}`
+                  : marks.length
+                    ? marks.join("·")
+                    : `故 ${room.deceasedName}`;
                 return (
                   <button
                     key={`${room.id}-${day.key}`}
                     type="button"
                     className={`cal-event status-${room.status}${closed ? " is-past" : ""}`}
-                    style={
-                      closed
-                        ? {
-                            background: "#e5e5e5",
-                            color: "#757575",
-                            boxShadow: "inset 3px 0 0 #bdbdbd",
-                          }
-                        : {
-                            background: color.bg,
-                            color: color.text,
-                            boxShadow: `inset 3px 0 0 ${color.border}`,
-                          }
-                    }
+                    style={{
+                      background: color.bg,
+                      color: color.text,
+                      boxShadow: `inset 3px 0 0 ${color.border}`,
+                    }}
                     title={
                       marks.length
                         ? `${room.roomName} · ${marks.join("·")} · 故 ${room.deceasedName}`
@@ -175,13 +177,7 @@ export function CalendarBoard({
                     onClick={() => onSelect?.(room)}
                   >
                     <span className="cal-event-room">{room.roomName}</span>
-                    <span className="cal-event-marks">
-                      {closed
-                        ? `故 ${room.deceasedName}`
-                        : marks.length
-                          ? marks.join("·")
-                          : `故 ${room.deceasedName}`}
-                    </span>
+                    <span className="cal-event-marks">{markLabel}</span>
                   </button>
                 );
               })}
