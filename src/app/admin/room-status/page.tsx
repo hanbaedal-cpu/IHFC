@@ -77,7 +77,7 @@ export default function RoomStatusPage() {
     setReady(true);
   }, []);
 
-  // 상세 모달이 열려 있으면 폴링을 멈춰 조회가 끊기지 않게 한다.
+  // DB만 조회. funein→DB 동기화는 공개 현황/홈·API에서 담당
   useEffect(() => {
     if (viewRoom) return;
     let cancelled = false;
@@ -96,32 +96,14 @@ export default function RoomStatusPage() {
       }
     }
 
-    async function syncThenRefresh() {
-      if (cancelled) return;
-      try {
-        const res = await fetch("/api/rooms/funein-sync", { method: "POST" });
-        const body = await res.json().catch(() => null);
-        if (!cancelled && res.ok && !body?.skipped) await loadRooms();
-      } catch {
-        /* 동기화 실패해도 목록은 유지 */
-      }
-    }
-
-    void loadRooms().then(() => {
-      if (!cancelled) void syncThenRefresh();
-    });
-
+    void loadRooms();
     const roomsTimer = setInterval(() => {
       void loadRooms();
     }, 60_000);
-    const syncTimer = setInterval(() => {
-      void syncThenRefresh();
-    }, 3 * 60_000);
 
     return () => {
       cancelled = true;
       clearInterval(roomsTimer);
-      clearInterval(syncTimer);
     };
   }, [viewRoom]);
 

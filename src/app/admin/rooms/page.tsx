@@ -98,8 +98,8 @@ function RoomChip({ name }: { name: string }) {
   );
 }
 
+/** 일정표는 DB만 조회. funein→DB 동기화는 공개 현황/홈·API에서 담당 */
 const ROOMS_POLL_MS = 60_000;
-const FUNEIN_SYNC_MS = 3 * 60_000;
 const NOW_TICK_MS = 60_000;
 
 export default function AdminRoomsPage() {
@@ -113,7 +113,6 @@ export default function AdminRoomsPage() {
     setViewRoom(toViewerRoom(room));
   }, []);
 
-  /** DB 일정만 빠르게 조회 (funein 스크랩과 분리) */
   const loadRooms = useCallback(async () => {
     const res = await fetch("/api/rooms?calendar=1", {
       credentials: "same-origin",
@@ -125,19 +124,6 @@ export default function AdminRoomsPage() {
     const data = await res.json();
     setRooms(Array.isArray(data.items) ? data.items : []);
     setError("");
-  }, []);
-
-  /** 현황판만 가볍게 동기화. 지난상가 force 수집은 페이지에서 돌리지 않음 */
-  const syncFuneinLight = useCallback(async () => {
-    try {
-      const res = await fetch("/api/rooms/funein-sync", { method: "POST" });
-      if (!res.ok) return false;
-      const body = await res.json().catch(() => null);
-      if (body?.skipped) return false;
-      return true;
-    } catch {
-      return false;
-    }
   }, []);
 
   // 시계·상태 파생용 (네트워크 없음)
@@ -164,40 +150,16 @@ export default function AdminRoomsPage() {
       }
     }
 
-    async function syncThenRefresh() {
-      if (cancelled) return;
-      const changed = await syncFuneinLight();
-      if (cancelled) return;
-      if (changed) await refreshRooms();
-    }
-
-    // 일정표는 즉시 DB에서 표시 → 중복 정리 후 백그라운드 동기화
-    void refreshRooms().then(async () => {
-      if (cancelled) return;
-      try {
-        await fetch("/api/rooms/dedupe", { method: "POST" });
-      } catch {
-        /* 중복 정리 실패해도 목록은 유지 */
-      }
-      if (!cancelled) {
-        await refreshRooms();
-        void syncThenRefresh();
-      }
-    });
-
+    void refreshRooms();
     const roomsTimer = setInterval(() => {
       void refreshRooms();
     }, ROOMS_POLL_MS);
-    const syncTimer = setInterval(() => {
-      void syncThenRefresh();
-    }, FUNEIN_SYNC_MS);
 
     return () => {
       cancelled = true;
       clearInterval(roomsTimer);
-      clearInterval(syncTimer);
     };
-  }, [viewRoom, loadRooms, syncFuneinLight]);
+  }, [viewRoom, loadRooms]);
 
   const shown = useMemo(() => {
     const at = new Date(now);
