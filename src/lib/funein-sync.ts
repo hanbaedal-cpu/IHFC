@@ -1290,13 +1290,16 @@ export function parsePastFuneralTableHtml(
       ...headerRow[1].matchAll(/<th[^>]*>([\s\S]*?)<\/th>/gi),
     ].map((h) => stripTags(h[1]).replace(/\s+/g, ""));
     headers.forEach((h, i) => {
-      if (/빈소|고인/.test(h)) roomIdx = i;
+      // 「고인사진」이 「고인」에 걸려 빈소열을 덮어쓰지 않게 한다
       if (/사진/.test(h)) photoIdx = i;
+      else if (/빈소/.test(h) || /고인명|^고인$/.test(h)) roomIdx = i;
       if (/유가족|상주/.test(h)) familyIdx = i;
       if (/장지/.test(h)) burialIdx = i;
-      if (/입관/.test(h)) encoffinIdx = i;
-      if (/발인/.test(h)) farewellIdx = i;
+      if (/^입관|입관$/.test(h) || h === "입관") encoffinIdx = i;
+      if (/^발인|발인$/.test(h) || h === "발인") farewellIdx = i;
     });
+    // 헤더 텍스트가 합쳐진 경우(빈소/고인명) 보정
+    if (roomIdx === photoIdx) roomIdx = 0;
   }
 
   const rowRe = /<tr[^>]*>([\s\S]*?)<\/tr>/gi;
@@ -1308,7 +1311,7 @@ export function parsePastFuneralTableHtml(
     );
     if (cells.length < 4) continue;
 
-    const roomHtml = cells[roomIdx] || cells[0];
+    const roomHtml = cells[roomIdx] ?? cells[0] ?? "";
     const roomPlain = stripTags(roomHtml).replace(/\s+/g, " ").trim();
     const shortRoom = SHORT_ROOM_KEYS.find(
       (s) =>
@@ -1317,6 +1320,7 @@ export function parsePastFuneralTableHtml(
         roomHtml.includes(s)
     );
     if (!shortRoom) continue;
+    const shortCanon = canonicalShortRoom(shortRoom);
 
     const relation = roomHtml.match(
       /class="relation"[^>]*>\s*([^<]+)\s*<\/span>/i
@@ -1329,17 +1333,29 @@ export function parsePastFuneralTableHtml(
         .map((s) => s.trim())
         .filter(Boolean)[0] || ""
     );
-    if (!deceased) {
+    deceased = cleanDeceasedName(
+      deceased
+        .replace(new RegExp(escapeRegExp(shortCanon), "i"), "")
+        .replace(new RegExp(escapeRegExp(shortRoom), "i"), "")
+        .replace(/^故\s*/u, "")
+        .trim()
+    );
+    if (!deceased && relation) {
       deceased = cleanDeceasedName(
         roomPlain
-          .replace(new RegExp(escapeRegExp(shortRoom), "i"), "")
+          .replace(stripTags(relation[1]), "")
+          .replace(new RegExp(escapeRegExp(shortCanon), "i"), "")
           .replace(/^故\s*/u, "")
           .trim()
       );
     }
-    if (!deceased && relation) {
+    if (!deceased) {
       deceased = cleanDeceasedName(
-        roomPlain.replace(stripTags(relation[1]), "").replace(/^故\s*/u, "")
+        roomPlain
+          .replace(new RegExp(escapeRegExp(shortCanon), "i"), "")
+          .replace(new RegExp(escapeRegExp(shortRoom), "i"), "")
+          .replace(/^故\s*/u, "")
+          .trim()
       );
     }
     if (!deceased) continue;
@@ -1416,13 +1432,12 @@ export function parsePastFuneralTableHtml(
     }
 
     const startAt = inferStartAtFromEncoffin(encoffinAt);
-    const shortCanon = canonicalShortRoom(shortRoom);
     const funeinKey = `${shortCanon}|${deceased}|${kstDateKey(encoffinAt)}`;
     if (seen.has(funeinKey)) continue;
     seen.add(funeinKey);
     out.push({
       shortRoom: shortCanon,
-      roomName: SHORT_TO_FULL[shortRoom],
+      roomName: SHORT_TO_FULL[shortRoom] || SHORT_TO_FULL[shortCanon],
       deceasedName: deceased,
       hostName,
       familyText,
