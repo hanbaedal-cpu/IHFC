@@ -1370,6 +1370,7 @@ export function parsePastFuneralTableHtml(
   const seen = new Set<string>();
 
   let roomIdx = 0;
+  let deceasedIdx = -1;
   let encoffinIdx = -1;
   let farewellIdx = -1;
   let familyIdx = -1;
@@ -1384,16 +1385,31 @@ export function parsePastFuneralTableHtml(
       ...headerRow[1].matchAll(/<th[^>]*>([\s\S]*?)<\/th>/gi),
     ].map((h) => stripTags(h[1]).replace(/\s+/g, ""));
     headers.forEach((h, i) => {
-      // 「고인사진」이 「고인」에 걸려 빈소열을 덮어쓰지 않게 한다
-      if (/사진/.test(h)) photoIdx = i;
-      else if (/빈소/.test(h) || /고인명|^고인$/.test(h)) roomIdx = i;
+      // 실제 지난상가: 분향실 | 고인명 | 고인사진 | 상주 | 장지 | 입관일시 | 발인일시
+      if (/사진/.test(h)) {
+        photoIdx = i;
+        return;
+      }
+      if (/분향실|빈소/.test(h)) {
+        roomIdx = i;
+        return;
+      }
+      // 고인명은 별도 열 — 빈소열로 쓰지 않는다
+      if (/고인명/.test(h)) {
+        deceasedIdx = i;
+        return;
+      }
+      // 「빈소 / 고인명」처럼 한 칸에 합쳐진 경우만
+      if (/빈소.*고인|고인.*빈소|^고인$/.test(h)) {
+        roomIdx = i;
+        return;
+      }
       if (/유가족|상주/.test(h)) familyIdx = i;
       if (/장지/.test(h)) burialIdx = i;
-      if (/^입관|입관$/.test(h) || h === "입관") encoffinIdx = i;
-      if (/^발인|발인$/.test(h) || h === "발인") farewellIdx = i;
+      if (/입관/.test(h)) encoffinIdx = i;
+      if (/발인/.test(h)) farewellIdx = i;
     });
-    // 헤더 텍스트가 합쳐진 경우(빈소/고인명) 보정
-    if (roomIdx === photoIdx) roomIdx = 0;
+    if (roomIdx === photoIdx || roomIdx === deceasedIdx) roomIdx = 0;
   }
 
   const rowRe = /<tr[^>]*>([\s\S]*?)<\/tr>/gi;
@@ -1411,7 +1427,9 @@ export function parsePastFuneralTableHtml(
       (s) =>
         roomPlain.includes(s) ||
         roomPlain.replace(/\s+/g, "").includes(s.replace(/\s+/g, "")) ||
-        roomHtml.includes(s)
+        roomHtml.includes(s) ||
+        // 「101호실」 → 101호
+        (s.endsWith("호") && roomPlain.replace(/\s+/g, "").includes(`${s.replace(/\s+/g, "")}실`))
     );
     if (!shortRoom) continue;
     const shortCanon = canonicalShortRoom(shortRoom);
@@ -1419,14 +1437,22 @@ export function parsePastFuneralTableHtml(
     const relation = roomHtml.match(
       /class="relation"[^>]*>\s*([^<]+)\s*<\/span>/i
     );
-    let deceased = cleanDeceasedName(
-      stripTags(
-        roomHtml.replace(/<span class="relation">[\s\S]*?<\/span>/i, "")
-      )
-        .split("\n")
-        .map((s) => s.trim())
-        .filter(Boolean)[0] || ""
-    );
+    let deceased = "";
+    if (deceasedIdx >= 0 && cells[deceasedIdx] != null) {
+      deceased = cleanDeceasedName(
+        stripTags(cells[deceasedIdx]).replace(/^故\s*/u, "").trim()
+      );
+    }
+    if (!deceased) {
+      deceased = cleanDeceasedName(
+        stripTags(
+          roomHtml.replace(/<span class="relation">[\s\S]*?<\/span>/i, "")
+        )
+          .split("\n")
+          .map((s) => s.trim())
+          .filter(Boolean)[0] || ""
+      );
+    }
     deceased = cleanDeceasedName(
       deceased
         .replace(new RegExp(escapeRegExp(shortCanon), "i"), "")
@@ -1824,9 +1850,17 @@ async function fetchPastRoomsFromManage2(
   const seen = new Set<string>();
   let pagesOk = 0;
 
-  // 강제: 12개월 / 일반: 4개월(예: 12·11·10·9월) — 타임아웃 방지
+  // 강제: 12개월 / 일반: 6개월(7~12월 구간 포함) — 타임아웃 방지
   // URL: https://www.funein.com/ichos/manage2/past/funeral/?year=2026&month=11
-  const months = recentYearMonths(now, force ? 12 : 4);
+  const months = recentYearMonths(now, force ? 12 : 6);
+  // 사용자 확인 건수(2026): 7월5 · 8월14 · 9월15 · 10월19 · 11월15
+  const expectedByMonth: Record<string, number> = {
+    "2026-07": 5,
+    "2026-08": 14,
+    "2026-09": 15,
+    "2026-10": 19,
+    "2026-11": 15,
+  };
   for (const { year, month } of months) {
     // 사용자가 지정한 형식만 사용 (후보 URL 난사 → 타임아웃 방지)
     const url = `${FUNEIN_ORIGIN}/ichos/manage2/past/funeral/?year=${year}&month=${month}`;
@@ -1842,15 +1876,20 @@ async function fetchPastRoomsFromManage2(
         found.push(room);
         monthFound += 1;
       }
+      const key = `${year}-${pad2(month)}`;
+      const expected = expectedByMonth[key];
       if (monthFound === 0) {
         const hasBinso = /class=["']binso["']/i.test(html);
         const hasTh = /<th[\s>]/i.test(html);
+        const hasBun = /분향실|고인명|입관일시/i.test(html);
         const hasLogin = looksLikeLoginPage(html);
         notes.push(
-          `${year}-${pad2(month)}: 0건 (html ${html.length}B, binso=${hasBinso}, th=${hasTh}, login=${hasLogin})`
+          `${key}: 0건 (html ${html.length}B, binso=${hasBinso}, th=${hasTh}, bun=${hasBun}, login=${hasLogin}${expected != null ? `, 기대 ${expected}` : ""})`
         );
+      } else if (expected != null && monthFound !== expected) {
+        notes.push(`${key}: ${monthFound}건 (기대 ${expected})`);
       } else {
-        notes.push(`${year}-${pad2(month)}: ${monthFound}건`);
+        notes.push(`${key}: ${monthFound}건`);
       }
     } else {
       notes.push(`${year}-${pad2(month)}: 페이지 읽기 실패`);
