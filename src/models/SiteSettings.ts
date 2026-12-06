@@ -13,7 +13,7 @@ const SiteSettingsSchema = new Schema(
     heroEyebrow: { type: String, default: "마지막 순간까지 정성을 다합니다" },
     heroTitle: {
       type: String,
-      default: "깊은 슬픔 곁에 따뜻한 위로가 되겠습니다",
+      default: "깊은 슬픔 곁에\n따뜻한 위로가 되겠습니다",
     },
     heroSubtitle: {
       type: String,

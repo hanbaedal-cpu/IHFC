@@ -381,6 +381,10 @@ export function CmsHomeEditor() {
   const eyebrow = settings.heroEyebrow || "마지막 순간까지 정성을 다합니다";
   const heroTitle =
     settings.heroTitle || "깊은 슬픔 곁에\n따뜻한 위로가 되겠습니다";
+  const heroTitleNormalized = heroTitle.replace(/\s+/g, " ").trim();
+  const heroTitleIsDefault =
+    heroTitleNormalized === "깊은 슬픔 곁에 따뜻한 위로가 되겠습니다" ||
+    heroTitle.replace(/\r/g, "") === "깊은 슬픔 곁에\n따뜻한 위로가 되겠습니다";
   const subtitle =
     settings.heroSubtitle ||
     "유가족의 마음을 먼저 헤아리며, 장례의 모든 절차를 품격 있고 정성스럽게 함께하겠습니다.";
@@ -481,7 +485,22 @@ export function CmsHomeEditor() {
                     onClick={selectSlot("heroTitle")}
                     onKeyDown={slotKeyDown("heroTitle")}
                   >
-                    {heroTitle}
+                    {heroTitleIsDefault ? (
+                      <>
+                        <strong className="rd-hero-title-strong">
+                          깊은 슬픔 곁에
+                        </strong>
+                        <br />
+                        <span className="rd-hero-title-light">
+                          따뜻한 위로가{" "}
+                        </span>
+                        <strong className="rd-hero-title-strong">
+                          되겠습니다
+                        </strong>
+                      </>
+                    ) : (
+                      heroTitle
+                    )}
                   </h1>
                   <p
                     className={slotClass("heroSubtitle", "rd-hero-text")}

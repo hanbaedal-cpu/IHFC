@@ -35,6 +35,43 @@ export const dynamic = "force-dynamic";
 
 const GUIDE_ICONS = ["☎", "🏥", "♥", "🚗", "⚱"];
 
+/** Readdy 미리보기와 동일한 히어로 제목 강조(국문 기본 문구) */
+function renderHeroTitle(title: string) {
+  const normalized = title.replace(/\s+/g, " ").trim();
+  if (
+    normalized === "깊은 슬픔 곁에 따뜻한 위로가 되겠습니다" ||
+    title.replace(/\r/g, "") === "깊은 슬픔 곁에\n따뜻한 위로가 되겠습니다"
+  ) {
+    return (
+      <>
+        <strong className="rd-hero-title-strong">깊은 슬픔 곁에</strong>
+        <br />
+        <span className="rd-hero-title-light">따뜻한 위로가 </span>
+        <strong className="rd-hero-title-strong">되겠습니다</strong>
+      </>
+    );
+  }
+  return title;
+}
+
+/** Readdy 미리보기와 동일한 본문 줄바꿈(국문 기본 문구) */
+function renderHeroSubtitle(text: string) {
+  const normalized = text.replace(/\s+/g, " ").trim();
+  if (
+    normalized ===
+    "유가족의 마음을 먼저 헤아리며, 장례의 모든 절차를 품격 있고 정성스럽게 함께하겠습니다."
+  ) {
+    return (
+      <>
+        유가족의 마음을 먼저 헤아리며, 장례의 모든 절차를 품격 있고
+        <br className="rd-hero-text-break" />
+        정성스럽게 함께하겠습니다.
+      </>
+    );
+  }
+  return text;
+}
+
 export default async function HomePage() {
   await connectDB();
   const locale = await getLocale();
@@ -131,10 +168,12 @@ export default async function HomePage() {
                 className="rd-hero-title"
                 style={{ whiteSpace: "pre-line", ...heroTitleStyle }}
               >
-                {heroTitle}
+                {renderHeroTitle(heroTitle)}
               </h1>
               <p className="rd-hero-text" style={heroSubtitleStyle}>
-                {pickLocalizedField(settingsPlain, "heroSubtitle", locale)}
+                {renderHeroSubtitle(
+                  pickLocalizedField(settingsPlain, "heroSubtitle", locale)
+                )}
               </p>
               <div className="rd-hero-cta">
                 <Link className="rd-btn-primary" href="/status">
