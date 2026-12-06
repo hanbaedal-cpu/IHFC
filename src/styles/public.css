@@ -1418,6 +1418,25 @@
   }
 }
 
+/* 짧은 페이지에서도 푸터를 뷰포트 하단에 고정 */
+.rd-page-fill {
+  min-height: 100%;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+
+.rd-page-fill-stack {
+  flex: 1 0 auto;
+  display: flex;
+  flex-direction: column;
+  min-height: calc(100dvh - var(--rd-header-h, 4.5rem));
+}
+
+.rd-page-fill-body {
+  flex: 1 0 auto;
+}
+
 /* Status */
 .rd-status {
   background: var(--rd-bg);

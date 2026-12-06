@@ -52,42 +52,44 @@ export default async function StatusPage() {
   }));
 
   return (
-    <main>
+    <main className="rd-page-fill">
       <PublicShell settings={settings} activePath="/status" locale={locale}>
-        <section className="rd-section rd-status">
-          <div className="rd-status-inner">
-            <div className="rd-status-head">
-              <div style={textStyle}>
-                <p className="rd-label">{t(locale, "status.label")}</p>
-                <h1 className="rd-title" style={titleStyle}>
-                  {page.title || t(locale, "status.title")}
-                </h1>
-                {page.body && (
-                  <p className="rd-lead" style={bodyStyle}>
-                    {page.body}
-                  </p>
-                )}
+        <div className="rd-page-fill-stack">
+          <section className="rd-section rd-status rd-page-fill-body">
+            <div className="rd-status-inner">
+              <div className="rd-status-head">
+                <div style={textStyle}>
+                  <p className="rd-label">{t(locale, "status.label")}</p>
+                  <h1 className="rd-title" style={titleStyle}>
+                    {page.title || t(locale, "status.title")}
+                  </h1>
+                  {page.body && (
+                    <p className="rd-lead" style={bodyStyle}>
+                      {page.body}
+                    </p>
+                  )}
+                </div>
+                <p className="rd-status-date">
+                  {formatKstDate(new Date(), locale)} {t(locale, "status.asOf")}
+                </p>
               </div>
-              <p className="rd-status-date">
-                {formatKstDate(new Date(), locale)} {t(locale, "status.asOf")}
+              <StatusViewerTable
+                rooms={viewerRooms}
+                locale={locale}
+                emptyLabel={t(locale, "status.empty")}
+              />
+              <p className="rd-status-note">
+                ⓘ {page.body || t(locale, "status.note")}
               </p>
             </div>
-            <StatusViewerTable
-              rooms={viewerRooms}
-              locale={locale}
-              emptyLabel={t(locale, "status.empty")}
-            />
-            <p className="rd-status-note">
-              ⓘ {page.body || t(locale, "status.note")}
-            </p>
-          </div>
-        </section>
-        <SiteFooter
-          siteName={settings.siteName}
-          address={settings.address || ""}
-          phone={settings.phone || "032-500-0444"}
-          locale={locale}
-        />
+          </section>
+          <SiteFooter
+            siteName={settings.siteName}
+            address={settings.address || ""}
+            phone={settings.phone || "032-500-0444"}
+            locale={locale}
+          />
+        </div>
       </PublicShell>
     </main>
   );
