@@ -98,9 +98,9 @@ function RoomChip({ name }: { name: string }) {
   );
 }
 
-const ROOMS_POLL_MS = 30_000;
+const ROOMS_POLL_MS = 60_000;
 const FUNEIN_SYNC_MS = 3 * 60_000;
-const NOW_TICK_MS = 30_000;
+const NOW_TICK_MS = 60_000;
 
 export default function AdminRoomsPage() {
   const [rooms, setRooms] = useState<Room[]>([]);

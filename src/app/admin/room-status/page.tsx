@@ -113,7 +113,7 @@ export default function RoomStatusPage() {
 
     const roomsTimer = setInterval(() => {
       void loadRooms();
-    }, 30_000);
+    }, 60_000);
     const syncTimer = setInterval(() => {
       void syncThenRefresh();
     }, 3 * 60_000);
