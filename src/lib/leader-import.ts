@@ -193,7 +193,8 @@ export function analyzeRows(rows: RawRow[]): ImportAnalysis {
       name: name || fallbackName,
       phone,
       company,
-      memo: latest.label ? `엑셀 등록(${latest.label})` : "엑셀 등록",
+      // 메모는 비움. (예전 '엑셀 등록' 자동 문구는 불필요)
+      memo: "",
       reference,
       // 같은 번호가 2행 이상이면 중복 표시 (참고 내용이 없어도 표시)
       duplicate: sorted.length > 1,

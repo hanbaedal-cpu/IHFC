@@ -134,10 +134,11 @@ export default function LeaderImportModal({ onClose, onDone }: Props) {
         </div>
 
         <p className="admin-gallery-lead" style={{ marginTop: 0 }}>
-          .xlsx 파일의 첫 행(머리글)에서 「이름」「이동전화」「그룹명」 열을
-          찾습니다. 이름은 <b>회사,이름</b> 형식(예: 프리드,홍길동)입니다. 같은
-          번호가 여러 행이면 <b>가장 최근 행</b>이 상조회사·이름이 되고, 이전
-          내용은 <b>참고</b>에 남습니다.
+          .xlsx에서 「이름」「이동전화」「그룹명」 열을 읽어 <b>추가로 등록</b>
+          합니다. 이름은 <b>회사,이름</b> 형식입니다.{" "}
+          <b>이미 DB에 있는 연락처는 저장하지 않고 건너뜁니다.</b> 엑셀 안에서
+          같은 번호가 여러 행이면 하나로 합치고, 이전 소속은 <b>참고</b>에
+          남기며 <b>중복</b>으로 표시합니다.
         </p>
 
         <div className="field">

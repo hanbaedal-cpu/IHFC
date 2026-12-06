@@ -6,8 +6,6 @@ import { formatPhone } from "@/lib/utils";
 import LeaderImportModal from "@/components/admin/LeaderImportModal";
 import Pagination from "@/components/admin/Pagination";
 
-/** 엑셀 일괄 등록 버튼 표시 여부 (최초 명단 등록 후 숨김. 필요하면 true 로) */
-const SHOW_EXCEL_IMPORT = false;
 const PAGE_SIZE = 10;
 
 type Leader = {
@@ -349,20 +347,18 @@ export default function LeaderRegisterPage() {
           <h1>상조팀장 등록</h1>
         </div>
         <div className="inline-actions">
-          {SHOW_EXCEL_IMPORT && (
-            <button
-              type="button"
-              className="btn btn-ghost"
-              onClick={() => {
-                notify("");
-                setImportOpen(true);
-              }}
-            >
-              엑셀 등록
-            </button>
-          )}
           <button type="button" className="btn btn-primary" onClick={openCreate}>
             신규등록
+          </button>
+          <button
+            type="button"
+            className="btn btn-ghost"
+            onClick={() => {
+              notify("");
+              setImportOpen(true);
+            }}
+          >
+            엑셀등록
           </button>
         </div>
       </div>
