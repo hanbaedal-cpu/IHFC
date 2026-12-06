@@ -2102,7 +2102,7 @@
   }
 
   .fv-col-binso {
-    width: 27%;
+    width: 30%;
   }
 
   .fv-col-pics {
@@ -2110,11 +2110,11 @@
   }
 
   .fv-col-farewell {
-    width: 32%;
+    width: 30%;
   }
 
   .fv-col-action {
-    width: 28%;
+    width: 27%;
   }
 
   .fv-table .fv-th,
@@ -2170,29 +2170,42 @@
   }
 
   .fv-binso-cell {
-    flex-direction: row;
-    align-items: center;
-    gap: 0.45rem;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.2rem;
     max-width: 100%;
-    white-space: nowrap;
+    white-space: normal;
+    line-height: 1.32;
   }
 
   .fv-binso-name {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    min-width: 0;
+    display: block;
+    width: 100%;
+    overflow: visible;
+    text-overflow: unset;
+    white-space: normal;
+    word-break: keep-all;
     font-size: 0.8rem;
+    font-weight: 600;
   }
 
   .fv-table td.fv-binso {
     text-align: left;
     padding-left: 0.55rem;
-    padding-right: 0.4rem;
+    padding-right: 0.35rem;
+    vertical-align: middle;
   }
 
   .fv-table td.fv-binso .fv-relation {
     flex-shrink: 0;
-    font-size: 0.78rem;
+    font-size: 0.74rem;
+    font-weight: 600;
+    color: #276bc0;
+  }
+
+  .fv-table .fv-th.fv-binso {
+    white-space: normal;
+    line-height: 1.3;
   }
 
   .fv-table td.fv-pics {

@@ -83,8 +83,10 @@ export function StatusViewerTable({
                   <br />
                   {t(locale, "status.col.deceasedName")}
                 </span>
-                <span className="fv-th-mb">
-                  {t(locale, "status.col.binso")}/{t(locale, "status.col.deceasedName")}
+                <span className="fv-th-mb fv-th-mb-stack">
+                  {t(locale, "status.col.binso")}
+                  <br />
+                  {t(locale, "status.col.deceasedName")}
                 </span>
               </th>
               <th scope="col" className="fv-th fv-pics">
