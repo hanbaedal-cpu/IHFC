@@ -66,7 +66,6 @@ export default function RoomStatusPage() {
   const [field, setField] = useState<Field>("all");
   const [keyword, setKeyword] = useState("");
   const [roomName, setRoomName] = useState("");
-  const [status, setStatus] = useState("");
   const [viewRoom, setViewRoom] = useState<StatusViewerRoom | null>(null);
   const [ready, setReady] = useState(false);
   const closeView = useCallback(() => setViewRoom(null), []);
@@ -112,8 +111,6 @@ export default function RoomStatusPage() {
         const end = kstDateKey(room.farewellAt || room.endAt);
         if (from && end < from) return false;
         if (to && start > to) return false;
-        const phase = deriveRoomStatus(room.startAt, room.farewellAt || room.endAt);
-        if (status && phase !== status) return false;
         if (field === "room") return !roomName || room.roomName === roomName;
         if (!q) return true;
         if (field === "deceased") return room.deceasedName.toLowerCase().includes(q);
@@ -124,7 +121,7 @@ export default function RoomStatusPage() {
         return blob.includes(q);
       })
       .sort((a, b) => new Date(b.startAt).getTime() - new Date(a.startAt).getTime());
-  }, [rooms, from, to, field, keyword, roomName, status]);
+  }, [rooms, from, to, field, keyword, roomName]);
 
   return (
     <div>
@@ -211,30 +208,6 @@ export default function RoomStatusPage() {
               />
             </div>
           )}
-          <div className="field">
-            <label>상태</label>
-            <div className="seg-group" role="group" aria-label="상태">
-              {(
-                [
-                  ["", "전체"],
-                  ["reserved", "예약"],
-                  ["preparing", "준비중"],
-                  ["active", "진행중"],
-                  ["closed", "종료"],
-                ] as const
-              ).map(([value, label]) => (
-                <button
-                  key={value || "all"}
-                  type="button"
-                  className={`seg-btn ${status === value ? "is-on" : ""}`}
-                  aria-pressed={status === value}
-                  onClick={() => setStatus(value)}
-                >
-                  {label}
-                </button>
-              ))}
-            </div>
-          </div>
           </div>
         </div>
       </div>
