@@ -18,8 +18,13 @@ export const ROOM_BINSO_OPTIONS = [
   "202호(특실)",
 ] as const;
 
-/** 무빈소 */
-export const ROOM_NO_BINSO_OPTIONS = ["무빈소1", "무빈소2", "무빈소3"] as const;
+/** 무빈소·가족장 (호실 외) */
+export const ROOM_NO_BINSO_OPTIONS = [
+  "무빈소1",
+  "무빈소2",
+  "무빈소3",
+  "가족장",
+] as const;
 
 /** 빈소별 파스텔 색상 (달력·현황판·목록 공통) */
 export const ROOM_COLORS: Record<string, { bg: string; border: string; text: string }> = {
