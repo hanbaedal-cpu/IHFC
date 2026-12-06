@@ -2352,23 +2352,63 @@ async function fetchPastRoomsFromManage2(
   return { rooms, notes };
 }
 
+/** 기존 수동백업 등 funeinKey 없는 건도 같은 고인·빈소로 매칭 */
+async function findExistingRoomForSync(item: {
+  funeinKey: string;
+  roomName: string;
+  deceasedName: string;
+  startAt: Date;
+  farewellAt: Date;
+}) {
+  if (item.funeinKey) {
+    const byKey = await Room.findOne({ funeinKey: item.funeinKey });
+    if (byKey) return byKey;
+  }
+  // 같은 빈소·고인 + 발인일(±2일) 이내면 기존 건으로 본다 (이중 백업 방지)
+  const windowMs = 2 * 24 * 60 * 60 * 1000;
+  const farewell = item.farewellAt.getTime();
+  const candidates = await Room.find({
+    roomName: item.roomName,
+    deceasedName: item.deceasedName,
+  }).lean();
+  const hit = candidates.find((doc) => {
+    const end = new Date(
+      (doc.farewellAt as Date) || (doc.endAt as Date) || 0
+    ).getTime();
+    if (!end) return false;
+    return Math.abs(end - farewell) <= windowMs;
+  });
+  if (!hit) return null;
+  return Room.findById(hit._id);
+}
+
 /** 지난상가 목록을 MongoDB closed 로 저장 */
 async function persistPastRooms(
   past: FuneinViewerRoom[],
   result: FuneinSyncResult
 ) {
   for (const item of past) {
-    const existing = await Room.findOne({ funeinKey: item.funeinKey });
+    const existing = await findExistingRoomForSync(item);
     if (existing) {
-      existing.startAt = item.startAt;
-      existing.encoffinAt = item.encoffinAt;
-      existing.endAt = item.farewellAt;
-      existing.farewellAt = item.farewellAt;
+      // 이미 있으면 신규 생성하지 않고 빈 필드만 보강
+      existing.startAt = item.startAt || existing.startAt;
+      existing.encoffinAt = item.encoffinAt || existing.encoffinAt;
+      existing.endAt = item.farewellAt || existing.endAt;
+      existing.farewellAt = item.farewellAt || existing.farewellAt;
       existing.status = "closed";
       existing.burialPlace = item.burialPlace || existing.burialPlace || "";
       existing.deceasedPhotoUrl =
         item.deceasedPhotoUrl || existing.deceasedPhotoUrl || "";
-      existing.hostName = item.hostName || existing.hostName;
+      if (item.hostName && item.hostName !== "상주") {
+        existing.hostName = item.hostName;
+      }
+      if (item.familyText) {
+        existing.familyText = existing.familyText || item.familyText;
+      }
+      if (item.funeinKey && !existing.funeinKey) {
+        existing.funeinKey = item.funeinKey;
+        existing.source = "funein";
+      }
       await existing.save();
       result.updated += 1;
       continue;
@@ -2512,7 +2552,7 @@ export async function syncRoomsFromFunein(options?: {
       for (const item of items) {
         try {
           const status = deriveRoomStatus(item.startAt, item.farewellAt);
-          let existing = await Room.findOne({ funeinKey: item.funeinKey });
+          let existing = await findExistingRoomForSync(item);
           // 키가 바뀌었거나 예전에 입관=입실로 저장된 진행 건 → 같은 빈소 활성 일정에 입실 보정
           if (!existing) {
             existing = await Room.findOne({

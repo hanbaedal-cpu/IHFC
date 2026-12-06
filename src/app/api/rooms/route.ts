@@ -144,6 +144,19 @@ export async function POST(request: Request) {
     await connectDB();
     const conflict = await conflictMessage(body.roomName, startAt, endAt);
     if (conflict) return jsonError(conflict, 409);
+
+    // 같은 빈소·고인이 이미 있으면 이중 등록 방지
+    const samePerson = await Room.findOne({
+      roomName: body.roomName,
+      deceasedName: body.deceasedName,
+    }).lean();
+    if (samePerson) {
+      return jsonError(
+        `${body.roomName} · 故 ${body.deceasedName} 일정이 이미 등록되어 있습니다.`,
+        409
+      );
+    }
+
     const status = deriveRoomStatus(startAt, endAt);
 
     // Schema still requires guest credential fields; generate silently (no guest UI).
