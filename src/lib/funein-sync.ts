@@ -34,6 +34,8 @@ export type FuneinSyncResult = {
   pastFetched?: number;
   /** 지난상가에서 새로 저장한 건수 */
   pastCreated?: number;
+  /** 월별 수집 메모 (예: 2026-11: 12건) */
+  pastNotes?: string[];
   errors: string[];
 };
 
@@ -1711,60 +1713,36 @@ async function fetchPastRoomsFromManage2(
   const seen = new Set<string>();
   let pagesOk = 0;
 
-  // 최근 12개월 (예: 2026-11, 2026-10 …) — 달력 지난 이용 기록
-  // https://www.funein.com/ichos/manage2/past/funeral/?year=2026&month=11
-  const months = recentYearMonths(now, 12);
+  // 강제: 12개월 / 일반: 4개월(예: 12·11·10·9월) — 타임아웃 방지
+  // URL: https://www.funein.com/ichos/manage2/past/funeral/?year=2026&month=11
+  const months = recentYearMonths(now, force ? 12 : 4);
   for (const { year, month } of months) {
-    const candidates = [
-      `${FUNEIN_ORIGIN}/ichos/manage2/past/funeral/?year=${year}&month=${month}`,
-      pastFuneralUrl(year, month),
-      `${FUNEIN_PAST_FUNERAL_BASE}?year=${year}&month=${pad2(month)}`,
-      `${FUNEIN_PAST_FUNERAL_BASE}?year=${year}&month=${month}`,
-      `${FUNEIN_ORIGIN}/ichos/manage2/past/funeral/?year=${year}&month=${pad2(month)}`,
-      `${FUNEIN_ORIGIN}/ichos/manage2/past/funeral/json/?year=${year}&month=${month}`,
-      `${FUNEIN_ORIGIN}/ichos/manage2/past/funeral/list/?year=${year}&month=${month}`,
-      `${FUNEIN_ORIGIN}/ichos/manage2/past/funeral/?year=${year}&month=${month}&format=json`,
-    ];
-
+    // 사용자가 지정한 형식만 사용 (후보 URL 난사 → 타임아웃 방지)
+    const url = `${FUNEIN_ORIGIN}/ichos/manage2/past/funeral/?year=${year}&month=${month}`;
     const refDate = refDateForMonth(year, month);
     let monthFound = 0;
-    for (const url of [...new Set(candidates)]) {
-      const html = await fetchManage2Html(url, cookie);
-      if (!html) continue;
+    const html = await fetchManage2Html(url, cookie);
+    if (html) {
       pagesOk += 1;
-      // 뷰어 테이블이 보이면 파싱 가능
       if (
-        !/<td class="binso"|입관|발인|무빈소|가족장|101호/i.test(html) &&
-        !/^\s*[\[{]/.test(html.trim())
+        /<td class="binso"|입관|발인|무빈소|가족장|101호/i.test(html) ||
+        /^\s*[\[{]/.test(html.trim())
       ) {
-        continue;
+        const parsed = parsePastFuneralHtml(html, refDate);
+        for (const room of parsed) {
+          if (seen.has(room.funeinKey)) continue;
+          seen.add(room.funeinKey);
+          found.push(room);
+          monthFound += 1;
+        }
       }
-      const parsed = parsePastFuneralHtml(html, refDate);
-      for (const room of parsed) {
-        if (seen.has(room.funeinKey)) continue;
-        seen.add(room.funeinKey);
-        found.push(room);
-        monthFound += 1;
-      }
-      if (monthFound > 0) break;
     }
-    notes.push(`${year}-${pad2(month)}: ${monthFound}건`);
+    notes.push(`${year}-${pad2(month)}: ${monthFound}건 (${url})`);
   }
 
-  // 기본 페이지(쿼리 없음)도 한 번
-  const baseHtml = await fetchManage2Html(FUNEIN_PAST_FUNERAL_BASE, cookie);
-  if (baseHtml) {
-    pagesOk += 1;
-    for (const room of parsePastFuneralHtml(baseHtml, now)) {
-      if (seen.has(room.funeinKey)) continue;
-      seen.add(room.funeinKey);
-      found.push(room);
-    }
-  }
-
-  // 상세보기(입실시간·입관시간·발인시간 폼)로 입실 등 보강
+  // 상세보기(입실시간·입관시간·발인시간 폼)로 입실 보강 — 예산 제한
   let detailOk = 0;
-  const detailBudget = Math.min(found.length, 200);
+  const detailBudget = Math.min(found.length, force ? 60 : 24);
   for (let i = 0; i < detailBudget; i++) {
     const room = found[i];
     if (!room?.detailUrl) continue;
@@ -1980,6 +1958,7 @@ export async function syncRoomsFromFunein(options?: {
       // 지난상가 → MongoDB에 없는 종료 일정만 추가 (달력 지난 이용 기록)
       result.pastFetched = 0;
       result.pastCreated = 0;
+      result.pastNotes = [];
       if (hasFuneinCredentials()) {
         try {
           const { rooms: past, notes } = await fetchPastRoomsFromManage2(
@@ -1987,6 +1966,7 @@ export async function syncRoomsFromFunein(options?: {
             { force }
           );
           result.pastFetched = past.length;
+          result.pastNotes = notes;
           // 안내 노트는 로그만 — 동기화 전체를 실패로 만들지 않음
           for (const note of notes) {
             console.info("[funein-past]", note);
