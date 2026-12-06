@@ -18,6 +18,19 @@ async function readSession(request: NextRequest) {
   }
 }
 
+const MGMT_PATH_PREFIXES = [
+  "/admin/rooms",
+  "/admin/room-status",
+  "/admin/settlements",
+  "/admin/visits",
+];
+
+function isMgmtPath(pathname: string) {
+  return MGMT_PATH_PREFIXES.some(
+    (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`)
+  );
+}
+
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
@@ -25,15 +38,26 @@ export async function middleware(request: NextRequest) {
   // 확인 후 제거 예정.
   if (pathname.startsWith("/admin") && pathname !== "/admin/login") {
     const session = await readSession(request);
-    const ok =
+    const staffOk =
       session &&
-      (session.role === "admin" || session.role === "staff");
-    if (!ok) {
+      (session.role === "admin" ||
+        session.role === "staff" ||
+        session.role === "ceo");
+    if (!staffOk) {
       const url = request.nextUrl.clone();
       const nextPath = `${pathname}${request.nextUrl.search || ""}`;
       url.pathname = "/admin/login";
       url.search = "";
       url.searchParams.set("next", nextPath);
+      const redirect = NextResponse.redirect(url);
+      redirect.headers.set("Clear-Site-Data", '"cache"');
+      return redirect;
+    }
+    // 경영관리 메뉴는 ceo만
+    if (isMgmtPath(pathname) && session?.role !== "ceo") {
+      const url = request.nextUrl.clone();
+      url.pathname = "/admin";
+      url.search = "";
       const redirect = NextResponse.redirect(url);
       redirect.headers.set("Clear-Site-Data", '"cache"');
       return redirect;

@@ -2,7 +2,13 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 import { LanguageSwitcher } from "@/components/home/LanguageSwitcher";
 import type { Locale } from "@/lib/i18n/types";
 import { SiteManageMenuPanel } from "@/components/home/SiteManageMenuPanel";
@@ -79,6 +85,7 @@ export function SiteHeader({
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [staff, setStaff] = useState(false);
+  const [canMgmt, setCanMgmt] = useState(false);
   /** 데스크톱 소메뉴: 한 번에 하나만 열림 */
   const [openMenu, setOpenMenu] = useState<StaffMenu | null>(null);
   const [mobileOpenMenu, setMobileOpenMenu] = useState<StaffMenu | null>(null);
@@ -114,14 +121,19 @@ export function SiteHeader({
       .then((r) => r.json())
       .then((data) => {
         const role = data?.session?.role;
-        setStaff(role === "admin" || role === "staff");
+        setStaff(role === "admin" || role === "staff" || role === "ceo");
+        setCanMgmt(role === "ceo");
       })
-      .catch(() => setStaff(false));
+      .catch(() => {
+        setStaff(false);
+        setCanMgmt(false);
+      });
   }, []);
 
   async function logout() {
     await fetch("/api/auth/logout", { method: "POST" });
     setStaff(false);
+    setCanMgmt(false);
     setOpen(false);
     setOpenMenu(null);
     setMobileOpenMenu(null);
@@ -161,6 +173,62 @@ export function SiteHeader({
       document.body.style.overflow = prev;
     };
   }, [open]);
+
+  const desktopStaffMenus = useMemo(() => {
+    const menus: {
+      menu: StaffMenu;
+      label: string;
+      isOpen: boolean;
+      panel: ReactNode;
+    }[] = [
+      {
+        menu: "site",
+        label: labels.siteManage,
+        isOpen: siteManageOpen,
+        panel: (
+          <SiteManageMenuPanel onNavigate={() => setOpenMenu(null)} />
+        ),
+      },
+      {
+        menu: "work",
+        label: labels.workManage,
+        isOpen: workManageOpen,
+        panel: (
+          <WorkManageMenuPanel onNavigate={() => setOpenMenu(null)} />
+        ),
+      },
+    ];
+    if (canMgmt) {
+      menus.push({
+        menu: "mgmt",
+        label: labels.mgmtManage,
+        isOpen: mgmtManageOpen,
+        panel: (
+          <MgmtManageMenuPanel onNavigate={() => setOpenMenu(null)} />
+        ),
+      });
+    }
+    return menus;
+  }, [
+    canMgmt,
+    labels.mgmtManage,
+    labels.siteManage,
+    labels.workManage,
+    mgmtManageOpen,
+    siteManageOpen,
+    workManageOpen,
+  ]);
+
+  const mobileStaffMenus = useMemo(() => {
+    const menus: { menu: StaffMenu; label: string }[] = [
+      { menu: "site", label: labels.siteManage },
+      { menu: "work", label: labels.workManage },
+    ];
+    if (canMgmt) {
+      menus.push({ menu: "mgmt", label: labels.mgmtManage });
+    }
+    return menus;
+  }, [canMgmt, labels.mgmtManage, labels.siteManage, labels.workManage]);
 
   return (
     <header
@@ -214,40 +282,7 @@ export function SiteHeader({
             <div className="rd-header-utils">
               {staff && (
                 <div className="rd-staff-utils" ref={staffUtilsRef}>
-                  {(
-                    [
-                      {
-                        menu: "site" as const,
-                        label: labels.siteManage,
-                        isOpen: siteManageOpen,
-                        panel: (
-                          <SiteManageMenuPanel
-                            onNavigate={() => setOpenMenu(null)}
-                          />
-                        ),
-                      },
-                      {
-                        menu: "work" as const,
-                        label: labels.workManage,
-                        isOpen: workManageOpen,
-                        panel: (
-                          <WorkManageMenuPanel
-                            onNavigate={() => setOpenMenu(null)}
-                          />
-                        ),
-                      },
-                      {
-                        menu: "mgmt" as const,
-                        label: labels.mgmtManage,
-                        isOpen: mgmtManageOpen,
-                        panel: (
-                          <MgmtManageMenuPanel
-                            onNavigate={() => setOpenMenu(null)}
-                          />
-                        ),
-                      },
-                    ] as const
-                  ).map(({ menu, label, isOpen, panel }) => (
+                  {desktopStaffMenus.map(({ menu, label, isOpen, panel }) => (
                     <div
                       key={menu}
                       className={`rd-staff-dropdown${isOpen ? " is-open" : ""}`}
@@ -342,13 +377,7 @@ export function SiteHeader({
             ))}
             {staff && (
               <div className="rd-mobile-staff-block">
-                {(
-                  [
-                    { menu: "site" as const, label: labels.siteManage },
-                    { menu: "work" as const, label: labels.workManage },
-                    { menu: "mgmt" as const, label: labels.mgmtManage },
-                  ] as const
-                ).map(({ menu, label }) => {
+                {mobileStaffMenus.map(({ menu, label }) => {
                   const isOpen = mobileOpenMenu === menu;
                   const closeAll = () => {
                     setOpen(false);

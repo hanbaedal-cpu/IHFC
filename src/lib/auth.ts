@@ -65,12 +65,23 @@ export async function getSession(): Promise<SessionPayload | null> {
 }
 
 export function isStaffRole(role?: string) {
-  return role === "admin" || role === "staff";
+  return role === "admin" || role === "staff" || role === "ceo";
+}
+
+/** 경영관리(빈소 일정·정산 등) 전용 */
+export function isCeoRole(role?: string) {
+  return role === "ceo";
 }
 
 export async function requireAdmin() {
   const session = await getSession();
   if (!session || !isStaffRole(session.role)) return null;
+  return session;
+}
+
+export async function requireCeo() {
+  const session = await getSession();
+  if (!session || !isCeoRole(session.role)) return null;
   return session;
 }
 
@@ -112,7 +123,7 @@ export async function ensureAdminSeed() {
   return existing;
 }
 
-/** 경영관리용 CEO 계정 (기본 ceo / mygroup). 비밀번호는 환경값과 항상 맞춤. */
+/** 경영관리용 CEO 계정 (기본 ceo / mygroup). 비밀번호·역할(ceo)은 환경값과 항상 맞춤. */
 export async function ensureCeoSeed() {
   await connectDB();
   const username = process.env.CEO_USERNAME || "ceo";
@@ -124,15 +135,15 @@ export async function ensureCeoSeed() {
       username,
       passwordHash,
       name: "경영관리자",
-      role: "admin",
+      role: "ceo",
       active: true,
     });
     return existing;
   }
   existing.passwordHash = passwordHash;
   existing.active = true;
+  existing.role = "ceo";
   if (!existing.name) existing.name = "경영관리자";
-  if (!existing.role) existing.role = "admin";
   await existing.save();
   return existing;
 }

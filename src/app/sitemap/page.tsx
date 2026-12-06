@@ -17,11 +17,16 @@ export default async function SitemapPage() {
     loadSiteSettingsForLocale(locale),
     getSession().catch(() => null),
   ]);
-  const staff = session?.role === "admin" || session?.role === "staff";
+  const staff =
+    session?.role === "admin" ||
+    session?.role === "staff" ||
+    session?.role === "ceo";
+  const canMgmt = session?.role === "ceo";
 
   const sections = buildPublicSitemapSections({
     locale,
     includeStaff: !!staff,
+    includeMgmt: !!canMgmt,
   });
 
   return (

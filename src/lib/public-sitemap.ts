@@ -36,6 +36,8 @@ function pageLabel(locale: Locale, key: string, fallback: string) {
 export function buildPublicSitemapSections(opts?: {
   locale?: Locale;
   includeStaff?: boolean;
+  /** 경영관리 섹션 — ceo만 */
+  includeMgmt?: boolean;
 }): PublicSitemapSection[] {
   const locale = opts?.locale ?? "ko";
 
@@ -58,7 +60,7 @@ export function buildPublicSitemapSections(opts?: {
 
   if (!opts?.includeStaff) return [homepage];
 
-  return [
+  const sections: PublicSitemapSection[] = [
     homepage,
     {
       key: "site",
@@ -90,7 +92,10 @@ export function buildPublicSitemapSections(opts?: {
         },
       ],
     },
-    {
+  ];
+
+  if (opts?.includeMgmt) {
+    sections.push({
       key: "mgmt",
       title: t(locale, "sitemap.section.mgmt"),
       columns: [
@@ -104,6 +109,8 @@ export function buildPublicSitemapSections(opts?: {
           })),
         },
       ],
-    },
-  ];
+    });
+  }
+
+  return sections;
 }
