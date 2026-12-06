@@ -837,43 +837,10 @@ export default function AdminRoomsPage() {
         <div>
           <h1>빈소 일정표</h1>
         </div>
-        <div className="inline-actions">
-          <button
-            type="button"
-            className="btn btn-primary"
-            onClick={async () => {
-              setMessage("");
-              setError("");
-              try {
-                const res = await fetch("/api/rooms/funein-sync?force=1", {
-                  method: "POST",
-                });
-                const data = await res.json();
-                if (!res.ok) {
-                  setError(data.error || "funein 동기화에 실패했습니다.");
-                } else {
-                  const auth = data.authUsed ? " · 로그인사용" : "";
-                  const errs =
-                    Array.isArray(data.errors) && data.errors.length
-                      ? ` · 경고 ${data.errors[0]}`
-                      : "";
-                  setMessage(
-                    `funein 동기화: 가져옴 ${data.fetched} · 신규 ${data.created} · 갱신 ${data.updated} · 종료 ${data.closed}${auth}${errs}`
-                  );
-                }
-              } catch {
-                setError("funein 동기화에 실패했습니다.");
-              }
-              await load({ sync: false });
-            }}
-          >
-            funein 동기화
-          </button>
-        </div>
       </div>
       <p style={{ color: "var(--muted)" }}>
-        빈소 일정은 funein 동기화로 가져옵니다. 공개 뷰어에서 입관/발인을 받고, 로그인 시
-        manage2에서 입실도 보강합니다. 필요하면 기존 일정을 수정·삭제할 수 있습니다.
+        빈소 일정은 페이지를 열 때 funein에서 자동으로 가져옵니다. 공개 뷰어의 입관/발인과,
+        로그인 시 manage2의 입실을 반영합니다. 필요하면 기존 일정을 수정·삭제할 수 있습니다.
       </p>
 
       {message && <div className="msg ok">{message}</div>}
