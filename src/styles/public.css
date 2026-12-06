@@ -1881,70 +1881,89 @@
 }
 
 @media (max-width: 767px) {
+  /* 모바일: 빈소·입관·발인·상세만. 사진·유가족·장지는 상세 모달에서 */
+  .fv-table-wrap {
+    overflow-x: visible;
+    margin-top: 1.25rem;
+  }
+
   .fv-table {
     min-width: 0;
-    font-size: 0.82rem;
+    font-size: 0.8rem;
+    line-height: 1.45;
   }
 
   .fv-table .fv-th,
   .fv-table td {
-    padding: 0.65rem 0.35rem;
-    font-size: 0.82rem;
+    padding: 0.55rem 0.3rem;
+    font-size: 0.8rem;
+    min-height: 2.75rem;
   }
 
   .fv-table .fv-th {
-    font-size: 0.78rem;
+    font-size: 0.72rem;
+    padding: 0.5rem 0.25rem;
+  }
+
+  .fv-table .fv-pics,
+  .fv-table .fv-th.fv-pics,
+  .fv-table .fv-family,
+  .fv-table .fv-th.fv-family,
+  .fv-table .fv-jangji,
+  .fv-table .fv-th.fv-jangji {
+    display: none;
   }
 
   .fv-col-binso {
-    width: 13%;
-  }
-
-  .fv-col-pics {
-    width: 11%;
-  }
-
-  .fv-col-family {
-    width: 20%;
-  }
-
-  .fv-col-jangji {
-    width: 14%;
+    width: 28%;
   }
 
   .fv-col-encoffin,
   .fv-col-farewell {
-    width: 13%;
+    width: 22%;
   }
 
   .fv-col-action {
-    width: 16%;
+    width: 28%;
+  }
+
+  .fv-table td.fv-binso {
+    text-align: left;
+    padding-left: 0.45rem;
+    word-break: keep-all;
+  }
+
+  .fv-table .fv-th.fv-encoffin,
+  .fv-table .fv-th.fv-farewell,
+  .fv-table td.fv-encoffin,
+  .fv-table td.fv-farewell {
+    white-space: normal;
+  }
+
+  .fv-time-line {
+    white-space: normal;
+    font-size: 0.72rem;
+    line-height: 1.35;
   }
 
   .fv-mb-br {
     display: block;
   }
 
+  .fv-table tr.fv-row {
+    cursor: pointer;
+  }
+
+  .fv-table .fv-th.fv-action {
+    font-size: 0.7rem;
+  }
+
   .fv-detail-btn {
     min-width: 0;
     width: 100%;
-    padding: 0.4rem 0.3rem;
-    font-size: 0.75rem;
-  }
-}
-
-@media (max-width: 500px) {
-  .fv-table .fv-pics,
-  .fv-table .fv-th.fv-pics {
-    display: none;
-  }
-
-  .fv-table {
-    font-size: 0.8rem;
-  }
-
-  .fv-table td {
-    word-break: keep-all;
+    min-height: 2.25rem;
+    padding: 0.45rem 0.35rem;
+    font-size: 0.72rem;
   }
 }
 

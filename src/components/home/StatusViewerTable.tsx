@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { formatKstSlashDateTime } from "@/lib/time";
 import { shortRoomLabel } from "@/lib/room-labels";
 import { t } from "@/lib/i18n/dictionaries";
@@ -61,6 +61,15 @@ export function StatusViewerTable({
 }: Props) {
   const hostLabel = t(locale, "status.family.host");
   const [selected, setSelected] = useState<StatusViewerRoom | null>(null);
+  const [mobileCompact, setMobileCompact] = useState(false);
+
+  useEffect(() => {
+    const mq = window.matchMedia("(max-width: 767px)");
+    const sync = () => setMobileCompact(mq.matches);
+    sync();
+    mq.addEventListener("change", sync);
+    return () => mq.removeEventListener("change", sync);
+  }, []);
 
   return (
     <>
@@ -133,6 +142,9 @@ export function StatusViewerTable({
                 <tr
                   key={room.id}
                   className={`fv-row${room.isPast ? " is-past" : ""}`}
+                  onClick={
+                    mobileCompact ? () => setSelected(room) : undefined
+                  }
                 >
                   <td className="fv-binso">
                     <span className="fv-relation">{shortName}</span>
@@ -171,7 +183,10 @@ export function StatusViewerTable({
                     <button
                       type="button"
                       className="fv-detail-btn"
-                      onClick={() => setSelected(room)}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setSelected(room);
+                      }}
                     >
                       {t(locale, "status.detail")}
                     </button>
