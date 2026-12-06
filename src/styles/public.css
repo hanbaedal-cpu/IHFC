@@ -1571,13 +1571,25 @@
   font-weight: 600;
   font-size: 0.95rem;
   padding: 0.85rem 0.55rem;
+  text-align: center;
+  vertical-align: middle;
 }
 
+.fv-table .fv-th.fv-binso,
+.fv-table td.fv-binso,
 .fv-table .fv-th.fv-family,
-.fv-table td.fv-family {
+.fv-table td.fv-family,
+.fv-table .fv-th.fv-jangji,
+.fv-table td.fv-jangji,
+.fv-table .fv-th.fv-encoffin,
+.fv-table td.fv-encoffin,
+.fv-table .fv-th.fv-farewell,
+.fv-table td.fv-farewell,
+.fv-table .fv-th.fv-action,
+.fv-table td.fv-action,
+.fv-table .fv-th.fv-pics,
+.fv-table td.fv-pics {
   text-align: center;
-  padding-left: 0.55rem;
-  padding-right: 0.55rem;
 }
 
 .fv-table .fv-th.fv-encoffin,
@@ -1592,17 +1604,27 @@
 }
 
 .fv-table td.fv-pics img {
+  display: block;
+  margin: 0 auto;
   width: 3.5rem;
   max-width: 56px;
   height: auto;
   aspect-ratio: 3 / 4;
   object-fit: cover;
-  vertical-align: middle;
 }
 
 .fv-table td.fv-family {
   font-family: "NanumBarunGothic", "Noto Sans KR", sans-serif;
   line-height: 1.55;
+}
+
+.fv-table td.fv-action {
+  text-align: center;
+}
+
+.fv-table td.fv-action .fv-detail-btn {
+  margin-left: auto;
+  margin-right: auto;
 }
 
 .fv-relation {
