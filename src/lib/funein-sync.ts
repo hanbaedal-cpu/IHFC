@@ -45,6 +45,9 @@ const SHORT_TO_FULL: Record<string, (typeof ROOM_OPTIONS)[number]> = {
   "무빈소 2": "무빈소2",
   무빈소3: "무빈소3",
   "무빈소 3": "무빈소3",
+  가족장: "가족장",
+  가족장1: "가족장",
+  "가족장 1": "가족장",
 };
 
 /** 파싱 시 긴 이름부터 매칭 (무빈소 1 vs 무빈소10 혼동 방지) */
@@ -52,10 +55,10 @@ const SHORT_ROOM_KEYS = Object.keys(SHORT_TO_FULL).sort(
   (a, b) => b.length - a.length
 );
 
-/** funeinKey용 짧은 이름 정규화 (무빈소 1 → 무빈소1) */
+/** funeinKey용 짧은 이름 정규화 (무빈소 1 → 무빈소1, 가족장1 → 가족장) */
 function canonicalShortRoom(shortRoom: string) {
   const full = SHORT_TO_FULL[shortRoom];
-  if (full?.startsWith("무빈소")) return full;
+  if (full?.startsWith("무빈소") || full === "가족장") return full;
   return shortRoom.replace(/\s+/g, "");
 }
 
@@ -1027,7 +1030,7 @@ export function parsePastFuneralHtml(
         (c) =>
           /[가-힣]{2,}/.test(c) &&
           !SHORT_ROOM_KEYS.some((s) => c.includes(s)) &&
-          !/입실|입관|발인|빈소|고인|상주|장지|무빈소/.test(c)
+          !/입실|입관|발인|빈소|고인|상주|장지|무빈소|가족장/.test(c)
       ) ||
       "";
     const times = [...joined.matchAll(BOARD_TIME_RE)]

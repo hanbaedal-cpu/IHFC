@@ -1,4 +1,4 @@
-/** 빈소 4실 + 무빈소 3 (표시 순서 고정) */
+/** 빈소 4실 + 무빈소 3 + 가족장 (표시 순서 고정) */
 export const ROOM_OPTIONS = [
   "101호(특실)",
   "102호(일반실)",
@@ -7,6 +7,7 @@ export const ROOM_OPTIONS = [
   "무빈소1",
   "무빈소2",
   "무빈소3",
+  "가족장",
 ] as const;
 
 /** 호실 빈소만 (현황 카드 등) */
@@ -29,6 +30,7 @@ export const ROOM_COLORS: Record<string, { bg: string; border: string; text: str
   무빈소1: { bg: "#e8e8e8", border: "#bdbdbd", text: "#4a4a4a" },
   무빈소2: { bg: "#efe8df", border: "#d2c4b4", text: "#5c4a3a" },
   무빈소3: { bg: "#e4ebe8", border: "#b7c7bf", text: "#3d5248" },
+  가족장: { bg: "#f5e6ef", border: "#d4a8c0", text: "#6b3a52" },
 };
 
 /** 이전 이름으로 저장된 빈소용 파스텔 (이름 기준으로 고정 선택) */
