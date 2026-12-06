@@ -1250,6 +1250,8 @@ th {
 }
 
 .cal-event {
+  display: grid;
+  gap: 0.05rem;
   border: 0;
   border-radius: 0.35rem;
   padding: 0.2rem 0.35rem;
@@ -1258,6 +1260,17 @@ th {
   cursor: pointer;
   background: #e7f0eb;
   color: var(--green-900);
+}
+
+.cal-event-room {
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.cal-event-marks {
+  font-size: 0.65rem;
+  opacity: 0.9;
+  line-height: 1.2;
 }
 
 .cal-event.status-active {

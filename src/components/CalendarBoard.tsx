@@ -7,12 +7,18 @@
 import { useMemo, useState } from "react";
 import { kstDateKey, kstYearMonth } from "@/lib/time";
 import { roomColor } from "@/lib/rooms";
+import { occupancyStartAt, roomFarewellAt } from "@/lib/room-schedule";
 
 export type CalendarRoom = {
   id: string;
   roomName: string;
   deceasedName: string;
+  /** 입실 */
   startAt: string;
+  /** 입관 */
+  encoffinAt?: string;
+  /** 발인(레거시 endAt과 동일하게 둘 수 있음) */
+  farewellAt?: string;
   endAt: string;
   status: string;
 };
@@ -31,6 +37,17 @@ function parseKey(key: string) {
 function keyOfIndex(index: number) {
   const d = new Date(index * DAY_MS);
   return `${d.getUTCFullYear()}-${pad2(d.getUTCMonth() + 1)}-${pad2(d.getUTCDate())}`;
+}
+
+function dayMarks(room: CalendarRoom, dayKey: string) {
+  const marks: string[] = [];
+  const enter = occupancyStartAt(room);
+  const encoffin = room.encoffinAt || room.startAt;
+  const farewell = roomFarewellAt(room);
+  if (enter && kstDateKey(enter) === dayKey) marks.push("입실");
+  if (encoffin && kstDateKey(encoffin) === dayKey) marks.push("입관");
+  if (farewell && kstDateKey(farewell) === dayKey) marks.push("발인");
+  return marks;
 }
 
 export function CalendarBoard({
@@ -70,8 +87,11 @@ export function CalendarBoard({
   const byDay = useMemo(() => {
     const map = new Map<string, CalendarRoom[]>();
     for (const room of rooms) {
-      const startIndex = parseKey(kstDateKey(room.startAt));
-      const endIndex = parseKey(kstDateKey(room.endAt));
+      const enter = occupancyStartAt(room);
+      const farewell = roomFarewellAt(room);
+      if (!enter || !farewell) continue;
+      const startIndex = parseKey(kstDateKey(enter));
+      const endIndex = parseKey(kstDateKey(farewell));
       if (Number.isNaN(startIndex) || Number.isNaN(endIndex)) continue;
       for (let index = startIndex; index <= endIndex; index++) {
         const key = keyOfIndex(index);
@@ -106,25 +126,36 @@ export function CalendarBoard({
           <div key={day.key} className={`calendar-cell ${day.muted ? "muted" : ""}`}>
             <div className="calendar-day">{day.day}</div>
             <div className="calendar-events">
-              {(byDay.get(day.key) ?? []).map((room) => (
-                <button
-                  key={`${room.id}-${day.key}`}
-                  type="button"
-                  className={`cal-event status-${room.status}`}
-                  style={
-                    room.status === "closed"
-                      ? undefined
-                      : {
-                          background: roomColor(room.roomName).bg,
-                          color: roomColor(room.roomName).text,
-                          boxShadow: `inset 3px 0 0 ${roomColor(room.roomName).border}`,
-                        }
-                  }
-                  onClick={() => onSelect?.(room)}
-                >
-                  {room.roomName}
-                </button>
-              ))}
+              {(byDay.get(day.key) ?? []).map((room) => {
+                const marks = dayMarks(room, day.key);
+                return (
+                  <button
+                    key={`${room.id}-${day.key}`}
+                    type="button"
+                    className={`cal-event status-${room.status}`}
+                    style={
+                      room.status === "closed"
+                        ? undefined
+                        : {
+                            background: roomColor(room.roomName).bg,
+                            color: roomColor(room.roomName).text,
+                            boxShadow: `inset 3px 0 0 ${roomColor(room.roomName).border}`,
+                          }
+                    }
+                    title={
+                      marks.length
+                        ? `${room.roomName} · ${marks.join("·")} · 故 ${room.deceasedName}`
+                        : `${room.roomName} · 故 ${room.deceasedName}`
+                    }
+                    onClick={() => onSelect?.(room)}
+                  >
+                    <span className="cal-event-room">{room.roomName}</span>
+                    {marks.length ? (
+                      <span className="cal-event-marks">{marks.join("·")}</span>
+                    ) : null}
+                  </button>
+                );
+              })}
             </div>
           </div>
         ))}

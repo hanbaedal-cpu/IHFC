@@ -10,7 +10,7 @@ import {
   findRoomConflict,
   roomColor,
 } from "@/lib/rooms";
-import { inferStartAtFromEncoffin } from "@/lib/room-schedule";
+import { occupancyStartAt } from "@/lib/room-schedule";
 import {
   formatKstDateTime,
   formatKstMonthDayTime,
@@ -20,23 +20,11 @@ import {
 } from "@/lib/time";
 import { GalleryImageUpload } from "@/components/admin/GalleryImageUpload";
 
-/** 입실이 입관과 같으면(옛 동기화) 3일장 기준으로 하루 전을 점유 시작으로 본다 */
 function occupancyStartMs(room: {
   startAt: string;
   encoffinAt?: string;
 }) {
-  const start = new Date(room.startAt).getTime();
-  const encoffin = new Date(room.encoffinAt || room.startAt).getTime();
-  if (
-    !Number.isNaN(start) &&
-    !Number.isNaN(encoffin) &&
-    Math.abs(start - encoffin) < 60_000
-  ) {
-    return inferStartAtFromEncoffin(
-      new Date(room.encoffinAt || room.startAt)
-    ).getTime();
-  }
-  return start;
+  return occupancyStartAt(room)?.getTime() ?? new Date(room.startAt).getTime();
 }
 
 type Room = CalendarRoom & {
@@ -876,7 +864,7 @@ export default function AdminRoomsPage() {
         {board.map(({ name, current, next }) => {
           const focus = current || next;
           const enterAt = focus
-            ? formatKstMonthDayTime(focus.startAt)
+            ? formatKstMonthDayTime(occupancyStartAt(focus) || focus.startAt)
             : "";
           const encoffinAt = focus
             ? formatKstMonthDayTime(focus.encoffinAt || focus.startAt)

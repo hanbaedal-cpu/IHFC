@@ -27,3 +27,31 @@ export function roomFarewellAt(room: {
 export function inferStartAtFromEncoffin(encoffinAt: Date): Date {
   return new Date(encoffinAt.getTime() - 24 * 60 * 60 * 1000);
 }
+
+/**
+ * 달력·현황판 점유 시작.
+ * 입실이 입관과 같으면(옛 동기화) 3일장 기준으로 하루 전을 쓴다.
+ */
+export function occupancyStartAt(room: {
+  startAt?: Date | string | null;
+  encoffinAt?: Date | string | null;
+}): Date | null {
+  const startRaw = room.startAt;
+  const encoffinRaw = room.encoffinAt ?? room.startAt;
+  if (startRaw == null || startRaw === "") return null;
+  const start = startRaw instanceof Date ? startRaw : new Date(startRaw);
+  const encoffin =
+    encoffinRaw == null || encoffinRaw === ""
+      ? start
+      : encoffinRaw instanceof Date
+        ? encoffinRaw
+        : new Date(encoffinRaw);
+  if (Number.isNaN(start.getTime())) return null;
+  if (
+    !Number.isNaN(encoffin.getTime()) &&
+    Math.abs(start.getTime() - encoffin.getTime()) < 60_000
+  ) {
+    return inferStartAtFromEncoffin(encoffin);
+  }
+  return start;
+}
