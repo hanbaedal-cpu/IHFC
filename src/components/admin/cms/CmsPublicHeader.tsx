@@ -15,12 +15,18 @@ export function CmsPublicHeader() {
     : "home";
   const current = getCmsMenuItem(activeKey);
   const [siteName, setSiteName] = useState("근로복지공단 인천병원 장례식장");
+  const [phone, setPhone] = useState("032-500-0444");
+  const [notice, setNotice] = useState(
+    "근로복지공단 인천병원 장례식장은 24시간 상담 및 고인 이송을 지원합니다."
+  );
 
   useEffect(() => {
     fetch("/api/settings")
       .then((r) => r.json())
       .then((data) => {
         if (data?.settings?.siteName) setSiteName(data.settings.siteName);
+        if (data?.settings?.phone) setPhone(data.settings.phone);
+        if (data?.settings?.notice) setNotice(data.settings.notice);
       })
       .catch(() => undefined);
   }, []);
@@ -39,6 +45,8 @@ export function CmsPublicHeader() {
         activePath={onCms ? current.publicHref : ""}
         brandHref="/"
         locale="ko"
+        phone={phone}
+        notice={notice}
         navItems={navItems}
         labels={{
           sitemap: "사이트맵",
@@ -49,6 +57,7 @@ export function CmsPublicHeader() {
           menu: "메뉴",
           brandHome: "홈으로 이동",
           mainNav: "주요 메뉴",
+          consult24: "24시간 상담",
         }}
       />
     </div>

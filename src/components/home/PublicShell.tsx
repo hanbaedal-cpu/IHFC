@@ -9,6 +9,7 @@ import type { Locale } from "@/lib/i18n/types";
 type SettingsLike = {
   siteName: string;
   phone?: string;
+  notice?: string;
   facebookUrl?: string;
   instagramUrl?: string;
   youtubeUrl?: string;
@@ -31,6 +32,10 @@ export function PublicShell({
     label: t(locale, `nav.${item.key}`),
   }));
   const ui = publicUiLabels(locale);
+  const phone = settings.phone || "032-500-0444";
+  const notice =
+    settings.notice ||
+    "근로복지공단 인천병원 장례식장은 24시간 상담 및 고인 이송을 지원합니다.";
 
   return (
     <>
@@ -38,6 +43,8 @@ export function PublicShell({
         siteName={settings.siteName}
         activePath={activePath}
         locale={locale}
+        phone={phone}
+        notice={notice}
         navItems={navItems}
         labels={{
           sitemap: t(locale, "nav.sitemap"),
@@ -48,6 +55,7 @@ export function PublicShell({
           menu: ui.menu,
           brandHome: ui.brandHome,
           mainNav: ui.mainNav,
+          consult24: t(locale, "nav.consult24"),
         }}
       />
       {children}

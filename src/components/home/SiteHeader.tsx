@@ -33,11 +33,24 @@ function LogoutIcon() {
   );
 }
 
+function PhoneIcon() {
+  return (
+    <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+      <path
+        fill="currentColor"
+        d="M6.6 10.8c1.4 2.8 3.8 5.1 6.6 6.6l2.2-2.2c.3-.3.7-.4 1.1-.2 1.2.4 2.5.6 3.8.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1C10.6 21 3 13.4 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.6.6 3.8.1.4 0 .8-.3 1.1l-2.2 2.9z"
+      />
+    </svg>
+  );
+}
+
 export function SiteHeader({
   siteName,
   activePath = "",
   brandHref = "/",
   locale = "ko",
+  phone = "032-500-0444",
+  notice = "",
   navItems,
   labels,
 }: {
@@ -45,6 +58,8 @@ export function SiteHeader({
   activePath?: string;
   brandHref?: string;
   locale?: Locale;
+  phone?: string;
+  notice?: string;
   navItems: NavItem[];
   labels: {
     sitemap: string;
@@ -55,8 +70,10 @@ export function SiteHeader({
     menu: string;
     brandHome: string;
     mainNav: string;
+    consult24: string;
   };
 }) {
+  const tel = phone.replace(/\D/g, "");
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [staff, setStaff] = useState(false);
@@ -146,6 +163,11 @@ export function SiteHeader({
     <header
       className={`rd-header-wrap${open || anyMenuOpen ? " rd-header-wrap--menu-open" : ""}`}
     >
+      {notice ? (
+        <div className="rd-banner" role="note">
+          <p className="rd-banner-text">{notice}</p>
+        </div>
+      ) : null}
       <div
         className={`rd-header${anyMenuOpen ? " rd-header--staff-open" : ""}`}
       >
@@ -277,6 +299,10 @@ export function SiteHeader({
                 </Link>
               )}
             </div>
+            <a className="rd-header-cta" href={`tel:${tel}`}>
+              <PhoneIcon />
+              <span>{labels.consult24}</span>
+            </a>
             <button
               className="rd-menu-btn"
               type="button"
@@ -338,6 +364,14 @@ export function SiteHeader({
                 })}
               </div>
             )}
+            <a
+              className="rd-header-cta rd-header-cta--mobile"
+              href={`tel:${tel}`}
+              onClick={() => setOpen(false)}
+            >
+              <PhoneIcon />
+              <span>{labels.consult24}</span>
+            </a>
             <Link href="/sitemap" onClick={() => setOpen(false)}>
               {labels.sitemap}
             </Link>

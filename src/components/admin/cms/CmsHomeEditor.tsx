@@ -509,9 +509,24 @@ export function CmsHomeEditor() {
                     </span>
                   </div>
                   <div className="rd-hero-points">
-                    <span>⏱ 24시간 연중무휴</span>
-                    <span>🚗 고인 이송 지원</span>
-                    <span>♥ 전문 장례지도사 상담</span>
+                    <span className="rd-hero-point">
+                      <span className="rd-hero-point-icon" aria-hidden>
+                        ⏱
+                      </span>
+                      24시간 연중무휴
+                    </span>
+                    <span className="rd-hero-point">
+                      <span className="rd-hero-point-icon" aria-hidden>
+                        🚗
+                      </span>
+                      고인 이송 지원
+                    </span>
+                    <span className="rd-hero-point">
+                      <span className="rd-hero-point-icon" aria-hidden>
+                        ♥
+                      </span>
+                      전문 장례지도사 상담
+                    </span>
                   </div>
                 </div>
               </CmsEditableSlot>

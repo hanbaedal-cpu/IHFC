@@ -141,13 +141,92 @@ export default async function HomePage() {
                   {t(locale, "hero.statusCta")}
                 </Link>
                 <a className="rd-btn-ghost" href={`tel:${tel}`}>
-                  ☎ {phone}
+                  <span className="rd-btn-icon" aria-hidden>
+                    <svg viewBox="0 0 24 24" width="16" height="16">
+                      <path
+                        fill="currentColor"
+                        d="M6.6 10.8c1.4 2.8 3.8 5.1 6.6 6.6l2.2-2.2c.3-.3.7-.4 1.1-.2 1.2.4 2.5.6 3.8.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1C10.6 21 3 13.4 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.6.6 3.8.1.4 0 .8-.3 1.1l-2.2 2.9z"
+                      />
+                    </svg>
+                  </span>
+                  {phone}
                 </a>
               </div>
               <div className="rd-hero-points">
-                <span>⏱ {t(locale, "hero.point1").replace(/^⏱\s*/, "")}</span>
-                <span>🚗 {t(locale, "hero.point2").replace(/^🚗\s*/, "")}</span>
-                <span>♥ {t(locale, "hero.point3").replace(/^♥\s*/, "")}</span>
+                <span className="rd-hero-point">
+                  <span className="rd-hero-point-icon" aria-hidden>
+                    <svg viewBox="0 0 24 24" width="18" height="18">
+                      <circle
+                        cx="12"
+                        cy="12"
+                        r="8.25"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="1.7"
+                      />
+                      <path
+                        d="M12 7.5v5l3.2 1.9"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="1.7"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
+                    </svg>
+                  </span>
+                  {t(locale, "hero.point1").replace(/^⏱\s*/, "")}
+                </span>
+                <span className="rd-hero-point">
+                  <span className="rd-hero-point-icon" aria-hidden>
+                    <svg viewBox="0 0 24 24" width="18" height="18">
+                      <path
+                        d="M3.5 15.5h11.5V9.2H8.1L6.2 7H3.5v8.5z"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="1.6"
+                        strokeLinejoin="round"
+                      />
+                      <path
+                        d="M15 15.5h3.2l2.3-3.2V9.2H15v6.3z"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="1.6"
+                        strokeLinejoin="round"
+                      />
+                      <circle
+                        cx="7.2"
+                        cy="15.8"
+                        r="1.55"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="1.6"
+                      />
+                      <circle
+                        cx="17.2"
+                        cy="15.8"
+                        r="1.55"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="1.6"
+                      />
+                    </svg>
+                  </span>
+                  {t(locale, "hero.point2").replace(/^🚗\s*/, "")}
+                </span>
+                <span className="rd-hero-point">
+                  <span className="rd-hero-point-icon" aria-hidden>
+                    <svg viewBox="0 0 24 24" width="18" height="18">
+                      <path
+                        d="M12 19.2s-6.4-3.9-6.4-8.1A3.5 3.5 0 0 1 12 8.2a3.5 3.5 0 0 1 6.4 2.9c0 4.2-6.4 8.1-6.4 8.1z"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="1.7"
+                        strokeLinejoin="round"
+                      />
+                    </svg>
+                  </span>
+                  {t(locale, "hero.point3").replace(/^♥\s*/, "")}
+                </span>
               </div>
             </div>
             <ConsultationForm
@@ -211,6 +290,8 @@ export default async function HomePage() {
                 submitting: t(locale, "consult.submitting"),
                 success: t(locale, "consult.success"),
                 fail: ui.consultFail,
+                emergency: t(locale, "consult.emergency"),
+                callPlease: t(locale, "consult.callPlease"),
               }}
             />
           </div>

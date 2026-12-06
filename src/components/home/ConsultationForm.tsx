@@ -16,6 +16,8 @@ type Labels = {
   submitting: string;
   success: string;
   fail: string;
+  emergency?: string;
+  callPlease?: string;
 };
 
 /** 전화번호 자동 하이픈 포맷: 010-1234-5678 (3-4-4, 최대 11자리) */
@@ -27,6 +29,7 @@ function formatPhone(raw: string): string {
 }
 
 export function ConsultationForm({
+  phone = "032-500-0444",
   locale = "ko",
   labels,
   style,
@@ -52,6 +55,7 @@ export function ConsultationForm({
     null
   );
   const [loading, setLoading] = useState(false);
+  const tel = phone.replace(/\D/g, "");
 
   useEffect(() => {
     if (message?.type !== "ok") return;
@@ -90,6 +94,8 @@ export function ConsultationForm({
     }
   }
 
+  const submitLabel = labels.submit.replace(/→|➜/g, "").trim();
+
   return (
     <div className="rd-consult" style={style}>
       <p className="rd-label" style={styles?.label}>
@@ -113,12 +119,15 @@ export function ConsultationForm({
       )}
       <form onSubmit={onSubmit}>
         <div className="rd-consult-row">
-          <label htmlFor="rd-consult-name">{labels.nameLabel || "이름"}</label>
+          <label className="sr-only" htmlFor="rd-consult-name">
+            {labels.nameLabel || labels.name || "이름"}
+          </label>
           <input
             id="rd-consult-name"
             value={name}
             onChange={(e) => setName(e.target.value)}
-            aria-label={labels.nameLabel || "이름"}
+            aria-label={labels.nameLabel || labels.name || "이름"}
+            placeholder={labels.name || "이름"}
             required
             maxLength={8}
             type="text"
@@ -126,12 +135,15 @@ export function ConsultationForm({
           />
         </div>
         <div className="rd-consult-row">
-          <label htmlFor="rd-consult-phone">{labels.phoneLabel || "연락처"}</label>
+          <label className="sr-only" htmlFor="rd-consult-phone">
+            {labels.phoneLabel || "연락처"}
+          </label>
           <input
             id="rd-consult-phone"
             value={phoneValue}
             onChange={(e) => setPhoneValue(formatPhone(e.target.value))}
             aria-label={labels.phoneLabel || "연락처"}
+            placeholder={labels.phone || "연락처 010-0000-0000"}
             required
             inputMode="numeric"
             type="tel"
@@ -153,9 +165,16 @@ export function ConsultationForm({
           disabled={loading}
           style={styles?.submit}
         >
-          {loading ? labels.submitting : `${labels.submit.replace("→", "").trim()} ➜`}
+          {loading ? labels.submitting : `${submitLabel} →`}
         </button>
       </form>
+      {(labels.emergency || labels.callPlease) && (
+        <p className="rd-consult-hint">
+          {labels.emergency || "긴급한 경우"}{" "}
+          <a href={`tel:${tel}`}>{phone}</a>
+          {labels.callPlease || "로 전화해 주세요."}
+        </p>
+      )}
       <span className="sr-only">{locale}</span>
     </div>
   );
