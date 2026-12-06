@@ -1712,6 +1712,8 @@
 .fv-modal-host {
   margin-top: 1rem;
   min-height: 2.5rem;
+  display: grid;
+  gap: 0.35rem;
   color: #333;
   font-size: 1rem;
 }
@@ -1721,15 +1723,19 @@
   display: flex;
   gap: 0.65rem;
   align-items: baseline;
+  line-height: 1.4;
 }
 
 .fv-modal-host-rel {
+  flex: 0 0 2.5rem;
   color: #666;
   font-size: 0.92rem;
+  text-align: right;
 }
 
 .fv-modal-host-name {
   font-weight: 700;
+  word-break: keep-all;
 }
 
 .fv-modal-brand {

@@ -267,20 +267,18 @@ export function StatusViewerTable({
                 </div>
 
                 <div className="fv-modal-host">
-                  {(() => {
-                    const line = firstFamilyLine(
-                      selected.familyText,
-                      selected.hostName,
-                      hostLabel
-                    );
-                    if (!line) return null;
-                    return (
-                      <p>
+                  {familyLines(
+                    selected.familyText,
+                    selected.hostName,
+                    hostLabel
+                  ).map((line, index) => (
+                    <p key={`${selected.id}-modal-f-${index}`}>
+                      {line.relation ? (
                         <span className="fv-modal-host-rel">{line.relation}</span>
-                        <span className="fv-modal-host-name">{line.names}</span>
-                      </p>
-                    );
-                  })()}
+                      ) : null}
+                      <span className="fv-modal-host-name">{line.names}</span>
+                    </p>
+                  ))}
                 </div>
 
                 <div className="fv-modal-brand">
