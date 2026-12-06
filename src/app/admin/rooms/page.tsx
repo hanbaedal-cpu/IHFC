@@ -226,7 +226,7 @@ export default function AdminRoomsPage() {
     return list;
   }, [form.roomName]);
 
-  /** 빈소별 오늘 현황 */
+  /** 빈소별 오늘 현황 (점유: 입실~발인) */
   const board = useMemo(() => {
     return ROOM_OPTIONS.map((name) => {
       const mine = shown
@@ -234,11 +234,13 @@ export default function AdminRoomsPage() {
         .map((r) => ({
           ...r,
           s: new Date(r.startAt).getTime(),
-          e: new Date(r.endAt).getTime(),
+          e: new Date(r.farewellAt || r.endAt).getTime(),
         }))
         .sort((a, b) => a.s - b.s);
       const current = now ? mine.find((r) => r.s <= now && now < r.e) : undefined;
-      const next = now ? mine.find((r) => r.s > now) : undefined;
+      const next = now
+        ? mine.find((r) => r.s > now && r.id !== current?.id)
+        : undefined;
       return { name, current, next };
     });
   }, [shown, now]);
@@ -902,44 +904,66 @@ export default function AdminRoomsPage() {
       {viewModal}
 
       <div className="room-board">
-        {board.map(({ name, current, next }) => (
-          <button
-            key={name}
-            type="button"
-            className={`room-board-card ${current ? "busy" : "free"}`}
-            disabled={!!current}
-            aria-disabled={!!current}
-            title={
-              current
-                ? `${name}은(는) 발인 일시(${formatKstMonthDayTime(current.endAt)}) 전까지 사용 중입니다.`
-                : `${name} 등록하기`
-            }
-            onClick={() => {
-              if (!current) openCreate(name);
-            }}
-          >
-            <div className="room-board-name">
-              <RoomChip name={name} /> {name}
-            </div>
-            {current ? (
-              <>
-                <div className="room-board-state">
-                  {ROOM_STATUS_LABEL[current.status] || "사용 중"}
+        {board.map(({ name, current, next }) => {
+          const focus = current || next;
+          const enterAt = focus
+            ? formatKstMonthDayTime(focus.startAt)
+            : "";
+          const encoffinAt = focus
+            ? formatKstMonthDayTime(focus.encoffinAt || focus.startAt)
+            : "";
+          const farewellAt = focus
+            ? formatKstMonthDayTime(focus.farewellAt || focus.endAt)
+            : "";
+          return (
+            <button
+              key={name}
+              type="button"
+              className={`room-board-card ${current ? "busy" : "free"}`}
+              disabled={!!current}
+              aria-disabled={!!current}
+              title={
+                current
+                  ? `${name}은(는) 발인 일시(${farewellAt}) 전까지 사용 중입니다.`
+                  : `${name} 등록하기`
+              }
+              onClick={() => {
+                if (!current) openCreate(name);
+              }}
+            >
+              <div className="room-board-name">
+                <RoomChip name={name} /> {name}
+              </div>
+              {current ? (
+                <>
+                  <div className="room-board-state">
+                    {ROOM_STATUS_LABEL[current.status] || "사용 중"}
+                  </div>
+                  <div className="room-board-sub">故 {current.deceasedName}</div>
+                </>
+              ) : (
+                <div className="room-board-state">비어 있음 · 눌러서 등록</div>
+              )}
+              {focus ? (
+                <div className="room-board-times">
+                  {!current && next ? (
+                    <div className="room-board-sub room-board-next-label">다음 일정</div>
+                  ) : null}
+                  <div className="room-board-sub">입실 {enterAt}</div>
+                  <div className="room-board-sub">입관 {encoffinAt}</div>
+                  <div className="room-board-sub">발인 {farewellAt}</div>
+                  {current && next ? (
+                    <div className="room-board-sub room-board-next-label">
+                      다음 입실 {formatKstMonthDayTime(next.startAt)}
+                    </div>
+                  ) : null}
                 </div>
-                <div className="room-board-sub">
-                  故 {current.deceasedName} · 발인 {formatKstMonthDayTime(current.endAt)}
-                </div>
-              </>
-            ) : (
-              <div className="room-board-state">비어 있음 · 눌러서 등록</div>
-            )}
-            <div className="room-board-sub">
-              {next
-                ? `다음 입실 ${formatKstMonthDayTime(next.startAt)}`
-                : "예정된 일정 없음"}
-            </div>
-          </button>
-        ))}
+              ) : (
+                <div className="room-board-sub">예정된 일정 없음</div>
+              )}
+            </button>
+          );
+        })}
       </div>
 
       <div className="panel">
@@ -983,7 +1007,7 @@ export default function AdminRoomsPage() {
                   <br />
                   {formatKstMonthDayTime(room.encoffinAt || room.startAt)}
                   <br />
-                  {formatKstMonthDayTime(room.endAt)}
+                  {formatKstMonthDayTime(room.farewellAt || room.endAt)}
                 </td>
                 <td>
                   <div className="inline-actions">
