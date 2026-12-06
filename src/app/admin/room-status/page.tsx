@@ -55,10 +55,20 @@ export default function RoomStatusPage() {
       setFrom(today);
       setTo(today);
       setReady(true);
-      fetch("/api/rooms?calendar=1")
-        .then((res) => res.json())
-        .then((data) => setRooms(data.items || []))
-        .catch(() => setRooms([]));
+      (async () => {
+        try {
+          await fetch("/api/rooms/funein-sync", { method: "POST" });
+        } catch {
+          /* 동기화 실패해도 목록은 표시 */
+        }
+        try {
+          const res = await fetch("/api/rooms?calendar=1");
+          const data = await res.json();
+          setRooms(data.items || []);
+        } catch {
+          setRooms([]);
+        }
+      })();
     }, 0);
     return () => clearTimeout(first);
   }, []);
@@ -170,8 +180,8 @@ export default function RoomStatusPage() {
     <div>
       <h1>상주/빈소 현황</h1>
       <p style={{ color: "var(--muted)" }}>
-        조회 기간은 대한민국 표준시 기준입니다. 입실부터 발인까지가 고른 기간과 겹치는 일정이
-        바로 나옵니다. 전체 기간을 누르면 날짜 제한이 없어집니다.
+        조회 기간은 대한민국 표준시 기준입니다. 페이지를 열면 funein 현황판의 입실·입관·발인을
+        맞춰 오고, 입실부터 발인까지가 고른 기간과 겹치는 일정이 바로 나옵니다.
       </p>
 
       <div className="panel">
@@ -288,7 +298,9 @@ export default function RoomStatusPage() {
               <th>빈소</th>
               <th>고인</th>
               <th>상주</th>
-              <th>입실 ~ 발인</th>
+              <th>입실</th>
+              <th>입관</th>
+              <th>발인</th>
               <th>장지</th>
               <th>상태</th>
               <th>관리</th>
@@ -297,7 +309,7 @@ export default function RoomStatusPage() {
           <tbody>
             {ready && filtered.length === 0 && (
               <tr>
-                <td colSpan={7}>조건에 맞는 일정이 없습니다.</td>
+                <td colSpan={9}>조건에 맞는 일정이 없습니다.</td>
               </tr>
             )}
             {filtered.map((room) => {
@@ -312,10 +324,9 @@ export default function RoomStatusPage() {
                 </td>
                 <td>{room.deceasedName}</td>
                 <td>{room.hostName}</td>
-                <td>
-                  {formatKstDateTime(room.startAt)} ~{" "}
-                  {formatKstDateTime(room.farewellAt || room.endAt)}
-                </td>
+                <td>{formatKstDateTime(room.startAt)}</td>
+                <td>{formatKstDateTime(room.encoffinAt || room.startAt)}</td>
+                <td>{formatKstDateTime(room.farewellAt || room.endAt)}</td>
                 <td>{room.burialPlace || "-"}</td>
                 <td>
                   <span className={`badge ${phase}`}>

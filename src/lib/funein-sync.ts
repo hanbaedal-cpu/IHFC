@@ -330,46 +330,67 @@ function extractScheduleFromHtml(html: string, now: Date): Manage2Schedule {
   };
 }
 
+const BOARD_LABELED_TIME =
+  "((?:\\d{4}[./-]\\d{1,2}[./-]\\d{1,2}|\\d{1,2}[/-]\\d{1,2})[ T]\\d{1,2}:\\d{2})";
+
 /**
- * 현황판(manage2/) HTML에서 호실별 입실·입관·발인 구간을 잘라 읽는다.
- * 카드/표에 라벨이 있거나, 호실 링크 주변에 세 시각이 있는 경우를 모두 처리.
+ * 현황판(manage2/) 카드 형식:
+ * 101호 / 故 유근자 / 입실 12-06 16:00 / 입관 12-07 13:00 / 발인 12-08 06:40
  */
 function parseManage2BoardSchedules(
   html: string,
   now: Date
 ): Map<string, Manage2Schedule> {
   const map = new Map<string, Manage2Schedule>();
+  const plain = stripTags(html);
+
   for (const [shortRoom, url] of Object.entries(FUNEIN_ROOM_PAGES)) {
     const roomId = url.match(/\/room\/(\d+)\//)?.[1];
-    if (!roomId) continue;
-    const chunkRe = new RegExp(
-      `(?:href=["'][^"']*/room/${roomId}/["']|${shortRoom})[\\s\\S]{0,3500}`,
+    let schedule: Manage2Schedule = {};
+
+    // 1) 텍스트 현황판: 「입실 … 입관 … 발인 …」 라벨 고정
+    const labeledRe = new RegExp(
+      `${shortRoom}[\\s\\S]{0,900}?입실\\s*${BOARD_LABELED_TIME}[\\s\\S]{0,160}?입관\\s*${BOARD_LABELED_TIME}[\\s\\S]{0,160}?발인\\s*${BOARD_LABELED_TIME}`,
       "i"
     );
-    const chunkMatch = html.match(chunkRe);
-    if (!chunkMatch?.[0]) continue;
-    const chunk = chunkMatch[0];
-    let schedule = extractScheduleFromHtml(chunk, now);
+    const labeled = plain.match(labeledRe) || html.match(labeledRe);
+    if (labeled) {
+      schedule = {
+        startAt: parseFlexibleDateTime(labeled[1], now),
+        encoffinAt: parseFlexibleDateTime(labeled[2], now),
+        farewellAt: parseFlexibleDateTime(labeled[3], now),
+      };
+    }
 
-    // 현황판 카드: 「입실 12-06 16:00 / 입관 12-07 13:00 / 발인 …」
+    // 2) 호실 링크/제목 주변 HTML 보강
     if (!schedule.startAt || !schedule.encoffinAt || !schedule.farewellAt) {
-      const times = [...chunk.matchAll(BOARD_TIME_RE)]
-        .map((m) => parseFlexibleDateTime(m[0], now))
-        .filter((d): d is Date => !!d);
-      if (times.length >= 3) {
+      const chunkRe = new RegExp(
+        `(?:href=["'][^"']*/room/${roomId}/["']|${shortRoom})[\\s\\S]{0,3500}`,
+        "i"
+      );
+      const chunk = html.match(chunkRe)?.[0] || "";
+      if (chunk) {
+        const fromHtml = extractScheduleFromHtml(chunk, now);
         schedule = {
-          startAt: schedule.startAt || times[0],
-          encoffinAt: schedule.encoffinAt || times[1],
-          farewellAt: schedule.farewellAt || times[2],
+          startAt: schedule.startAt || fromHtml.startAt,
+          encoffinAt: schedule.encoffinAt || fromHtml.encoffinAt,
+          farewellAt: schedule.farewellAt || fromHtml.farewellAt,
         };
-      } else if (times.length === 2) {
-        schedule = {
-          startAt: schedule.startAt,
-          encoffinAt: schedule.encoffinAt || times[0],
-          farewellAt: schedule.farewellAt || times[1],
-        };
+        if (!schedule.startAt || !schedule.encoffinAt || !schedule.farewellAt) {
+          const times = [...chunk.matchAll(BOARD_TIME_RE)]
+            .map((m) => parseFlexibleDateTime(m[0], now))
+            .filter((d): d is Date => !!d);
+          if (times.length >= 3) {
+            schedule = {
+              startAt: schedule.startAt || times[0],
+              encoffinAt: schedule.encoffinAt || times[1],
+              farewellAt: schedule.farewellAt || times[2],
+            };
+          }
+        }
       }
     }
+
     if (schedule.startAt || schedule.encoffinAt || schedule.farewellAt) {
       map.set(shortRoom, schedule);
     }
@@ -424,17 +445,22 @@ async function enrichFromManage2(
       next = applyManage2Schedule(next, fromBoard);
     }
 
-    const needsDetail =
-      !fromBoard?.startAt ||
-      !fromBoard?.encoffinAt ||
-      !fromBoard?.farewellAt ||
-      Math.abs(next.startAt.getTime() - next.encoffinAt.getTime()) < 60_000;
-
+    // 현황판에 입실이 없으면 빈소 상세로 보강. 현황판 값이 있으면 유지(정본).
     const detailUrl = FUNEIN_ROOM_PAGES[room.shortRoom];
-    if (needsDetail && detailUrl) {
+    if (
+      detailUrl &&
+      (!fromBoard?.startAt ||
+        !fromBoard?.encoffinAt ||
+        !fromBoard?.farewellAt)
+    ) {
       const detailHtml = await fetchManage2Html(detailUrl, cookie);
       if (detailHtml) {
-        next = applyManage2Schedule(next, extractScheduleFromHtml(detailHtml, now));
+        const detail = extractScheduleFromHtml(detailHtml, now);
+        next = applyManage2Schedule(next, {
+          startAt: fromBoard?.startAt || detail.startAt,
+          encoffinAt: fromBoard?.encoffinAt || detail.encoffinAt,
+          farewellAt: fromBoard?.farewellAt || detail.farewellAt,
+        });
       }
     }
 
