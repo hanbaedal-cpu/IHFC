@@ -4,13 +4,16 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { formatPhone } from "@/lib/utils";
 import { formatKstDateTime } from "@/lib/time";
 import {
-  MMS_IMAGE_MAX_BYTES,
   MMS_SUBJECT_MAX_BYTES,
   isJpegBytes,
   maxBytesFor,
   messageByteLength,
   type SmsKind,
 } from "@/lib/sms-bytes";
+import {
+  MMS_IMAGE_TARGET_BYTES,
+  compressMmsJpegFile,
+} from "@/lib/mms-image-compress-client";
 
 type Leader = {
   _id: string;
@@ -115,20 +118,30 @@ export default function LeaderListPage() {
   async function pickImage(file: File | undefined) {
     if (fileRef.current) fileRef.current.value = "";
     if (!file) return;
-    if (file.size > MMS_IMAGE_MAX_BYTES) {
-      notify(
-        `이미지는 200KB 이하여야 합니다. (선택한 파일 ${Math.ceil(file.size / 1024)}KB)`,
-        true
-      );
-      return;
-    }
     const head = new Uint8Array(await file.slice(0, 3).arrayBuffer());
     if (!isJpegBytes(head)) {
       notify("MMS 이미지는 JPG 파일만 첨부할 수 있습니다.", true);
       return;
     }
-    notify("");
-    setImage(file);
+
+    const originalKb = Math.ceil(file.size / 1024);
+    try {
+      const compressed = await compressMmsJpegFile(file);
+      const outKb = Math.ceil(compressed.size / 1024);
+      setImage(compressed);
+      if (compressed !== file) {
+        notify(
+          `이미지를 ${originalKb}KB → ${outKb}KB로 압축해 첨부했습니다. (한도 200KB, 목표 ${Math.floor(MMS_IMAGE_TARGET_BYTES / 1024)}KB)`
+        );
+      } else {
+        notify("");
+      }
+    } catch (err) {
+      notify(
+        err instanceof Error ? err.message : "이미지 압축에 실패했습니다.",
+        true
+      );
+    }
   }
 
   async function send(target: "selected" | "all") {
@@ -254,7 +267,7 @@ export default function LeaderListPage() {
 
         {kind === "MMS" && (
           <div className="field">
-            <label>이미지 첨부 (JPG, 200KB 이하 · 선택)</label>
+            <label>이미지 첨부 (JPG · 선택 · 200KB 초과 시 자동 압축)</label>
             <input
               ref={fileRef}
               type="file"
