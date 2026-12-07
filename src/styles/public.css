@@ -1378,7 +1378,21 @@ html.rd-scroll-lock body {
   transition: transform 0.5s ease;
 }
 
-.rd-fac-card:hover .rd-fac-media img {
+.rd-fac-media--static {
+  cursor: default;
+}
+
+@media (max-width: 767px) {
+  .rd-fac-enlarge-hint {
+    display: none;
+  }
+
+  .rd-fac-media--static img {
+    transition: none;
+  }
+}
+
+.rd-fac-card:hover .rd-fac-media:not(.rd-fac-media--static) img {
   transform: scale(1.05);
 }
 
@@ -2409,19 +2423,30 @@ html.rd-scroll-lock body {
 }
 
 .rd-lightbox-panel {
+  --rd-lightbox-max-h: calc(100dvh - var(--rd-header-h, 4.5rem) - 2.5rem);
   position: relative;
-  max-width: min(var(--rd-max), 100%);
+  box-sizing: border-box;
+  /* 102호(시드 800×600)와 동일한 4:3 확대 틀 — 시설마다 모달 크기 통일 */
+  width: min(920px, 100%, calc(var(--rd-lightbox-max-h) * 4 / 3));
+  aspect-ratio: 4 / 3;
+  max-height: var(--rd-lightbox-max-h);
   cursor: default;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background: #fff;
+  border-radius: 0.35rem;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.35);
 }
 
 .rd-lightbox img {
   display: block;
-  max-width: min(var(--rd-max), 100%);
-  max-height: min(85vh, calc(100dvh - var(--rd-header-h, 4.5rem) - 2rem));
+  width: 100%;
+  height: 100%;
   object-fit: contain;
+  object-position: center;
   background: #fff;
-  border-radius: 0.35rem;
-  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.35);
 }
 
 .rd-lightbox-close {

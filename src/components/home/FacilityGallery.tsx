@@ -9,6 +9,8 @@ type Facility = {
   image: string;
 };
 
+const FACILITY_ENLARGE_MQ = "(min-width: 768px)";
+
 export function FacilityGallery({
   facilities,
   labels = { enlargeSuffix: "이미지 크게 보기", close: "닫기" },
@@ -17,6 +19,19 @@ export function FacilityGallery({
   labels?: { enlargeSuffix: string; close: string };
 }) {
   const [active, setActive] = useState<Facility | null>(null);
+  const [enlargeEnabled, setEnlargeEnabled] = useState(false);
+
+  useEffect(() => {
+    const mq = window.matchMedia(FACILITY_ENLARGE_MQ);
+    const sync = () => setEnlargeEnabled(mq.matches);
+    sync();
+    mq.addEventListener("change", sync);
+    return () => mq.removeEventListener("change", sync);
+  }, []);
+
+  useEffect(() => {
+    if (!enlargeEnabled) setActive(null);
+  }, [enlargeEnabled]);
 
   useEffect(() => {
     if (!active) return;
@@ -30,27 +45,38 @@ export function FacilityGallery({
   return (
     <>
       <div className="rd-fac-grid">
-        {facilities.map((item) => (
-          <article key={item.name} className="rd-fac-card">
-            <button
-              type="button"
-              className="rd-fac-media"
-              aria-label={`${item.name} ${labels.enlargeSuffix}`}
-              onClick={() => setActive(item)}
-            >
+        {facilities.map((item) => {
+          const media = (
+            <>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={item.image} alt={item.name} />
-            </button>
+            </>
+          );
+          return (
+          <article key={item.name} className="rd-fac-card">
+            {enlargeEnabled ? (
+              <button
+                type="button"
+                className="rd-fac-media"
+                aria-label={`${item.name} ${labels.enlargeSuffix}`}
+                onClick={() => setActive(item)}
+              >
+                {media}
+              </button>
+            ) : (
+              <div className="rd-fac-media rd-fac-media--static">{media}</div>
+            )}
             <div className="rd-fac-body">
               <p className="size">{item.size}</p>
               <h3>{item.name}</h3>
               <p>{item.desc}</p>
             </div>
           </article>
-        ))}
+          );
+        })}
       </div>
 
-      {active && (
+      {enlargeEnabled && active && (
         <div
           className="rd-lightbox"
           role="dialog"
