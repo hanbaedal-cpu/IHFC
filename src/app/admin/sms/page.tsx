@@ -210,7 +210,7 @@ export default function LeaderListPage() {
 
   return (
     <div>
-      <h1>상조팀장 리스트</h1>
+      <h1>SMS, MMS 발송</h1>
       <p style={{ color: "var(--muted)" }}>
         상조팀장을 선택해 SMS·MMS를 발송합니다. 솔라피 키가 없으면 모의 발송으로
         기록됩니다.

@@ -295,11 +295,11 @@ export const SYSTEM_MANUAL_DOCS: SystemManualDoc[] = [
         bullets: [
           "상담 신청 리스트 (/admin/consultations)",
           "상조팀장 등록 (/admin/consultations/status)",
-          "상조팀장 리스트 (/admin/sms) — SMS·MMS 발송",
+          "SMS, MMS 발송 (/admin/sms)",
           "갤러리 (/admin/gallery) — CMS·팝업 공용 이미지 저장소",
         ],
         paragraphs: [
-          "메뉴 이름과 실제 기능이 다를 수 있으니(예: 상조팀장 리스트=문자 발송), 화면 안내 문구를 함께 확인하세요.",
+          "수신 대상은 「상조팀장 등록」에 있는 사용 중 목록이며, 문자 화면에서 선택해 발송합니다.",
         ],
       },
       {
@@ -332,9 +332,9 @@ export const SYSTEM_MANUAL_DOCS: SystemManualDoc[] = [
         ],
       },
       {
-        heading: "5. 상조팀장 리스트 (문자 발송)",
+        heading: "5. SMS, MMS 발송",
         imageSrc: "/manual/shots/sms.png",
-        imageCaption: "상조팀장 리스트 · SMS/MMS",
+        imageCaption: "SMS, MMS 발송",
         paragraphs: [
           "등록된 상조팀장을 선택해 SMS(90바이트) 또는 MMS(제목·본문·JPG 이미지)를 발송합니다. 솔라피 키가 없으면 모의 발송으로 이력만 남길 수 있습니다.",
         ],
