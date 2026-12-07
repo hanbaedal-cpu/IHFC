@@ -12,8 +12,8 @@ import {
   prepareMmsImageFile,
 } from "@/lib/mms-image-compress-client";
 import {
-  AD_MARK,
   AD_OPT_OUT_LINE,
+  adPrefix,
   advertisingByteInfo,
   isAdQuietHours,
   normalizeAdBrand,
@@ -238,7 +238,7 @@ export default function LeaderListPage() {
     }
     if (
       !confirm(
-        `${kind === "SMS" ? "SMS" : "LMS/MMS"} 광고 문자를 ${target === "all" ? "전체" : "선택한"} 상조팀장 ${count}명에게 발송할까요?\n\n최종 본문에 ${AD_MARK}·업체명·연락처·${AD_OPT_OUT_LINE}이 자동 포함됩니다.`
+        `${kind === "SMS" ? "SMS" : "LMS/MMS"} 광고 문자를 ${target === "all" ? "전체" : "선택한"} 상조팀장 ${count}명에게 발송할까요?\n\n최종 문구에 ${adPrefix(brand)} · 연락처 · ${AD_OPT_OUT_LINE}이 자동 포함됩니다.`
       )
     ) {
       return;
@@ -282,8 +282,9 @@ export default function LeaderListPage() {
     <div>
       <h1>SMS, MMS 발송</h1>
       <p style={{ color: "var(--muted)" }}>
-        광고성 문자로 발송됩니다. 발송 시 {AD_MARK}·업체명·연락처·{AD_OPT_OUT_LINE}
-        이 자동 포함됩니다. 솔라피 키가 없으면 모의 발송으로 기록됩니다.
+        광고성 문자로 발송됩니다. 발송 시 {adPrefix(brand)} 접두와 연락처·
+        {AD_OPT_OUT_LINE}이 자동 포함됩니다. 솔라피 키가 없으면 모의 발송으로
+        기록됩니다.
       </p>
 
       <div className="panel">
@@ -324,24 +325,25 @@ export default function LeaderListPage() {
         {kind === "MMS" && (
           <div className="field" style={{ marginTop: "0.8rem" }}>
             <label>
-              제목 (앞에 {AD_MARK} 자동 표기 · 최종 최대 {MMS_SUBJECT_MAX_BYTES}
-              바이트)
+              제목 (앞에 {adPrefix(brand)} 자동 · 최종 최대{" "}
+              {MMS_SUBJECT_MAX_BYTES}바이트)
             </label>
             <input
               value={subject}
               onChange={(e) => setSubject(e.target.value)}
-              placeholder="제목 내용 (비우면 (광고)만 제목으로 갑니다)"
+              placeholder="제목 내용"
               style={subjectOver ? { borderColor: "#c0392b" } : undefined}
             />
             <small style={{ color: subjectOver ? "#c0392b" : "var(--muted)" }}>
-              최종 제목 {adInfo.subjectBytes} / {MMS_SUBJECT_MAX_BYTES} 바이트 ·{" "}
-              {adInfo.subject || AD_MARK}
+              최종 제목 {adInfo.subjectBytes} / {MMS_SUBJECT_MAX_BYTES} 바이트
             </small>
           </div>
         )}
 
         <div className="field" style={{ marginTop: "0.8rem" }}>
-          <label>메시지 내용 (앞에 {AD_MARK}, 아래에 업체·연락처·수신거부 자동)</label>
+          <label>
+            메시지 내용 (앞에 {adPrefix(brand)}, 아래 연락처·수신거부 자동)
+          </label>
           <textarea
             rows={kind === "SMS" ? 4 : 8}
             value={text}

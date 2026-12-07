@@ -6,7 +6,7 @@ import {
   type SmsKind,
 } from "@/lib/sms-bytes";
 
-/** 광고성 정보 필수 표기 */
+/** 광고성 정보 필수 표기 — 예: (광고)[업체명] */
 export const AD_MARK = "(광고)";
 /** 솔라피 공용 무료 수신거부 */
 export const AD_OPT_OUT_NUMBER = "080-500-4233";
@@ -27,16 +27,28 @@ export function normalizeAdBrand(info?: Partial<AdBrandInfo> | null): AdBrandInf
   };
 }
 
-/** 맨 앞 (광고) 제거 (중복 삽입 방지) */
-export function stripLeadingAdMark(text: string) {
-  return text.replace(/^\s*\(광고\)\s*/u, "");
+/** (광고)[업체명] 접두 */
+export function adPrefix(brand: AdBrandInfo) {
+  const { siteName } = normalizeAdBrand(brand);
+  return `${AD_MARK}[${siteName}]`;
 }
 
-/** 맨 앞에 (광고) 부여 */
-export function withLeadingAdMark(text: string) {
+/** 맨 앞 (광고)… / (광고)[…] 제거 (중복 삽입 방지) */
+export function stripLeadingAdMark(text: string) {
+  return text
+    .replace(/^\s*\[Web발신\]\s*/iu, "")
+    .replace(/^\s*\(광고\)\s*(?:\[[^\]]*\])?\s*/u, "");
+}
+
+/**
+ * 맨 앞에 (광고)[업체명] 부여
+ * 참고 형식: (광고)[전북특별자치도]올 한 해…
+ */
+export function withLeadingAdMark(text: string, brand: AdBrandInfo) {
   const body = stripLeadingAdMark(text.trimStart());
-  if (!body) return AD_MARK;
-  return body.startsWith("\n") ? `${AD_MARK}${body}` : `${AD_MARK} ${body}`;
+  const prefix = adPrefix(brand);
+  if (!body) return prefix;
+  return body.startsWith("\n") ? `${prefix}${body}` : `${prefix}${body}`;
 }
 
 export function buildAdFooter(brand: AdBrandInfo) {
@@ -56,9 +68,10 @@ export function ensureAdFooter(text: string, brand: AdBrandInfo) {
 }
 
 /**
- * 발송·미리보기용 최종 문구.
- * - SMS: 본문 맨 앞 (광고) + 하단 업체명·연락처·수신거부
- * - LMS/MMS: 제목·본문 맨 앞 모두 (광고), 본문 하단에 푸터
+ * 발송·미리보기용 최종 문구 (첨부 수신 예시 형식).
+ * - SMS: 본문 맨 앞 (광고)[업체명] + 하단 업체명·연락처·수신거부
+ * - LMS/MMS: 제목·본문 맨 앞 모두 (광고)[업체명], 본문 하단에 푸터
+ * - [Web발신] 은 통신사/단말이 붙이는 표기라 서버에서 넣지 않음
  */
 export function composeAdvertisingMessage(input: {
   kind: SmsKind;
@@ -71,12 +84,12 @@ export function composeAdvertisingMessage(input: {
   let text = (input.text || "").trim();
 
   if (input.kind === "MMS") {
-    subject = withLeadingAdMark(subject);
+    subject = withLeadingAdMark(subject, brand);
   } else {
     subject = "";
   }
 
-  text = withLeadingAdMark(text);
+  text = withLeadingAdMark(text, brand);
   text = ensureAdFooter(text, brand);
 
   return { text, subject, brand };
