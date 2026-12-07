@@ -4225,19 +4225,33 @@ th {
   gap: 0.35rem;
 }
 
-.system-hub-links a {
-  display: block;
-  padding: 0.5rem 0.75rem;
+.system-hub-link-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem 0.65rem;
+  padding: 0.45rem 0.65rem;
   border-radius: 8px;
   background: rgba(255, 255, 255, 0.65);
-  color: #2f4a3d;
-  text-decoration: none;
   border: 1px solid rgba(63, 90, 76, 0.12);
 }
 
-.system-hub-links a:hover {
+.system-hub-link-row > a:first-child {
+  flex: 1 1 11rem;
+  color: #2f4a3d;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.system-hub-link-row:hover {
   background: rgba(255, 255, 255, 0.95);
   border-color: rgba(63, 90, 76, 0.22);
+}
+
+.system-doc-pdf-actions {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
 }
 
 .system-doc {
@@ -4249,9 +4263,13 @@ th {
 }
 
 .system-doc-lead {
-  margin: 0 0 1.25rem;
+  margin: 0 0 0.75rem;
   color: #5f6f67;
   line-height: 1.55;
+}
+
+.system-doc-head .system-doc-pdf-actions {
+  margin-bottom: 1.1rem;
 }
 
 .system-doc-layout {

@@ -140,44 +140,19 @@ export function AdminNav() {
         {showSystem ? (
           <div className="admin-group">
             <div className="admin-group-title">시스템관리</div>
-            <Link
-              href={SYSTEM_HOME_HREF}
-              className={
-                pathname === SYSTEM_HOME_HREF ? "active" : undefined
-              }
-            >
-              시스템관리 홈
-            </Link>
-            <div className="admin-subgroup-title">사용설명서</div>
-            {SYSTEM_MANUAL_LINKS.map((link) => (
+            {[
+              { href: SYSTEM_HOME_HREF, label: "시스템관리 홈" },
+              ...SYSTEM_MANUAL_LINKS,
+              ...SYSTEM_TECH_LINKS,
+              ...SYSTEM_UTIL_LINKS,
+            ].map((link) => (
               <Link
                 key={link.href}
                 href={link.href}
                 className={
-                  pathname.startsWith(link.href) ? "active" : undefined
-                }
-              >
-                {link.label}
-              </Link>
-            ))}
-            <div className="admin-subgroup-title">테크니컬</div>
-            {SYSTEM_TECH_LINKS.map((link) => (
-              <Link
-                key={link.href}
-                href={link.href}
-                className={
-                  pathname.startsWith(link.href) ? "active" : undefined
-                }
-              >
-                {link.label}
-              </Link>
-            ))}
-            {SYSTEM_UTIL_LINKS.map((link) => (
-              <Link
-                key={link.href}
-                href={link.href}
-                className={
-                  pathname.startsWith(link.href) ? "active" : undefined
+                  pathname === link.href || pathname.startsWith(`${link.href}/`)
+                    ? "active"
+                    : undefined
                 }
               >
                 {link.label}

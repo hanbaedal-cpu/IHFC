@@ -1,12 +1,7 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import { jwtVerify } from "jose";
-import {
-  canAccessMgmt,
-  canAccessSiteWork,
-  canAccessSystem,
-  isBasicRole,
-} from "@/lib/auth-roles";
+import { canAccessMgmt, canAccessSystem } from "@/lib/auth-roles";
 
 const COOKIE_NAME = "ihfc_session";
 
@@ -66,21 +61,6 @@ export async function middleware(request: NextRequest) {
       url.search = "";
       url.searchParams.set("next", nextPath);
       return NextResponse.redirect(url);
-    }
-
-    if (isBasicRole(role)) {
-      if (pathname === "/admin") {
-        const url = request.nextUrl.clone();
-        url.pathname = SYSTEM_PATH_PREFIX;
-        url.search = "";
-        return NextResponse.redirect(url);
-      }
-      if (!isSystemPath(pathname)) {
-        const url = request.nextUrl.clone();
-        url.pathname = SYSTEM_PATH_PREFIX;
-        url.search = "";
-        return NextResponse.redirect(url);
-      }
     }
 
     if (role === "admin" || role === "staff") {

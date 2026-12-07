@@ -1,7 +1,20 @@
 "use client";
 
 import Link from "next/link";
-import { SYSTEM_MENU_SECTIONS, SYSTEM_HOME_HREF } from "@/lib/system-menu";
+import {
+  SYSTEM_HOME_HREF,
+  SYSTEM_MANUAL_LINKS,
+  SYSTEM_TECH_LINKS,
+  SYSTEM_UTIL_LINKS,
+} from "@/lib/system-menu";
+
+/** 홈페이지·업무·경영관리와 동일: 플랫 링크 목록 */
+const SYSTEM_MANAGE_ITEMS = [
+  { href: SYSTEM_HOME_HREF, label: "시스템관리 홈" },
+  ...SYSTEM_MANUAL_LINKS,
+  ...SYSTEM_TECH_LINKS,
+  ...SYSTEM_UTIL_LINKS,
+];
 
 export function SystemManageMenuPanel({
   onNavigate,
@@ -16,36 +29,19 @@ export function SystemManageMenuPanel({
       aria-label="시스템관리 메뉴"
     >
       <ul className="rd-staff-manage-list">
-        <li>
-          <Link
-            href={SYSTEM_HOME_HREF}
-            className="rd-staff-manage-link rd-staff-manage-link--strong"
-            scroll={false}
-            onClick={() => onNavigate?.()}
-          >
-            시스템관리 홈
-          </Link>
-        </li>
+        {SYSTEM_MANAGE_ITEMS.map((item) => (
+          <li key={item.href}>
+            <Link
+              href={item.href}
+              className="rd-staff-manage-link"
+              scroll={false}
+              onClick={() => onNavigate?.()}
+            >
+              {item.label}
+            </Link>
+          </li>
+        ))}
       </ul>
-      {SYSTEM_MENU_SECTIONS.map((section) => (
-        <div key={section.key} className="rd-staff-manage-section">
-          <p className="rd-staff-manage-section-title">{section.title}</p>
-          <ul className="rd-staff-manage-list">
-            {section.links.map((item) => (
-              <li key={item.href}>
-                <Link
-                  href={item.href}
-                  className="rd-staff-manage-link"
-                  scroll={false}
-                  onClick={() => onNavigate?.()}
-                >
-                  {item.label}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </div>
-      ))}
     </nav>
   );
 }
