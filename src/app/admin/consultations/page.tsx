@@ -36,10 +36,39 @@ export default function ConsultationsPage() {
     load();
   }
 
+  async function removeItem(item: Item) {
+    if (!confirm(`'${item.name}' 상담 신청을 삭제할까요?`)) return;
+    setMessage("");
+    try {
+      const res = await fetch(`/api/consultations?id=${item._id}`, {
+        method: "DELETE",
+      });
+      const data = await res.json().catch(() => null);
+      if (!res.ok) {
+        setMessage(data?.error || "삭제에 실패했습니다.");
+        return;
+      }
+      setMessage("삭제되었습니다.");
+      await load();
+    } catch {
+      setMessage("삭제 중 오류가 발생했습니다.");
+    }
+  }
+
   return (
     <div>
       <h1>상담 신청 리스트</h1>
-      {message && <div className="msg ok">{message}</div>}
+      {message && (
+        <div
+          className={
+            message.includes("실패") || message.includes("오류")
+              ? "msg err"
+              : "msg ok"
+          }
+        >
+          {message}
+        </div>
+      )}
       <div className="table-wrap">
         <table>
           <thead>
@@ -78,6 +107,13 @@ export default function ConsultationsPage() {
                       }}
                     >
                       종료
+                    </button>
+                    <button
+                      className="btn btn-danger btn-sm"
+                      type="button"
+                      onClick={() => removeItem(item)}
+                    >
+                      삭제
                     </button>
                   </div>
                 </td>
