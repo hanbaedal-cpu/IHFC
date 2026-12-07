@@ -2419,30 +2419,32 @@ html.rd-scroll-lock body {
 }
 
 .rd-lightbox-panel {
-  --rd-lightbox-max-h: calc(100dvh - var(--rd-header-h, 4.5rem) - 2.5rem);
-  --rd-lightbox-max-w: min(920px, calc(100vw - 2rem));
   position: relative;
   box-sizing: border-box;
-  width: fit-content;
-  max-width: var(--rd-lightbox-max-w);
-  max-height: var(--rd-lightbox-max-h);
+  /* 시설 확대: 기준 900×600, 창이 줄면 비율 유지 축소 (모바일은 확대 미사용) */
+  --rd-lightbox-max-h: calc(100dvh - var(--rd-header-h, 4.5rem) - 2.5rem);
+  --rd-lightbox-w: min(
+    900px,
+    calc(100vw - 2rem),
+    calc(var(--rd-lightbox-max-h) * 900 / 600)
+  );
+  width: var(--rd-lightbox-w);
+  height: calc(var(--rd-lightbox-w) * 600 / 900);
+  flex-shrink: 0;
   cursor: default;
-  line-height: 0;
-  background: #fff;
+  overflow: hidden;
+  background: var(--rd-bg-soft);
   border-radius: 0.35rem;
   box-shadow: 0 12px 40px rgba(0, 0, 0, 0.35);
 }
 
 .rd-lightbox img {
   display: block;
-  width: auto;
-  height: auto;
-  max-width: var(--rd-lightbox-max-w);
-  max-height: var(--rd-lightbox-max-h);
-  object-fit: contain;
-  object-position: center;
-  background: #fff;
-  border-radius: 0.35rem;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top center;
+  background: var(--rd-bg-soft);
 }
 
 .rd-lightbox-close {
