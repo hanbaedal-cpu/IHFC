@@ -19,6 +19,7 @@ import {
   canAccessMgmt,
   canAccessSiteWork,
   canAccessSystem,
+  isBasicRole,
 } from "@/lib/auth-roles";
 
 type NavItem = { href: string; label: string };
@@ -95,6 +96,7 @@ export function SiteHeader({
   const [canSiteWork, setCanSiteWork] = useState(false);
   const [canMgmt, setCanMgmt] = useState(false);
   const [canSystem, setCanSystem] = useState(false);
+  const [hideConsultCta, setHideConsultCta] = useState(false);
   /** 데스크톱 소메뉴: 한 번에 하나만 열림 */
   const [openMenu, setOpenMenu] = useState<StaffMenu | null>(null);
   const [mobileOpenMenu, setMobileOpenMenu] = useState<StaffMenu | null>(null);
@@ -134,6 +136,7 @@ export function SiteHeader({
         setCanSiteWork(canAccessSiteWork(role));
         setCanMgmt(canAccessMgmt(role));
         setCanSystem(canAccessSystem(role));
+        setHideConsultCta(isBasicRole(role));
         setStaff(canAccessSiteWork(role) || canAccessMgmt(role) || canAccessSystem(role));
       })
       .catch(() => {
@@ -141,6 +144,7 @@ export function SiteHeader({
         setCanSiteWork(false);
         setCanMgmt(false);
         setCanSystem(false);
+        setHideConsultCta(false);
       });
   }, []);
 
@@ -150,6 +154,7 @@ export function SiteHeader({
     setCanSiteWork(false);
     setCanMgmt(false);
     setCanSystem(false);
+    setHideConsultCta(false);
     setOpen(false);
     setOpenMenu(null);
     setMobileOpenMenu(null);
@@ -408,10 +413,12 @@ export function SiteHeader({
                 </Link>
               )}
             </div>
-            <a className="rd-header-cta" href={`tel:${tel}`}>
-              <PhoneIcon />
-              <span>{labels.consult24}</span>
-            </a>
+            {!hideConsultCta ? (
+              <a className="rd-header-cta" href={`tel:${tel}`}>
+                <PhoneIcon />
+                <span>{labels.consult24}</span>
+              </a>
+            ) : null}
             {staff ? (
               <button
                 type="button"
@@ -499,14 +506,16 @@ export function SiteHeader({
                 })}
               </div>
             )}
-            <a
-              className="rd-header-cta rd-header-cta--mobile"
-              href={`tel:${tel}`}
-              onClick={() => setOpen(false)}
-            >
-              <PhoneIcon />
-              <span>{labels.consult24}</span>
-            </a>
+            {!hideConsultCta ? (
+              <a
+                className="rd-header-cta rd-header-cta--mobile"
+                href={`tel:${tel}`}
+                onClick={() => setOpen(false)}
+              >
+                <PhoneIcon />
+                <span>{labels.consult24}</span>
+              </a>
+            ) : null}
             <Link href="/sitemap" onClick={() => setOpen(false)}>
               {labels.sitemap}
             </Link>
