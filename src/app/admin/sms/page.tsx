@@ -395,7 +395,7 @@ export default function LeaderListPage() {
 
       <div className="panel" style={{ marginBottom: "1rem" }}>
         <div className="table-wrap">
-          <table>
+          <table className="leader-table">
             <thead>
               <tr>
                 <th>번호</th>
