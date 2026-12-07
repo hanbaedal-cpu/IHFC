@@ -14,53 +14,111 @@ export type SystemManualDoc = {
   sections: ManualSection[];
 };
 
+/**
+ * 시스템관리 사용설명서·테크니컬 문서 원문
+ * - 화면: /admin/system/...
+ * - PDF: /manual/pdf/... (scripts/generate-system-manuals.ts)
+ */
 export const SYSTEM_MANUAL_DOCS: SystemManualDoc[] = [
   {
     slug: "homepage",
     title: "홈페이지 사용설명서",
-    lead: "방문객이 보는 공개 사이트(ichfuneral.com) 이용 안내입니다.",
+    lead:
+      "방문객·유가족이 보는 공개 사이트(ichfuneral.com)의 화면 구성과 이용 방법을 상세히 안내합니다.",
     imageSrc: "/manual/homepage.svg",
     pdfFile: "homepage-manual.pdf",
     category: "manual",
     sections: [
       {
-        heading: "1. 사이트 개요",
+        heading: "1. 문서 목적과 대상",
         paragraphs: [
-          "근로복지공단 인천병원 장례식장 공식 홈페이지입니다. PC·모바일 브라우저에서 이용할 수 있으며, 상단 공지·주요 메뉴·상담·빈소현황을 제공합니다.",
+          "본 문서는 공개 홈페이지를 처음 이용하는 방문객, 유가족, 그리고 현장 안내 담당자가 「어떤 메뉴에서 무엇을 확인할 수 있는지」를 빠르게 파악하도록 작성되었습니다.",
+          "관리자용 편집·로그인 화면은 「홈페이지관리 / 업무관리 / 경영관리 / 시스템관리」 설명서를 참고하세요.",
         ],
       },
       {
-        heading: "2. 상단 메뉴",
+        heading: "2. 사이트 개요",
+        paragraphs: [
+          "근로복지공단 인천병원 장례식장 공식 웹사이트입니다. PC·태블릿·스마트폰 브라우저에서 이용할 수 있습니다.",
+          "상단에는 공지 띠와 내비게이션이 고정되어, 스크롤해도 메뉴·전화·언어 전환에 바로 접근할 수 있습니다.",
+        ],
         bullets: [
-          "장례식장 안내: 소개·운영 안내",
-          "시설안내: 빈소·부대시설 사진과 설명",
-          "이용안내: 임종부터 발인까지의 절차",
-          "빈소현황: 현재 안내 중인 빈소 목록",
-          "오시는 길: 주소·연락처·지도",
+          "주요 목적: 장례식장 소개, 시설 안내, 이용 절차, 실시간 빈소현황, 오시는 길, 24시간 상담 접수",
+          "다국어: 한국어 · 영어 · 중국어 (우측 상단 언어 전환)",
+          "긴급 연락: 「24시간 상담」 버튼(전화 연결). 관리 계정(basic)으로 로그인한 상태에서는 이 버튼이 숨겨질 수 있습니다.",
         ],
       },
       {
-        heading: "3. 빠른 상담 신청",
-        paragraphs: [
-          "이름·연락처를 입력하고 개인정보 수집·이용에 동의한 뒤 「상담 신청하기」를 누르면 접수됩니다. 긴급 시 상단·하단의 24시간 상담 전화로 연락해 주세요.",
+        heading: "3. 상단 메뉴 (공개)",
+        bullets: [
+          "장례식장 안내(/about): 식장 소개, 운영 안내, 주요 이미지",
+          "시설안내(/facilities): 빈소·입관실·안치실·샤워실·휴게실·조리실 등 카드형 안내",
+          "이용안내(/guide): 임종~발인 단계별 절차",
+          "빈소현황(/status): 현재 안내 중인 빈소·고인·발인 정보",
+          "오시는 길(/location): 주소, 전화, 지도",
+          "사이트맵(/sitemap): 전체 메뉴 구조 (로그인 역할에 따라 관리 메뉴도 표시)",
         ],
       },
       {
-        heading: "4. 빈소현황",
+        heading: "4. 홈(메인) 화면 구성",
         paragraphs: [
-          "빈소·고인명·사진·발인 등 안내 정보를 확인합니다. PC에서는 표 형태로, 모바일에서는 요약 표와 상세 모달로 볼 수 있습니다. 정보는 수시로 바뀔 수 있으니 방문 전 전화 확인을 권장합니다.",
+          "히어로 영역에는 브랜드·핵심 안내 문구·빈소현황 바로가기·상담 포인트가 배치됩니다.",
+          "이어서 빠른 상담 신청, 장례식장 소개, 시설 미리보기, 이용안내, 빈소현황 요약, 오시는 길·푸터로 이어집니다.",
+        ],
+        bullets: [
+          "히어로 CTA: 빈소 현황 확인",
+          "포인트 문구 예: 24시간 연중무휴, 고인 이송 지원, 전문 장례지도사 상담",
+          "하단 SNS·주소·전화는 사이트 설정값을 따릅니다.",
         ],
       },
       {
-        heading: "5. 시설안내 사진",
+        heading: "5. 빠른 상담 신청",
         paragraphs: [
-          "PC에서는 시설 사진을 클릭하면 확대(기준 900×600)로 볼 수 있습니다. 모바일에서는 카드 목록만 제공됩니다.",
+          "이름과 연락처를 입력하고, 개인정보 수집·이용에 동의한 뒤 「상담 신청하기」를 누르면 접수가 완료됩니다.",
+          "접수 데이터는 관리자 「업무관리 → 상담 신청 리스트」에서 확인·처리합니다. 화면 안내에 따라 성공/실패 메시지가 표시됩니다.",
+        ],
+        bullets: [
+          "필수: 이름, 연락처, 개인정보 동의",
+          "선택: 메모(입력란이 있는 경우)",
+          "긴급 시: 「24시간 상담」 전화로 직접 연락을 권장합니다.",
         ],
       },
       {
-        heading: "6. 언어 전환",
+        heading: "6. 빈소현황 보는 법",
         paragraphs: [
-          "우측 상단 언어 전환으로 한국어·영어·중국어 화면을 전환할 수 있습니다. 일부 관리 메뉴는 한국어 기준입니다.",
+          "빈소명, 고인명, 고인사진, 발인일시 등을 표(또는 모바일 요약 표)로 확인합니다. 「상세」를 누르면 유가족·장지·입관 등 추가 정보가 모달로 열립니다.",
+        ],
+        bullets: [
+          "PC: 넓은 표 + 상세 모달",
+          "모바일: 빈소/고인명 · 사진 · 발인 · 상세 위주의 컴팩트 표",
+          "안내는 수시로 갱신되므로, 방문·조문 전에는 전화로 재확인하세요.",
+          "표시 순서는 운영 정책(예: 101→102→201→202→무빈소→가족장)을 따릅니다.",
+        ],
+      },
+      {
+        heading: "7. 시설안내 사진",
+        paragraphs: [
+          "각 시설 카드의 사진·면적·설명을 확인할 수 있습니다.",
+        ],
+        bullets: [
+          "PC: 사진 클릭 시 확대(기준 가로 900px × 세로 600px, 창이 작으면 비율 유지 축소). 「닫기」·배경 클릭·Esc로 닫기",
+          "모바일: 확대 기능 없음(카드 목록만 표시)",
+          "카드에 보이는 구도는 목록과 확대가 같은 방식(상단 기준 cover)으로 맞춰져 있습니다.",
+        ],
+      },
+      {
+        heading: "8. 이용안내 · 오시는 길",
+        paragraphs: [
+          "이용안내는 단계(사전 상담, 임종 후 이동, 빈소 이용, 발인 등)별로 체크리스트형 안내를 제공합니다. 하단에 24시간 상담 전화 안내가 있습니다.",
+          "오시는 길은 주소·전화·지도(임베드)를 제공합니다. 내비 앱은 지도 화면의 안내에 따라 이용하세요.",
+        ],
+      },
+      {
+        heading: "9. 언어 · 접근성 · 주의사항",
+        bullets: [
+          "언어 전환 후 URL/쿠키에 로케일이 반영될 수 있습니다. 관리 화면은 한국어 UI가 기준입니다.",
+          "팝업이 등록된 경우 「오늘 하루 보지 않기」·닫기를 사용할 수 있습니다.",
+          "빈소·요금·일정 등 확정 안내는 전화 상담이 우선입니다. 웹 정보는 참고용으로 봐 주세요.",
         ],
       },
     ],
@@ -68,38 +126,76 @@ export const SYSTEM_MANUAL_DOCS: SystemManualDoc[] = [
   {
     slug: "site-manage",
     title: "홈페이지관리 사용설명서",
-    lead: "CMS에서 공개 페이지 문구·이미지·시설 카드를 편집합니다.",
+    lead:
+      "CMS와 부가 설정으로 공개 페이지 문구·이미지·시설 카드·팝업·갤러리 등을 운영하는 방법을 안내합니다.",
     imageSrc: "/manual/site-manage.svg",
     pdfFile: "site-manage-manual.pdf",
     category: "manual",
     sections: [
       {
-        heading: "1. 진입 방법",
+        heading: "1. 대상 권한 · 진입",
         paragraphs: [
-          "관리자 로그인 후 상단 「홈페이지관리」에서 CMS 메뉴(홈, 장례식장 안내, 시설안내, 이용안내, 빈소현황, 오시는 길)를 선택합니다.",
+          "홈페이지관리는 admin · staff · ceo · basic · supervisor 역할에서 사용할 수 있습니다.",
+          "로그인 후 상단 「홈페이지관리」 또는 사이트맵의 해당 섹션으로 들어갑니다. CMS 주소 예: /admin/cms?slug=home",
         ],
       },
       {
-        heading: "2. 텍스트·스타일 편집",
+        heading: "2. CMS로 편집하는 페이지",
         bullets: [
-          "미리보기에서 제목·본문 등 블록을 클릭하면 우측 패널이 열립니다.",
-          "문구, 글꼴, 글자 크기, 색상, 배경을 수정할 수 있습니다.",
-          "「저장」을 눌러야 공개 사이트에 반영됩니다. 한국어 원문 기준으로 영어·중국어가 자동 번역될 수 있습니다.",
+          "메인홈 (slug=home)",
+          "장례식장안내 (about)",
+          "시설안내 (facilities)",
+          "이용안내 (guide)",
+          "빈소현황 (status) — 문구·스타일 위주 (실제 빈소 데이터는 별도 동기/운영)",
+          "오시는길 (location) — 주소·전화·지도 이미지 등",
         ],
       },
       {
-        heading: "3. 시설안내 카드",
+        heading: "3. 기본 편집 흐름",
         bullets: [
-          "시설 카드를 클릭해 이미지(갤러리 선택)·이름·면적·설명을 수정합니다.",
-          "「▲ 앞으로 / ▼ 뒤로」또는 표시 순서 목록으로 공개 페이지 순서를 바꿉니다.",
-          "「+ 카드 추가」「카드 삭제」로 시설 항목을 늘리거나 줄입니다.",
-          "반드시 「저장」을 눌러 반영합니다.",
+          "1) 미리보기에서 편집할 블록(제목·본문·이미지 슬롯 등)을 클릭",
+          "2) 우측 패널에서 텍스트·글꼴·크기·색·배경·강조를 수정",
+          "3) 「저장」을 눌러 반영 (미저장 시 공개 사이트에 나타나지 않음)",
+          "4) 필요 시 「기본값으로 초기화」로 코드/시드 기준 내용 복구 (페이지별 확인 후 실행)",
         ],
-      },
-      {
-        heading: "4. 부가 설정",
         paragraphs: [
-          "팝업, 갤러리, SNS 링크, 사이트 기본 설정(상호·전화·공지 등)은 홈페이지관리 하위 메뉴에서 관리합니다. 갤러리 이미지는 최대 5MB로 저장되며, 초과 시 자동 축소됩니다.",
+          "한국어로 입력한 원문을 기준으로 영어·중국어 번역이 자동 반영되는 경우가 있습니다. 번역 품질은 저장 후 공개 페이지 언어 전환으로 확인하세요. 저장에 시간이 걸릴 수 있습니다.",
+        ],
+      },
+      {
+        heading: "4. 시설안내 카드 운영 (중요)",
+        paragraphs: [
+          "시설안내 CMS에서 카드를 클릭하면 「시설 카드 편집」 패널이 열립니다.",
+        ],
+        bullets: [
+          "이미지: 「갤러리에서 이미지 선택」으로 연결 (먼저 갤러리에 업로드 권장)",
+          "구분(면적)·이름·설명 입력",
+          "표시 순서: ▲ 앞으로 / ▼ 뒤로, 또는 「카드 표시 순서」 목록에서 이동 — 저장 후 공개 /facilities 순서에 반영",
+          "카드 추가(+), 카드 삭제(최소 1장은 유지될 수 있음)",
+          "저장 실패 시: 이름 필수 등 검증 메시지를 확인",
+        ],
+      },
+      {
+        heading: "5. 이용안내 단계 편집",
+        paragraphs: [
+          "guide 페이지에서 단계 카드를 클릭해 제목·메타·세부 항목을 수정하고 순서를 바꿀 수 있습니다. 시설과 마찬가지로 저장이 필요합니다.",
+        ],
+      },
+      {
+        heading: "6. 부가 설정 메뉴",
+        bullets: [
+          "갤러리: 이미지 등록·분류·노출. 업로드 시 최대 5MB 저장(초과분은 자동 축소). JPEG/PNG/WebP/GIF",
+          "팝업: 공개 사이트 진입 시 노출할 배너/공지",
+          "SNS: 페이스북·인스타·유튜브·네이버 블로그 링크",
+          "사이트 설정: 상호명, 전화, 공지 문구, 주소, 히어로/소개 이미지 등",
+        ],
+      },
+      {
+        heading: "7. 운영 팁 · 주의",
+        bullets: [
+          "문구 수정 후 반드시 저장하고, 시크릿 창 또는 로그아웃 상태로 공개 페이지를 확인하세요.",
+          "시설 이미지는 목록·확대 구도가 같도록 상단이 중요한 사진을 권장합니다.",
+          "번역·대용량 이미지 저장은 서버 부하가 있을 수 있어, 업무 한가한 시간에 일괄 저장하는 것이 안전합니다.",
         ],
       },
     ],
@@ -107,34 +203,68 @@ export const SYSTEM_MANUAL_DOCS: SystemManualDoc[] = [
   {
     slug: "work-manage",
     title: "업무관리 사용설명서",
-    lead: "상담 신청·상조팀장·문자 등 일상 업무 화면입니다.",
+    lead:
+      "상담 접수, 상조팀장, 갤러리 등 일상 운영 업무 화면의 사용 방법을 안내합니다.",
     imageSrc: "/manual/work-manage.svg",
     pdfFile: "work-manage-manual.pdf",
     category: "manual",
     sections: [
       {
-        heading: "1. 상담 신청 리스트",
+        heading: "1. 대상 · 메뉴 구성",
+        paragraphs: [
+          "업무관리는 admin · staff · ceo · basic · supervisor가 사용할 수 있습니다. 상단 「업무관리」에서 진입합니다.",
+        ],
         bullets: [
-          "공개 사이트의 상담 신청이 목록으로 쌓입니다.",
-          "「연락완료」「종료」로 상태를 바꾸고, 「삭제」로 불필요한 건을 제거할 수 있습니다.",
+          "상담 신청 리스트 (/admin/consultations)",
+          "상조팀장 등록 (/admin/consultations/status)",
+          "상조팀장 리스트 (/admin/sms) — 메뉴명과 화면 기능을 함께 확인",
+          "갤러리 (/admin/gallery)",
         ],
       },
       {
-        heading: "2. 상조팀장 등록",
+        heading: "2. 상담 신청 리스트",
         paragraphs: [
-          "상조팀장(장례지도 관련) 정보를 등록·수정·삭제하고, 엑셀 등으로 일괄 반영할 수 있는 화면입니다. 현장 운영 정책에 맞게 최신 명단을 유지하세요.",
+          "공개 홈의 「빠른 상담 신청」으로 들어온 요청이 최신순으로 표시됩니다.",
+        ],
+        bullets: [
+          "열: 이름, 연락처, 상태(new/contacted/closed), 신청일시, 처리",
+          "연락완료: 상태를 contacted로 변경",
+          "종료: closed로 변경",
+          "삭제: 확인 후 해당 건 영구 삭제 (복구 불가에 가깝게 처리되므로 신중히)",
+          "처리 후에는 목록을 새로고침해 반영 여부를 확인하세요.",
         ],
       },
       {
-        heading: "3. 문자(SMS) 등",
+        heading: "3. 상조팀장 등록 · 리스트",
         paragraphs: [
-          "업무관리 하위 메뉴에서 문자 발송·이력 등 운영 기능을 사용할 수 있습니다. 발송 전 수신 번호와 내용을 다시 확인하세요.",
+          "상조팀장(장례 관련 담당) 정보를 등록·수정·삭제하고, 제공되는 경우 엑셀 가져오기로 일괄 반영합니다.",
+          "리스트 화면에서는 조회·검색·문자(SMS) 연계 등 운영 기능을 사용할 수 있습니다. 발송 전 수신번호와 문구를 반드시 재확인하세요.",
+        ],
+        bullets: [
+          "등록 시 이름·연락처 등 필수값 누락에 주의",
+          "가져오기 실패 시 파일 형식·용량·중복 여부를 점검",
+          "SMS 이력은 별도 로그로 남을 수 있음",
         ],
       },
       {
-        heading: "4. 권한",
+        heading: "4. 갤러리 (업무·홈페이지 공용)",
         paragraphs: [
-          "admin·staff·ceo·basic·supervisor 계정이 업무관리에 접근할 수 있습니다.",
+          "CMS·시설 카드·팝업 등에서 쓰는 이미지를 등록하는 저장소입니다.",
+        ],
+        bullets: [
+          "분류 예: 시설, 빈소, 외관·전경, 편의시설 등",
+          "파일 선택 · 업로드 → URL 자동 입력 → 제목·설명·순서·사용함 체크 후 등록",
+          "5MB 초과 이미지는 업로드 과정에서 자동으로 용량을 줄입니다. 매우 큰 원본은 시간이 더 걸릴 수 있습니다.",
+          "「사용함」을 끄면 공개 갤러리/선택 목록에서 숨길 수 있습니다(연결처에 따라 다름).",
+        ],
+      },
+      {
+        heading: "5. 일일 업무 체크리스트 (권장)",
+        bullets: [
+          "오전: 신규 상담 신청 확인 → 연락완료/종료 처리",
+          "빈소·공지 변경 시: 홈페이지관리 공지·팝업 점검",
+          "사진 교체 시: 갤러리 업로드 → CMS/시설 카드에 연결 → 저장",
+          "퇴근 전: 미처리 상담(new) 잔여 건수 확인",
         ],
       },
     ],
@@ -142,7 +272,8 @@ export const SYSTEM_MANUAL_DOCS: SystemManualDoc[] = [
   {
     slug: "mgmt-manage",
     title: "경영관리 사용설명서",
-    lead: "빈소 일정·현황·정산 등 경영용 데이터입니다.",
+    lead:
+      "빈소 일정·상주/빈소 현황·정산 등 경영 데이터 화면의 이용 방법을 안내합니다.",
     imageSrc: "/manual/mgmt-manage.svg",
     pdfFile: "mgmt-manage-manual.pdf",
     category: "manual",
@@ -150,31 +281,53 @@ export const SYSTEM_MANUAL_DOCS: SystemManualDoc[] = [
       {
         heading: "1. 대상 권한",
         paragraphs: [
-          "경영관리 메뉴는 ceo·basic·supervisor 역할에서 사용할 수 있습니다.",
+          "경영관리 메뉴는 ceo · basic · supervisor 역할에서 보입니다. admin/staff는 기본적으로 이 메뉴에 접근하지 않습니다.",
         ],
       },
       {
-        heading: "2. 빈소 일정표",
+        heading: "2. 메뉴 구성",
+        bullets: [
+          "빈소 일정표 (/admin/rooms)",
+          "상주/빈소 현황 (/admin/room-status)",
+          "정산 조회 (/admin/settlements)",
+        ],
         paragraphs: [
-          "빈소별 일정·운영 정보를 조회·관리합니다. 공개 빈소현황과 연계되는 데이터를 다룰 때는 저장 전 내용을 확인하세요.",
+          "방문 통계는 시스템관리로 이동했습니다. (/admin/system/visits) 구주소 /admin/visits 는 자동 이동합니다.",
         ],
       },
       {
-        heading: "3. 상주/빈소 현황",
+        heading: "3. 빈소 일정표",
         paragraphs: [
-          "상주·빈소 운영 현황을 확인하고 경영 보고용으로 활용합니다.",
+          "빈소 단위 일정·운영 정보를 조회·관리합니다. 공개 빈소현황과 연동되는 데이터가 포함될 수 있으므로, 수정·동기화 전 대상 빈소와 일시를 확인하세요.",
+        ],
+        bullets: [
+          "외부(FUNEIN 등) 동기화 기능이 있는 경우: 실행 시각·중복 생성 여부를 점검",
+          "저장/동기화 실패 시 권한·네트워크·서버 로그를 확인",
         ],
       },
       {
-        heading: "4. 정산 조회",
+        heading: "4. 상주/빈소 현황",
         paragraphs: [
-          "정산·매출 관련 데이터를 조회합니다. 외부 동기화·가져오기 기능이 있는 경우 실행 전 기간·대상을 확인하세요.",
+          "상주·빈소 운영 상태를 경영 관점에서 모니터링합니다. 현장 현황판·보고용으로 활용하되, 대외 안내는 공개 빈소현황·전화 안내와 일치하는지 대조하세요.",
         ],
       },
       {
-        heading: "5. 방문 통계 위치",
+        heading: "5. 정산 조회",
         paragraphs: [
-          "방문 통계는 「시스템관리 → 방문 통계」로 이동했습니다. 경영관리 메뉴에는 더 이상 포함되지 않습니다.",
+          "정산·매출 관련 데이터를 조회하고, 지원되는 경우 가져오기·동기화를 수행합니다.",
+        ],
+        bullets: [
+          "조회 기간·빈소·고인명 등 필터를 명확히 한 뒤 내보내기/인쇄",
+          "가져오기 파일은 양식이 맞는지 사전 검증",
+          "금액·할인·결제수단 등 민감 정보는 화면 캡처 공유에 주의",
+        ],
+      },
+      {
+        heading: "6. 운영 주의사항",
+        bullets: [
+          "경영 데이터 수정은 최소화하고, 변경 시 담당자·일시를 내부적으로 남겨 두세요.",
+          "공개 사이트에 바로 노출되는 필드인지 구분해 편집하세요.",
+          "권한 계정(비밀번호)은 공유를 최소화하고, 퇴직 시 비활성화하세요.",
         ],
       },
     ],
@@ -182,41 +335,65 @@ export const SYSTEM_MANUAL_DOCS: SystemManualDoc[] = [
   {
     slug: "architecture",
     title: "시스템 구조",
-    lead: "서비스 구성·역할·주요 경로를 정리한 기술 개요입니다.",
+    lead:
+      "IHFC 웹서비스의 계층·역할·주요 경로·데이터 흐름을 기술적으로 정리합니다.",
     imageSrc: "/manual/architecture.svg",
     pdfFile: "architecture.pdf",
     category: "tech",
     sections: [
       {
-        heading: "1. 스택",
-        bullets: [
-          "Next.js(App Router) + React + TypeScript",
-          "MongoDB(Mongoose) 데이터 저장",
-          "배포: Node 20 환경(예: Render)",
-          "인증: JWT 쿠키(ihfc_session)",
-        ],
-      },
-      {
-        heading: "2. 공개 영역",
+        heading: "1. 한눈에 보는 구조",
         paragraphs: [
-          "/, /about, /facilities, /guide, /status, /location, /sitemap 및 다국어 로케일. 상담 API·갤러리 미디어 공개 조회 등이 포함됩니다.",
+          "클라이언트(브라우저) ↔ Next.js App Router(서버·API·미들웨어) ↔ MongoDB. 정적 자산·업로드 이미지는 일부 MongoDB(GalleryAsset)에 바이너리로 저장됩니다.",
         ],
-      },
-      {
-        heading: "3. 관리 영역 (/admin)",
         bullets: [
-          "홈페이지관리: CMS·갤러리·팝업·설정",
-          "업무관리: 상담·상조팀장·SMS 등",
-          "경영관리: 빈소 일정·현황·정산",
-          "시스템관리: 설명서·기술문서·방문통계",
+          "프레임워크: Next.js 16 (App Router) + React 19 + TypeScript",
+          "스타일: 글로벌 CSS / public.css (공개 테마)",
+          "인증: jose JWT + httpOnly 쿠키 ihfc_session",
+          "DB: MongoDB + Mongoose",
+          "런타임: Node 20.x (배포 예: Render)",
         ],
       },
       {
-        heading: "4. 역할",
+        heading: "2. 디렉터리 역할 (요약)",
+        bullets: [
+          "src/app: 페이지·API 라우트",
+          "src/components: UI (home / admin / cms)",
+          "src/lib: 인증·메뉴·i18n·동기화·유틸",
+          "src/models: Mongoose 스키마",
+          "src/middleware.ts: /admin 경로 가드",
+          "public/: 정적 파일, 매뉴얼 PDF(/manual/pdf)",
+        ],
+      },
+      {
+        heading: "3. 공개 영역 vs 관리 영역",
+        bullets: [
+          "공개: /, /about, /facilities, /guide, /status, /location, /sitemap, 로케일 경로",
+          "관리: /admin/* (로그인 필요). CMS는 /admin/cms?slug=...",
+          "시스템관리: /admin/system/* (설명서·기술문서·방문통계)",
+        ],
+      },
+      {
+        heading: "4. 역할(Role) 매트릭스",
         bullets: [
           "admin / staff: 홈페이지관리 · 업무관리",
-          "basic / ceo / supervisor: 홈페이지관리 · 업무관리 · 경영관리 · 시스템관리",
-          "로그인 시 ensure*Seed로 계정·비밀번호가 환경값과 동기화됩니다.",
+          "ceo / basic / supervisor: 홈페이지관리 · 업무관리 · 경영관리 · 시스템관리",
+          "basic: 공개 헤더의 「24시간 상담」 CTA는 숨김 처리",
+          "계정 시드: 로그인 시 ensureAdminSeed / ensureCeoSeed / ensureBasicSeed / ensureSupervisorSeed",
+        ],
+      },
+      {
+        heading: "5. 요청 흐름 예시",
+        paragraphs: [
+          "상담 신청: 공개 폼 → POST /api/consultations → consultations 컬렉션 → 관리자 리스트에서 PATCH/DELETE.",
+          "시설 카드: CMS 저장 → PUT /api/facilities → StaticBundle(key=facilities) → 공개 getFacilitiesForLocale.",
+          "갤러리 업로드: 브라우저(선택적 압축) → POST /api/gallery/upload → sharp 보정 → GalleryAsset → /api/gallery/media/[id].",
+        ],
+      },
+      {
+        heading: "6. i18n · 캐시",
+        paragraphs: [
+          "사전(dictionaries) + DB 번역 필드 + TranslationCache. 로케일은 쿠키/경로 헬퍼(getLocale)로 결정됩니다. CMS 저장 시 번역 API 호출로 지연이 발생할 수 있습니다.",
         ],
       },
     ],
@@ -224,44 +401,95 @@ export const SYSTEM_MANUAL_DOCS: SystemManualDoc[] = [
   {
     slug: "technical",
     title: "테크니컬 매뉴얼",
-    lead: "개발·운영 시 참고하는 기술 매뉴얼입니다.",
+    lead:
+      "설치·환경변수·인증·미들웨어·주요 API·운영 시 주의사항을 개발·운영자 기준으로 정리합니다.",
     imageSrc: "/manual/technical.svg",
     pdfFile: "technical-manual.pdf",
     category: "tech",
     sections: [
       {
-        heading: "1. 환경 변수(요약)",
+        heading: "1. 로컬 실행",
         bullets: [
-          "AUTH_SECRET: 세션 JWT 서명",
-          "MONGODB_URI: DB 연결",
+          "Node 20.x 권장",
+          "npm install",
+          ".env.local에 AUTH_SECRET, MONGODB_URI, ADMIN_PASSWORD 등 설정",
+          "npm run seed (선택) → npm run dev",
+          "프로덕션: npm run build && npm start",
+        ],
+      },
+      {
+        heading: "2. 환경 변수 (핵심)",
+        bullets: [
+          "AUTH_SECRET: JWT 서명 (필수)",
+          "MONGODB_URI: MongoDB 연결 문자열",
           "ADMIN_USERNAME / ADMIN_PASSWORD",
-          "CEO_USERNAME / CEO_PASSWORD",
+          "CEO_USERNAME / CEO_PASSWORD (기본 ceo / mygroup 패턴 가능)",
           "BASIC_USERNAME / BASIC_PASSWORD (기본 basic / haesoo.4949!)",
           "SUPERVISOR_USERNAME / SUPERVISOR_PASSWORD",
+          "SMS·외부 동기화 관련 키(사용 시): Solapi 등",
+        ],
+        paragraphs: [
+          "비밀번호 시드는 로그인 시 환경값으로 해시가 갱신될 수 있습니다. 운영에서 비밀번호를 바꾸려면 환경변수와 시드 로직을 함께 관리하세요.",
         ],
       },
       {
-        heading: "2. 시드",
-        paragraphs: [
-          "npm run seed 또는 로그인 시 ensureAdminSeed / ensureCeoSeed / ensureBasicSeed / ensureSupervisorSeed가 계정을 맞춥니다.",
+        heading: "3. 인증 · 세션",
+        bullets: [
+          "POST /api/auth/login → authenticateAdmin → setSessionCookie",
+          "쿠키: ihfc_session, httpOnly, SameSite=lax, 7일",
+          "GET /api/auth/me → 헤더 메뉴 노출 판단",
+          "POST /api/auth/logout → 쿠키 삭제",
+          "requireAdmin / requireCeo: API 권한 체크",
         ],
       },
       {
-        heading: "3. 미들웨어",
+        heading: "4. 미들웨어 규칙",
         paragraphs: [
-          "src/middleware.ts에서 /admin 경로를 보호합니다. 경영 경로(rooms, room-status, settlements)와 시스템 경로(/admin/system)는 역할에 따라 접근이 제한됩니다. /admin/visits는 /admin/system/visits로 리다이렉트됩니다.",
+          "src/middleware.ts는 /admin/* (login 제외)에 세션을 요구합니다.",
+        ],
+        bullets: [
+          "경영 경로: /admin/rooms, /admin/room-status, /admin/settlements → canAccessMgmt",
+          "시스템 경로: /admin/system/* → canAccessSystem",
+          "admin/staff가 경영·시스템 URL로 직접 접근하면 CMS 홈으로 리다이렉트",
+          "/admin/visits → /admin/system/visits 리다이렉트",
         ],
       },
       {
-        heading: "4. CMS·번역",
-        paragraphs: [
-          "페이지·시설 번들 저장 시 번역 파이프라인이 동작할 수 있습니다. maxDuration이 긴 API가 있으므로 타임아웃 환경에 유의하세요.",
+        heading: "5. 주요 API 그룹",
+        bullets: [
+          "/api/pages, /api/facilities, /api/guide-steps, /api/settings — CMS·설정",
+          "/api/gallery, /api/gallery/upload, /api/gallery/media/[id] — 이미지",
+          "/api/consultations — 상담",
+          "/api/rooms*, /api/settlements* — 경영·동기화",
+          "/api/visits, /api/visits/summary — 방문 로그·통계",
+          "/api/locale* — 언어",
         ],
       },
       {
-        heading: "5. 갤러리 업로드",
-        paragraphs: [
-          "이미지는 MongoDB GalleryAsset에 저장됩니다. 5MB 초과 시 sharp로 축소하며, 클라이언트에서도 사전 압축할 수 있습니다.",
+        heading: "6. 이미지 · PDF 운영",
+        bullets: [
+          "갤러리: sharp로 5MB 이하 맞춤, 클라이언트 사전 압축 가능",
+          "시스템 설명서 PDF: public/manual/pdf/*.pdf",
+          "재생성: npx tsx scripts/generate-system-manuals.ts (한국어 폰트 자동 다운로드)",
+        ],
+      },
+      {
+        heading: "7. 배포 · 장애 대응",
+        bullets: [
+          "빌드 실패: TypeScript/ESLint, env 누락 확인",
+          "로그인 실패: AUTH_SECRET·DB·시드 계정 확인, 쿠키 Secure(프로덕션)",
+          "이미지 미표시: GalleryAsset id URL, 미들웨어/캐시",
+          "번역 지연: facilities PUT maxDuration, 외부 번역 API 한도",
+          "모바일 스크롤/헤더: public.css overflow·z-index·rd-scroll-lock",
+        ],
+      },
+      {
+        heading: "8. 보안 권장",
+        bullets: [
+          "관리 비밀번호를 저장소·채팅에 남기지 말 것",
+          "운영 AUTH_SECRET 주기적 교체 검토",
+          "CEO/basic/supervisor 계정 최소화·감사",
+          "정산·개인정보 화면 캡처 공유 금지 정책",
         ],
       },
     ],
@@ -269,46 +497,73 @@ export const SYSTEM_MANUAL_DOCS: SystemManualDoc[] = [
   {
     slug: "mongodb",
     title: "몽고디비 콜렉션의 구조",
-    lead: "주요 컬렉션과 용도를 정리합니다.",
+    lead:
+      "Mongoose 모델 기준으로 주요 컬렉션의 용도·관계·운영 시 주의점을 정리합니다.",
     imageSrc: "/manual/mongodb.svg",
     pdfFile: "mongodb-collections.pdf",
     category: "tech",
     sections: [
       {
-        heading: "1. 계정·설정",
-        bullets: [
-          "users: 관리 계정(role, passwordHash 등)",
-          "sitesettings: 상호·전화·공지·SNS·지도 이미지 등",
+        heading: "1. 개요",
+        paragraphs: [
+          "스키마 정의는 src/models/*.ts 에 있습니다. 컬렉션 이름은 Mongoose 기본 규칙(복수형 등)을 따르며, 배포 DB에서 실제 이름을 확인하세요.",
+          "아래는 논리 모델명 기준입니다.",
         ],
       },
       {
-        heading: "2. 콘텐츠",
+        heading: "2. 계정 · 설정",
         bullets: [
-          "pagecontents: 페이지별 제목·본문·비주얼",
-          "staticbundles: facilities / guide_steps 번들",
-          "galleries / galleryassets: 갤러리 메타·바이너리",
-          "popups: 팝업",
+          "User: username, passwordHash, name, role(admin|staff|ceo|basic|supervisor), active",
+          "SiteSettings: siteName, phone, notice, address, SNS URL, hero/about/map 이미지 등",
         ],
       },
       {
-        heading: "3. 운영 데이터",
+        heading: "3. 콘텐츠 · CMS",
         bullets: [
-          "consultations: 상담 신청",
-          "funeralleaders: 상조팀장",
-          "rooms / memorials: 빈소·추모 관련",
-          "settlements: 정산",
-          "visitlogs: 방문 통계",
-          "smslogs: 문자 이력",
+          "PageContent: 페이지 key별 title/subtitle/body, 시각 스타일·slotStyles",
+          "StaticBundle: key=facilities | guide_steps, items[], sourceHash, customized",
+          "Popup: 팝업 제목·이미지·기간·노출",
+          "Gallery: 갤러리 항목 메타(title, imageUrl, category, sortOrder, active)",
+          "GalleryAsset: mimeType, originalName, size, data(Binary) — /api/gallery/media/[id]",
+          "TranslationCache: 번역 결과 캐시",
         ],
       },
       {
-        heading: "4. 기타",
+        heading: "4. 빈소 · 추모",
         bullets: [
-          "translationcaches: 번역 캐시",
-          "thankyous: 감사 메시지 등",
+          "Room: 빈소 현황/일정 관련 필드 (고인, 발인, 사진 URL, 가족 텍스트 등)",
+          "Memorial: 추모글 등",
+          "ThankYou: 감사 메시지 등 부가 콘텐츠",
         ],
         paragraphs: [
-          "스키마는 src/models/*.ts를 기준으로 하며, 운영 중 필드가 확장될 수 있습니다.",
+          "외부 FUNEIN 동기화 시 Room 데이터가 갱신될 수 있습니다. 수동 수정과 동기화 충돌에 주의하세요.",
+        ],
+      },
+      {
+        heading: "5. 업무 · 경영",
+        bullets: [
+          "Consultation: name, phone, status(new|contacted|closed), memo, adminNote, privacyAgreed",
+          "FuneralLeader: 상조팀장 명단",
+          "SmsLog: 문자 발송 이력, consultationIds 참조 가능",
+          "Settlement: 정산 금액·결제·빈소·기간 등",
+          "VisitLog: 방문 UV/PV 집계용 로그",
+        ],
+      },
+      {
+        heading: "6. 관계 · 삭제 시 주의",
+        bullets: [
+          "Gallery 항목의 imageUrl이 GalleryAsset을 가리키면, 다른 Page/Popup/Facility가 같은 URL을 쓰는지 확인 후 삭제",
+          "Consultation 삭제 시 SMS 로그의 참조 id는 남을 수 있음",
+          "StaticBundle customized=true 이면 코드 상수 FACILITIES로 덮어쓰지 않도록 설계됨",
+          "User 비활성(active=false)으로 접근 차단 권장 (물리 삭제보다 안전)",
+        ],
+      },
+      {
+        heading: "7. 백업 · 점검 권장",
+        bullets: [
+          "정기적으로 users / sitesettings / staticbundles / pagecontents / galleryassets 백업",
+          "디스크·DB 용량: galleryassets.data 증가 모니터링",
+          "인덱스: username unique, 빈소·정산 조회 필드 확인",
         ],
       },
     ],
