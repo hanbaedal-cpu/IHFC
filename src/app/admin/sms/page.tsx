@@ -14,6 +14,7 @@ import {
   MMS_IMAGE_TARGET_BYTES,
   compressMmsJpegFile,
 } from "@/lib/mms-image-compress-client";
+import { SmsPhonePreview } from "@/components/admin/SmsPhonePreview";
 
 type Leader = {
   _id: string;
@@ -214,127 +215,138 @@ export default function LeaderListPage() {
         기록됩니다.
       </p>
 
-      <div className="panel">
-        <div className="inline-actions" role="group" aria-label="발송 방식">
-          <button
-            type="button"
-            className={`btn ${kind === "SMS" ? "btn-primary" : "btn-ghost"}`}
-            aria-pressed={kind === "SMS"}
-            onClick={() => setKind("SMS")}
-          >
-            SMS (90바이트)
-          </button>
-          <button
-            type="button"
-            className={`btn ${kind === "MMS" ? "btn-primary" : "btn-ghost"}`}
-            aria-pressed={kind === "MMS"}
-            onClick={() => setKind("MMS")}
-          >
-            MMS (2,000바이트 · 이미지)
-          </button>
-        </div>
-
-        {kind === "MMS" && (
-          <div className="field" style={{ marginTop: "0.8rem" }}>
-            <label>제목 (선택, 최대 {MMS_SUBJECT_MAX_BYTES}바이트)</label>
-            <input
-              value={subject}
-              onChange={(e) => setSubject(e.target.value)}
-              style={subjectOver ? { borderColor: "#c0392b" } : undefined}
-            />
-            <small style={{ color: subjectOver ? "#c0392b" : "var(--muted)" }}>
-              {subjectBytes} / {MMS_SUBJECT_MAX_BYTES} 바이트
-            </small>
-          </div>
-        )}
-
-        <div className="field" style={{ marginTop: "0.8rem" }}>
-          <label>메시지 내용</label>
-          <textarea
-            rows={kind === "SMS" ? 3 : 8}
-            value={text}
-            onChange={(e) => setText(e.target.value)}
-            style={overLimit ? { borderColor: "#c0392b" } : undefined}
-          />
-          <small style={{ color: overLimit ? "#c0392b" : "var(--muted)" }}>
-            {bytes} / {maxBytes} 바이트
-            {kind === "SMS"
-              ? " (한글 45자 · 영어 90자)"
-              : " (한글 1,000자 · 영어 2,000자)"}
-            {overLimit && " — 글자 수를 줄여 주세요."}
-          </small>
-        </div>
-
-        {kind === "MMS" && (
-          <div className="field">
-            <label>이미지 첨부 (JPG · 선택 · 200KB 초과 시 자동 압축)</label>
-            <input
-              ref={fileRef}
-              type="file"
-              accept="image/jpeg"
-              hidden
-              onChange={(e) => pickImage(e.target.files?.[0])}
-            />
-            <div className="inline-actions">
+      <div className="panel sms-compose-panel">
+        <div className="sms-compose">
+          <div className="sms-compose-form">
+            <div className="inline-actions" role="group" aria-label="발송 방식">
               <button
                 type="button"
-                className="btn btn-ghost"
-                onClick={() => fileRef.current?.click()}
+                className={`btn ${kind === "SMS" ? "btn-primary" : "btn-ghost"}`}
+                aria-pressed={kind === "SMS"}
+                onClick={() => {
+                  setKind("SMS");
+                  setImage(null);
+                  setSubject("");
+                }}
               >
-                이미지 선택
+                SMS (90바이트)
               </button>
-              {image && (
-                <button
-                  type="button"
-                  className="btn btn-ghost"
-                  onClick={() => setImage(null)}
-                >
-                  이미지 제거
-                </button>
-              )}
+              <button
+                type="button"
+                className={`btn ${kind === "MMS" ? "btn-primary" : "btn-ghost"}`}
+                aria-pressed={kind === "MMS"}
+                onClick={() => setKind("MMS")}
+              >
+                MMS (2,000바이트 · 이미지)
+              </button>
             </div>
-            {image && preview && (
-              <div style={{ marginTop: "0.5rem" }}>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={preview}
-                  alt="MMS 첨부 미리보기"
-                  style={{ maxWidth: 220, maxHeight: 220, borderRadius: 8 }}
+
+            {kind === "MMS" && (
+              <div className="field" style={{ marginTop: "0.8rem" }}>
+                <label>제목 (선택, 최대 {MMS_SUBJECT_MAX_BYTES}바이트)</label>
+                <input
+                  value={subject}
+                  onChange={(e) => setSubject(e.target.value)}
+                  style={subjectOver ? { borderColor: "#c0392b" } : undefined}
                 />
-                <div>
-                  <small style={{ color: "var(--muted)" }}>
-                    {image.name} · {Math.ceil(image.size / 1024)}KB
-                  </small>
-                </div>
+                <small style={{ color: subjectOver ? "#c0392b" : "var(--muted)" }}>
+                  {subjectBytes} / {MMS_SUBJECT_MAX_BYTES} 바이트
+                </small>
               </div>
             )}
-            {!image && (
-              <small style={{ color: "var(--muted)" }}>
-                이미지를 첨부하지 않으면 텍스트만 장문(LMS)으로 발송됩니다.
+
+            <div className="field" style={{ marginTop: "0.8rem" }}>
+              <label>메시지 내용</label>
+              <textarea
+                rows={kind === "SMS" ? 4 : 8}
+                value={text}
+                onChange={(e) => setText(e.target.value)}
+                style={overLimit ? { borderColor: "#c0392b" } : undefined}
+              />
+              <small style={{ color: overLimit ? "#c0392b" : "var(--muted)" }}>
+                {bytes} / {maxBytes} 바이트
+                {kind === "SMS"
+                  ? " (한글 45자 · 영어 90자)"
+                  : " (한글 1,000자 · 영어 2,000자)"}
+                {overLimit && " — 글자 수를 줄여 주세요."}
               </small>
+            </div>
+
+            {kind === "MMS" && (
+              <div className="field">
+                <label>이미지 첨부 (JPG · 선택 · 200KB 초과 시 자동 압축)</label>
+                <input
+                  ref={fileRef}
+                  type="file"
+                  accept="image/jpeg"
+                  hidden
+                  onChange={(e) => pickImage(e.target.files?.[0])}
+                />
+                <div className="inline-actions">
+                  <button
+                    type="button"
+                    className="btn btn-ghost"
+                    onClick={() => fileRef.current?.click()}
+                  >
+                    이미지 선택
+                  </button>
+                  {image && (
+                    <button
+                      type="button"
+                      className="btn btn-ghost"
+                      onClick={() => setImage(null)}
+                    >
+                      이미지 제거
+                    </button>
+                  )}
+                </div>
+                {image ? (
+                  <small style={{ color: "var(--muted)" }}>
+                    {image.name} · {Math.ceil(image.size / 1024)}KB · 우측 미리보기에
+                    반영됩니다
+                  </small>
+                ) : (
+                  <small style={{ color: "var(--muted)" }}>
+                    이미지를 첨부하지 않으면 텍스트만 장문(LMS)으로 발송됩니다.
+                  </small>
+                )}
+              </div>
             )}
+
+            {message && (
+              <div className={`msg ${error ? "err" : "ok"}`}>{message}</div>
+            )}
+
+            <div className="inline-actions">
+              <button
+                className="btn btn-primary"
+                type="button"
+                disabled={sending || !selected.length || !canCompose}
+                onClick={() => send("selected")}
+              >
+                {sending ? "발송 중…" : `선택 발송 (${selected.length}명)`}
+              </button>
+              <button
+                className="btn btn-ghost"
+                type="button"
+                disabled={sending || !activeIds.length || !canCompose}
+                onClick={() => send("all")}
+              >
+                전체 발송 ({activeIds.length}명)
+              </button>
+            </div>
           </div>
-        )}
 
-        {message && <div className={`msg ${error ? "err" : "ok"}`}>{message}</div>}
-
-        <div className="inline-actions">
-          <button
-            className="btn btn-primary"
-            type="button"
-            disabled={sending || !selected.length || !canCompose}
-            onClick={() => send("selected")}
-          >
-            {sending ? "발송 중…" : `선택 발송 (${selected.length}명)`}
-          </button>
-          <button
-            className="btn btn-ghost"
-            type="button"
-            disabled={sending || !activeIds.length || !canCompose}
-            onClick={() => send("all")}
-          >
-            전체 발송 ({activeIds.length}명)
-          </button>
+          <SmsPhonePreview
+            kind={kind}
+            subject={subject}
+            text={text}
+            imageUrl={kind === "MMS" ? preview : ""}
+            overLimit={overLimit}
+            subjectOver={subjectOver}
+            bytes={bytes}
+            maxBytes={maxBytes}
+          />
         </div>
       </div>
 

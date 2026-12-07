@@ -340,6 +340,7 @@ export const SYSTEM_MANUAL_DOCS: SystemManualDoc[] = [
         ],
         bullets: [
           "발송 전 수신자 선택·번호·문구를 반드시 재확인",
+          "우측 휴대폰 미리보기로 SMS/MMS(이미지·제목·본문) 수신 형태 확인",
           "SMS: 한글 약 45자 / 영문 90자 한도",
           "MMS: 본문·제목 바이트 한도, JPG 첨부(200KB 초과 시 자동 압축→약 199KB)",
           "발송 이력은 SmsLog 등으로 남을 수 있음",
