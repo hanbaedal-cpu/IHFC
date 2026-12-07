@@ -36,6 +36,11 @@ export type SmsSendInput = {
   leaderIds?: string[];
   /** 광고 표기용 업체명·연락처 */
   brand?: Partial<AdBrandInfo> | null;
+  /**
+   * advertising(기본): (광고) 표기·야간 차단
+   * plain: 동의 요청 등 — 본문 그대로, 야간 차단 없음
+   */
+  messageMode?: "advertising" | "plain";
   /** 테스트 등에서 야간 차단 생략 (기본 false) */
   allowQuietHours?: boolean;
 };
@@ -100,6 +105,7 @@ export async function sendSms({
   consultationIds = [],
   leaderIds = [],
   brand = null,
+  messageMode = "advertising",
   allowQuietHours = false,
 }: SmsSendInput) {
   const uniqueRecipients = Array.from(
@@ -109,9 +115,13 @@ export async function sendSms({
   if (!uniqueRecipients.length) {
     throw new Error("유효한 수신번호가 없습니다.");
   }
-  if (!allowQuietHours) assertAdSendAllowed();
 
-  const composed = composeAdvertisingMessage({ kind, text, subject, brand });
+  const plain = messageMode === "plain";
+  if (!plain && !allowQuietHours) assertAdSendAllowed();
+
+  const composed = plain
+    ? { text: text.trim(), subject: (subject || "").trim() }
+    : composeAdvertisingMessage({ kind, text, subject, brand });
   validateSmsInput({
     kind,
     text: composed.text,
@@ -189,6 +199,99 @@ export async function sendSms({
     status,
     successCount,
     total: uniqueRecipients.length,
+    logId: String(log._id),
+    providerMessage,
+  };
+}
+
+/** 수신자마다 본문이 다른 안내 문자(동의 요청 링크 등) — (광고) 미적용 */
+export async function sendPersonalizedPlainSms(input: {
+  messages: { to: string; text: string; leaderId?: string }[];
+  sentBy: string;
+  kind?: SmsKind;
+  subject?: string;
+}) {
+  const kind = input.kind ?? "MMS";
+  const subject = (input.subject || "").trim();
+  const sender = process.env.SOLAPI_SENDER || "0325000444";
+  const apiKey = process.env.SOLAPI_API_KEY;
+  const apiSecret = process.env.SOLAPI_API_SECRET;
+  const mockMode = !apiKey || !apiSecret;
+
+  const prepared = input.messages
+    .map((m) => ({
+      to: normalizePhone(m.to),
+      text: m.text.trim(),
+      leaderId: m.leaderId,
+    }))
+    .filter((m) => m.to.length >= 10 && m.text);
+
+  if (!prepared.length) {
+    throw new Error("유효한 수신번호가 없습니다.");
+  }
+
+  for (const m of prepared) {
+    validateSmsInput({ kind, text: m.text, subject, image: null });
+  }
+
+  let status: "sent" | "failed" | "mocked" = "mocked";
+  let providerMessage = "모의 발송(SOLAPI 키 미설정)";
+  let successCount = 0;
+  let sendError: unknown = null;
+
+  if (!mockMode) {
+    try {
+      const service = new SolapiMessageService(apiKey!, apiSecret!);
+      const type = kind === "SMS" ? "SMS" : "LMS";
+      const res = await service.send(
+        prepared.map((m) => ({
+          to: m.to,
+          from: sender,
+          text: m.text,
+          type,
+          ...(type !== "SMS" && subject ? { subject } : {}),
+        }))
+      );
+      const failed = res.failedMessageList?.length ?? 0;
+      successCount = Math.max(0, prepared.length - failed);
+      status = successCount === 0 ? "failed" : "sent";
+      providerMessage =
+        failed > 0
+          ? `Solapi 발송 접수 ${successCount}건 / 실패 ${failed}건`
+          : `Solapi ${type} 발송 완료`;
+    } catch (error) {
+      status = "failed";
+      providerMessage = error instanceof Error ? error.message : "발송 실패";
+      sendError = error;
+    }
+  } else {
+    successCount = prepared.length;
+  }
+
+  await connectDB();
+  const log = await SmsLog.create({
+    recipients: prepared.map((m) => m.to),
+    text: prepared[0]?.text || "",
+    sentBy: input.sentBy,
+    leaderIds: prepared.map((m) => m.leaderId).filter(Boolean),
+    kind,
+    subject,
+    hasImage: false,
+    status,
+    providerMessage,
+    successCount,
+  });
+
+  if (sendError) {
+    throw sendError instanceof Error ? sendError : new Error(providerMessage);
+  }
+
+  return {
+    mockMode,
+    status,
+    successCount,
+    total: prepared.length,
+    failCount: Math.max(0, prepared.length - successCount),
     logId: String(log._id),
     providerMessage,
   };

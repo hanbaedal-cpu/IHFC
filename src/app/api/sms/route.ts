@@ -62,7 +62,7 @@ export async function POST(request: Request) {
     }
 
     await connectDB();
-    const [leaders, settings] = await Promise.all([
+    const [candidates, settings] = await Promise.all([
       FuneralLeader.find(
         body.target === "all"
           ? { active: true }
@@ -70,11 +70,27 @@ export async function POST(request: Request) {
       ).lean(),
       getSiteSettings(),
     ]);
-    if (!leaders.length) {
+    if (!candidates.length) {
       return jsonError(
         body.target === "all"
           ? "발송할 상조팀장이 없습니다. 먼저 상조팀장을 등록해 주세요."
           : "발송할 상조팀장을 선택해 주세요.",
+        400
+      );
+    }
+
+    // 광고성 문자: 동의 + 수신차단 아님
+    const leaders = candidates.filter(
+      (l) => l.adConsent === true && !l.smsBlocked
+    );
+    const skippedNoConsent = candidates.filter(
+      (l) => l.adConsent !== true && !l.smsBlocked
+    ).length;
+    const skippedBlocked = candidates.filter((l) => !!l.smsBlocked).length;
+    const skipped = candidates.length - leaders.length;
+    if (!leaders.length) {
+      return jsonError(
+        "발송 가능한 대상이 없습니다. 「동의 요청 발송」으로 동의를 받고, 「문자 수신 현황」에서 수신차단을 확인해 주세요.",
         400
       );
     }
@@ -92,6 +108,21 @@ export async function POST(request: Request) {
         phone: settings.phone,
       },
     });
+
+    if (skipped > 0) {
+      const parts: string[] = [];
+      if (skippedNoConsent > 0) parts.push(`미동의 ${skippedNoConsent}명`);
+      if (skippedBlocked > 0) parts.push(`수신차단 ${skippedBlocked}명`);
+      return Response.json({
+        ok: true,
+        result: {
+          ...result,
+          skippedNoConsent,
+          skippedBlocked,
+          providerMessage: `${result.providerMessage} (${parts.join(", ")} 제외)`,
+        },
+      });
+    }
 
     return Response.json({ ok: true, result });
   } catch (error) {

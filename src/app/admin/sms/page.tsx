@@ -283,8 +283,10 @@ export default function LeaderListPage() {
       <h1>SMS, MMS 발송</h1>
       <p style={{ color: "var(--muted)" }}>
         광고성 문자로 발송됩니다. 발송 시 {adPrefix(brand)} 접두와 연락처·
-        {AD_OPT_OUT_LINE}이 자동 포함됩니다. 솔라피 키가 없으면 모의 발송으로
-        기록됩니다.
+        {AD_OPT_OUT_LINE}이 자동 포함됩니다.{" "}
+        <strong>광고 수신에 동의했고 수신차단이 아닌 대상만</strong> 발송됩니다.
+        동의 요청은 「동의 요청 발송」, 현황·차단은 「문자 수신 현황」에서
+        확인하세요. 솔라피 키가 없으면 모의 발송으로 기록됩니다.
       </p>
 
       <div className="panel">
