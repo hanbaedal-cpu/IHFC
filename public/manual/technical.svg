@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="360" viewBox="0 0 480 360">
+  <rect width="480" height="360" fill="#1a2a24"/>
+  <text x="48" y="80" fill="#9fdfb5" font-family="monospace" font-size="14">npm run build</text>
+  <text x="48" y="110" fill="#e8f4ec" font-family="monospace" font-size="14">next start</text>
+  <text x="48" y="150" fill="#9fdfb5" font-family="monospace" font-size="14">AUTH_SECRET · MONGODB_URI</text>
+  <text x="48" y="200" fill="#b8956a" font-family="monospace" font-size="13">Render deploy</text>
+</svg>

@@ -4,6 +4,7 @@ import {
 } from "@/lib/site-menu";
 import { WORK_MANAGE_LINKS } from "@/lib/work-menu";
 import { MGMT_MANAGE_LINKS } from "@/lib/mgmt-menu";
+import { SYSTEM_HOME_HREF, SYSTEM_MENU_SECTIONS } from "@/lib/system-menu";
 import { cmsAdminHref } from "@/lib/cms-slug";
 import { t } from "@/lib/i18n/dictionaries";
 import type { Locale } from "@/lib/i18n/types";
@@ -36,8 +37,10 @@ function pageLabel(locale: Locale, key: string, fallback: string) {
 export function buildPublicSitemapSections(opts?: {
   locale?: Locale;
   includeStaff?: boolean;
-  /** 경영관리 섹션 — ceo만 */
+  /** 경영관리 섹션 — ceo · supervisor */
   includeMgmt?: boolean;
+  /** 시스템관리 — basic · ceo · supervisor */
+  includeSystem?: boolean;
 }): PublicSitemapSection[] {
   const locale = opts?.locale ?? "ko";
 
@@ -58,41 +61,44 @@ export function buildPublicSitemapSections(opts?: {
     ],
   };
 
-  if (!opts?.includeStaff) return [homepage];
+  if (!opts?.includeStaff && !opts?.includeSystem) return [homepage];
 
-  const sections: PublicSitemapSection[] = [
-    homepage,
-    {
-      key: "site",
-      title: t(locale, "sitemap.section.menus"),
-      columns: [
-        {
-          key: "cms",
-          title: t(locale, "sitemap.section.menus"),
-          href: cmsAdminHref("home"),
-          children: buildSiteManageLinks().map((item) => ({
-            href: item.href,
-            label: item.label,
-          })),
-        },
-      ],
-    },
-    {
-      key: "work",
-      title: t(locale, "sitemap.section.service"),
-      columns: [
-        {
-          key: "work",
-          title: t(locale, "sitemap.section.service"),
-          href: WORK_MANAGE_LINKS[0]?.href || "/admin/consultations",
-          children: WORK_MANAGE_LINKS.map((item) => ({
-            href: item.href,
-            label: item.label,
-          })),
-        },
-      ],
-    },
-  ];
+  const sections: PublicSitemapSection[] = [homepage];
+
+  if (opts?.includeStaff) {
+    sections.push(
+      {
+        key: "site",
+        title: t(locale, "sitemap.section.menus"),
+        columns: [
+          {
+            key: "cms",
+            title: t(locale, "sitemap.section.menus"),
+            href: cmsAdminHref("home"),
+            children: buildSiteManageLinks().map((item) => ({
+              href: item.href,
+              label: item.label,
+            })),
+          },
+        ],
+      },
+      {
+        key: "work",
+        title: t(locale, "sitemap.section.service"),
+        columns: [
+          {
+            key: "work",
+            title: t(locale, "sitemap.section.service"),
+            href: WORK_MANAGE_LINKS[0]?.href || "/admin/consultations",
+            children: WORK_MANAGE_LINKS.map((item) => ({
+              href: item.href,
+              label: item.label,
+            })),
+          },
+        ],
+      }
+    );
+  }
 
   if (opts?.includeMgmt) {
     sections.push({
@@ -107,6 +113,22 @@ export function buildPublicSitemapSections(opts?: {
             href: item.href,
             label: item.label,
           })),
+        },
+      ],
+    });
+  }
+
+  if (opts?.includeSystem) {
+    const children = SYSTEM_MENU_SECTIONS.flatMap((section) => section.links);
+    sections.push({
+      key: "system",
+      title: t(locale, "sitemap.section.system"),
+      columns: [
+        {
+          key: "system",
+          title: t(locale, "sitemap.section.system"),
+          href: SYSTEM_HOME_HREF,
+          children,
         },
       ],
     });

@@ -2,7 +2,9 @@ import { z } from "zod";
 import {
   authenticateAdmin,
   ensureAdminSeed,
+  ensureBasicSeed,
   ensureCeoSeed,
+  ensureSupervisorSeed,
   setSessionCookie,
 } from "@/lib/auth";
 import { jsonError } from "@/lib/utils";
@@ -17,6 +19,8 @@ export async function POST(request: Request) {
     const body = schema.parse(await request.json());
     await ensureAdminSeed();
     await ensureCeoSeed();
+    await ensureBasicSeed();
+    await ensureSupervisorSeed();
     const auth = await authenticateAdmin(body.username, body.password);
     if (!auth) {
       return jsonError("아이디 또는 비밀번호가 올바르지 않습니다.", 401);

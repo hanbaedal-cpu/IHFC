@@ -14,9 +14,15 @@ import type { Locale } from "@/lib/i18n/types";
 import { SiteManageMenuPanel } from "@/components/home/SiteManageMenuPanel";
 import { WorkManageMenuPanel } from "@/components/home/WorkManageMenuPanel";
 import { MgmtManageMenuPanel } from "@/components/home/MgmtManageMenuPanel";
+import { SystemManageMenuPanel } from "@/components/home/SystemManageMenuPanel";
+import {
+  canAccessMgmt,
+  canAccessSiteWork,
+  canAccessSystem,
+} from "@/lib/auth-roles";
 
 type NavItem = { href: string; label: string };
-type StaffMenu = "site" | "work" | "mgmt";
+type StaffMenu = "site" | "work" | "mgmt" | "system";
 
 function LoginIcon() {
   return (
@@ -73,6 +79,7 @@ export function SiteHeader({
     siteManage: string;
     workManage: string;
     mgmtManage: string;
+    systemManage: string;
     login: string;
     logout: string;
     menu: string;
@@ -85,7 +92,9 @@ export function SiteHeader({
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [staff, setStaff] = useState(false);
+  const [canSiteWork, setCanSiteWork] = useState(false);
   const [canMgmt, setCanMgmt] = useState(false);
+  const [canSystem, setCanSystem] = useState(false);
   /** 데스크톱 소메뉴: 한 번에 하나만 열림 */
   const [openMenu, setOpenMenu] = useState<StaffMenu | null>(null);
   const [mobileOpenMenu, setMobileOpenMenu] = useState<StaffMenu | null>(null);
@@ -94,6 +103,7 @@ export function SiteHeader({
   const siteManageOpen = openMenu === "site";
   const workManageOpen = openMenu === "work";
   const mgmtManageOpen = openMenu === "mgmt";
+  const systemManageOpen = openMenu === "system";
   const anyMenuOpen = openMenu !== null;
 
   function clearCloseTimer() {
@@ -121,19 +131,25 @@ export function SiteHeader({
       .then((r) => r.json())
       .then((data) => {
         const role = data?.session?.role;
-        setStaff(role === "admin" || role === "staff" || role === "ceo");
-        setCanMgmt(role === "ceo");
+        setCanSiteWork(canAccessSiteWork(role));
+        setCanMgmt(canAccessMgmt(role));
+        setCanSystem(canAccessSystem(role));
+        setStaff(canAccessSiteWork(role) || canAccessMgmt(role) || canAccessSystem(role));
       })
       .catch(() => {
         setStaff(false);
+        setCanSiteWork(false);
         setCanMgmt(false);
+        setCanSystem(false);
       });
   }, []);
 
   async function logout() {
     await fetch("/api/auth/logout", { method: "POST", credentials: "include" });
     setStaff(false);
+    setCanSiteWork(false);
     setCanMgmt(false);
+    setCanSystem(false);
     setOpen(false);
     setOpenMenu(null);
     setMobileOpenMenu(null);
@@ -189,55 +205,84 @@ export function SiteHeader({
       label: string;
       isOpen: boolean;
       panel: ReactNode;
-    }[] = [
-      {
-        menu: "site",
-        label: labels.siteManage,
-        isOpen: siteManageOpen,
-        panel: (
-          <SiteManageMenuPanel onNavigate={() => setOpenMenu(null)} />
-        ),
-      },
-      {
-        menu: "work",
-        label: labels.workManage,
-        isOpen: workManageOpen,
-        panel: (
-          <WorkManageMenuPanel onNavigate={() => setOpenMenu(null)} />
-        ),
-      },
-    ];
+    }[] = [];
+    if (canSiteWork) {
+      menus.push(
+        {
+          menu: "site",
+          label: labels.siteManage,
+          isOpen: siteManageOpen,
+          panel: (
+            <SiteManageMenuPanel onNavigate={() => setOpenMenu(null)} />
+          ),
+        },
+        {
+          menu: "work",
+          label: labels.workManage,
+          isOpen: workManageOpen,
+          panel: (
+            <WorkManageMenuPanel onNavigate={() => setOpenMenu(null)} />
+          ),
+        }
+      );
+    }
     if (canMgmt) {
       menus.push({
         menu: "mgmt",
         label: labels.mgmtManage,
         isOpen: mgmtManageOpen,
+        panel: <MgmtManageMenuPanel onNavigate={() => setOpenMenu(null)} />,
+      });
+    }
+    if (canSystem) {
+      menus.push({
+        menu: "system",
+        label: labels.systemManage,
+        isOpen: systemManageOpen,
         panel: (
-          <MgmtManageMenuPanel onNavigate={() => setOpenMenu(null)} />
+          <SystemManageMenuPanel onNavigate={() => setOpenMenu(null)} />
         ),
       });
     }
     return menus;
   }, [
     canMgmt,
+    canSiteWork,
+    canSystem,
     labels.mgmtManage,
     labels.siteManage,
+    labels.systemManage,
     labels.workManage,
     mgmtManageOpen,
     siteManageOpen,
+    systemManageOpen,
     workManageOpen,
   ]);
 
   const mobileStaffMenus = useMemo(() => {
-    const menus: { menu: StaffMenu; label: string }[] = [
-      { menu: "site", label: labels.siteManage },
-      { menu: "work", label: labels.workManage },
-    ];
+    const menus: { menu: StaffMenu; label: string }[] = [];
+    if (canSiteWork) {
+      menus.push(
+        { menu: "site", label: labels.siteManage },
+        { menu: "work", label: labels.workManage }
+      );
+    }
     if (canMgmt) {
       menus.push({ menu: "mgmt", label: labels.mgmtManage });
     }
+    if (canSystem) {
+      menus.push({ menu: "system", label: labels.systemManage });
+    }
     return menus;
-  }, [canMgmt, labels.mgmtManage, labels.siteManage, labels.workManage]);
+  }, [
+    canMgmt,
+    canSiteWork,
+    canSystem,
+    labels.mgmtManage,
+    labels.siteManage,
+    labels.systemManage,
+    labels.workManage,
+  ]);
 
   return (
     <header
@@ -424,8 +469,13 @@ export function SiteHeader({
                         className="rd-mobile-staff-panel"
                         onNavigate={closeAll}
                       />
-                    ) : (
+                    ) : menu === "mgmt" ? (
                       <MgmtManageMenuPanel
+                        className="rd-mobile-staff-panel"
+                        onNavigate={closeAll}
+                      />
+                    ) : (
+                      <SystemManageMenuPanel
                         className="rd-mobile-staff-panel"
                         onNavigate={closeAll}
                       />

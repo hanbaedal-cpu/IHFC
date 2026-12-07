@@ -23,7 +23,14 @@ function LoginForm() {
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "로그인 실패");
-      const next = searchParams.get("next") || "/admin/cms?slug=home";
+      const role = data.role as string | undefined;
+      const defaultNext =
+        role === "basic"
+          ? "/admin/system"
+          : role === "supervisor" || role === "ceo"
+            ? "/admin/cms?slug=home"
+            : "/admin/cms?slug=home";
+      const next = searchParams.get("next") || defaultNext;
       // 모바일 Safari 등에서 클라이언트 라우팅만으로는 세션 쿠키가 반영되지 않는 경우 방지
       window.location.assign(next);
       return;

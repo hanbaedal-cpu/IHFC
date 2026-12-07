@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="360" viewBox="0 0 480 360">
+  <rect width="480" height="360" fill="#f5f7fa"/>
+  <rect x="160" y="32" width="160" height="48" rx="8" fill="#1f4a3c"/>
+  <text x="240" y="62" text-anchor="middle" fill="#fff" font-family="sans-serif" font-size="13">Next.js App</text>
+  <line x1="240" y1="80" x2="240" y2="110" stroke="#4f5d56"/>
+  <rect x="80" y="110" width="120" height="48" rx="8" fill="#2f6fed"/>
+  <rect x="280" y="110" width="120" height="48" rx="8" fill="#2f6fed"/>
+  <text x="140" y="140" text-anchor="middle" fill="#fff" font-size="12" font-family="sans-serif">API</text>
+  <text x="340" y="140" text-anchor="middle" fill="#fff" font-size="12" font-family="sans-serif">Admin UI</text>
+  <line x1="140" y1="158" x2="140" y2="200" stroke="#4f5d56"/>
+  <line x1="340" y1="158" x2="340" y2="200" stroke="#4f5d56"/>
+  <rect x="160" y="200" width="160" height="56" rx="8" fill="#00684a"/>
+  <text x="240" y="234" text-anchor="middle" fill="#fff" font-size="12" font-family="sans-serif">MongoDB</text>
+</svg>

@@ -7,6 +7,11 @@ import { getLocale } from "@/lib/i18n/locale";
 import { loadSiteSettingsForLocale } from "@/lib/i18n/load-content";
 import { t } from "@/lib/i18n/dictionaries";
 import { getSession } from "@/lib/auth";
+import {
+  canAccessMgmt,
+  canAccessSiteWork,
+  canAccessSystem,
+} from "@/lib/auth-roles";
 
 export const dynamic = "force-dynamic";
 
@@ -17,16 +22,16 @@ export default async function SitemapPage() {
     loadSiteSettingsForLocale(locale),
     getSession().catch(() => null),
   ]);
-  const staff =
-    session?.role === "admin" ||
-    session?.role === "staff" ||
-    session?.role === "ceo";
-  const canMgmt = session?.role === "ceo";
+  const role = session?.role;
+  const includeStaff = canAccessSiteWork(role);
+  const includeMgmt = canAccessMgmt(role);
+  const includeSystem = canAccessSystem(role);
 
   const sections = buildPublicSitemapSections({
     locale,
-    includeStaff: !!staff,
-    includeMgmt: !!canMgmt,
+    includeStaff,
+    includeMgmt,
+    includeSystem,
   });
 
   return (

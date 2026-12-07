@@ -1,6 +1,12 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import { jwtVerify } from "jose";
+import {
+  canAccessMgmt,
+  canAccessSiteWork,
+  canAccessSystem,
+  isBasicRole,
+} from "@/lib/auth-roles";
 
 const COOKIE_NAME = "ihfc_session";
 
@@ -22,8 +28,9 @@ const MGMT_PATH_PREFIXES = [
   "/admin/rooms",
   "/admin/room-status",
   "/admin/settlements",
-  "/admin/visits",
 ];
+
+const SYSTEM_PATH_PREFIX = "/admin/system";
 
 function isMgmtPath(pathname: string) {
   return MGMT_PATH_PREFIXES.some(
@@ -31,19 +38,28 @@ function isMgmtPath(pathname: string) {
   );
 }
 
+function isSystemPath(pathname: string) {
+  return (
+    pathname === SYSTEM_PATH_PREFIX ||
+    pathname.startsWith(`${SYSTEM_PATH_PREFIX}/`)
+  );
+}
+
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
-  // TEMP: 이전에 잘못 캐시된 빈 이미지 응답(immutable)을 비우기 위한 임시 조치.
-  // 확인 후 제거 예정.
   if (pathname.startsWith("/admin") && pathname !== "/admin/login") {
     const session = await readSession(request);
-    const staffOk =
-      session &&
-      (session.role === "admin" ||
-        session.role === "staff" ||
-        session.role === "ceo");
-    if (!staffOk) {
+    const role = session?.role;
+
+    const adminOk =
+      role === "admin" ||
+      role === "staff" ||
+      role === "ceo" ||
+      role === "basic" ||
+      role === "supervisor";
+
+    if (!adminOk) {
       const url = request.nextUrl.clone();
       const nextPath = `${pathname}${request.nextUrl.search || ""}`;
       url.pathname = "/admin/login";
@@ -51,11 +67,49 @@ export async function middleware(request: NextRequest) {
       url.searchParams.set("next", nextPath);
       return NextResponse.redirect(url);
     }
-    // 경영관리 메뉴는 ceo만
-    if (isMgmtPath(pathname) && session?.role !== "ceo") {
+
+    if (isBasicRole(role)) {
+      if (pathname === "/admin") {
+        const url = request.nextUrl.clone();
+        url.pathname = SYSTEM_PATH_PREFIX;
+        url.search = "";
+        return NextResponse.redirect(url);
+      }
+      if (!isSystemPath(pathname)) {
+        const url = request.nextUrl.clone();
+        url.pathname = SYSTEM_PATH_PREFIX;
+        url.search = "";
+        return NextResponse.redirect(url);
+      }
+    }
+
+    if (role === "admin" || role === "staff") {
+      if (isSystemPath(pathname) || isMgmtPath(pathname)) {
+        const url = request.nextUrl.clone();
+        url.pathname = "/admin/cms";
+        url.search = "?slug=home";
+        return NextResponse.redirect(url);
+      }
+    }
+
+    if (isMgmtPath(pathname) && !canAccessMgmt(role)) {
       const url = request.nextUrl.clone();
-      url.pathname = "/admin";
-      url.search = "";
+      url.pathname = "/admin/cms";
+      url.search = "?slug=home";
+      return NextResponse.redirect(url);
+    }
+
+    if (isSystemPath(pathname) && !canAccessSystem(role)) {
+      const url = request.nextUrl.clone();
+      url.pathname = "/admin/cms";
+      url.search = "?slug=home";
+      return NextResponse.redirect(url);
+    }
+
+    if (pathname === "/admin/visits" || pathname.startsWith("/admin/visits/")) {
+      const url = request.nextUrl.clone();
+      url.pathname = "/admin/system/visits";
+      url.search = request.nextUrl.search;
       return NextResponse.redirect(url);
     }
   }

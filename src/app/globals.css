@@ -4071,3 +4071,134 @@ th {
     flex-direction: column;
   }
 }
+
+.admin-subgroup-title {
+  margin: 0.5rem 0 0.25rem;
+  padding-left: 0.75rem;
+  font-size: 0.68rem;
+  letter-spacing: 0.03em;
+  color: #8a9e94;
+  text-transform: uppercase;
+}
+
+.system-hub {
+  max-width: 52rem;
+}
+
+.system-hub h1 {
+  margin: 0 0 0.5rem;
+}
+
+.system-hub-section {
+  margin-top: 1.75rem;
+}
+
+.system-hub-section h2 {
+  margin: 0 0 0.75rem;
+  font-size: 1.05rem;
+  color: #3d5248;
+}
+
+.system-hub-links {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 0.35rem;
+}
+
+.system-hub-links a {
+  display: block;
+  padding: 0.5rem 0.75rem;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.65);
+  color: #2f4a3d;
+  text-decoration: none;
+  border: 1px solid rgba(63, 90, 76, 0.12);
+}
+
+.system-hub-links a:hover {
+  background: rgba(255, 255, 255, 0.95);
+  border-color: rgba(63, 90, 76, 0.22);
+}
+
+.system-doc {
+  max-width: 56rem;
+}
+
+.system-doc-head h1 {
+  margin: 0 0 0.5rem;
+}
+
+.system-doc-lead {
+  margin: 0 0 1.25rem;
+  color: #5f6f67;
+  line-height: 1.55;
+}
+
+.system-doc-layout {
+  display: grid;
+  grid-template-columns: minmax(200px, 320px) 1fr;
+  gap: 1.5rem 2rem;
+  align-items: start;
+}
+
+.system-doc-visual {
+  margin: 0;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid rgba(63, 90, 76, 0.15);
+  background: #f6f9f7;
+}
+
+.system-doc-visual img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.system-doc-body {
+  line-height: 1.6;
+  color: #2f3d36;
+}
+
+.system-doc-body ul,
+.system-doc-body ol {
+  padding-left: 1.25rem;
+}
+
+.system-doc-pre {
+  margin: 0.75rem 0;
+  padding: 0.85rem 1rem;
+  border-radius: 8px;
+  background: #1e2a24;
+  color: #e8f0ec;
+  font-size: 0.85rem;
+  overflow-x: auto;
+  white-space: pre-wrap;
+}
+
+.system-doc-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+  margin: 1rem 0;
+}
+
+.system-doc-table th,
+.system-doc-table td {
+  border: 1px solid rgba(63, 90, 76, 0.2);
+  padding: 0.5rem 0.65rem;
+  text-align: left;
+  vertical-align: top;
+}
+
+.system-doc-table th {
+  background: rgba(63, 90, 76, 0.08);
+}
+
+@media (max-width: 768px) {
+  .system-doc-layout {
+    grid-template-columns: 1fr;
+  }
+}

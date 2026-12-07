@@ -2,6 +2,11 @@ import bcrypt from "bcryptjs";
 import { SignJWT, jwtVerify } from "jose";
 import { cookies } from "next/headers";
 import { connectDB } from "@/lib/mongodb";
+import {
+  canAccessMgmt,
+  canAccessSystem,
+  isAdminAreaRole,
+} from "@/lib/auth-roles";
 import { User, type UserRole } from "@/models/User";
 
 const COOKIE_NAME = "ihfc_session";
@@ -65,12 +70,12 @@ export async function getSession(): Promise<SessionPayload | null> {
 }
 
 export function isStaffRole(role?: string) {
-  return role === "admin" || role === "staff" || role === "ceo";
+  return isAdminAreaRole(role);
 }
 
-/** 경영관리(빈소 일정·정산 등) 전용 */
+/** 경영관리 API·페이지 (ceo · supervisor) */
 export function isCeoRole(role?: string) {
-  return role === "ceo";
+  return canAccessMgmt(role);
 }
 
 export async function requireAdmin() {
@@ -81,7 +86,13 @@ export async function requireAdmin() {
 
 export async function requireCeo() {
   const session = await getSession();
-  if (!session || !isCeoRole(session.role)) return null;
+  if (!session || !canAccessMgmt(session.role)) return null;
+  return session;
+}
+
+export async function requireSystem() {
+  const session = await getSession();
+  if (!session || !canAccessSystem(session.role)) return null;
   return session;
 }
 
@@ -150,6 +161,56 @@ export async function ensureCeoSeed() {
   existing.active = true;
   existing.role = "ceo";
   if (!existing.name) existing.name = "경영관리자";
+  await existing.save();
+  return existing;
+}
+
+/** 시스템관리 전용 계정 (기본 basic, 비밀번호는 BASIC_PASSWORD 환경값과 동기화) */
+export async function ensureBasicSeed() {
+  await connectDB();
+  const username = process.env.BASIC_USERNAME || "basic";
+  const password = process.env.BASIC_PASSWORD || "haesoo.4949!";
+  const passwordHash = await hashPassword(password);
+  let existing = await User.findOne({ username });
+  if (!existing) {
+    existing = await User.create({
+      username,
+      passwordHash,
+      name: "시스템관리",
+      role: "basic",
+      active: true,
+    });
+    return existing;
+  }
+  existing.passwordHash = passwordHash;
+  existing.active = true;
+  existing.role = "basic";
+  if (!existing.name) existing.name = "시스템관리";
+  await existing.save();
+  return existing;
+}
+
+/** 전체 메뉴 접근 슈퍼바이저 (SUPERVISOR_PASSWORD 환경값과 동기화) */
+export async function ensureSupervisorSeed() {
+  await connectDB();
+  const username = process.env.SUPERVISOR_USERNAME || "supervisor";
+  const password = process.env.SUPERVISOR_PASSWORD || "supervisor.4949!";
+  const passwordHash = await hashPassword(password);
+  let existing = await User.findOne({ username });
+  if (!existing) {
+    existing = await User.create({
+      username,
+      passwordHash,
+      name: "슈퍼바이저",
+      role: "supervisor",
+      active: true,
+    });
+    return existing;
+  }
+  existing.passwordHash = passwordHash;
+  existing.active = true;
+  existing.role = "supervisor";
+  if (!existing.name) existing.name = "슈퍼바이저";
   await existing.save();
   return existing;
 }

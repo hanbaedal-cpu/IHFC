@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="360" viewBox="0 0 480 360">
+  <rect width="480" height="360" fill="#eef2f8"/>
+  <rect x="32" y="40" width="120" height="280" rx="8" fill="#fff" stroke="#c5d0e0"/>
+  <rect x="168" y="40" width="280" height="120" rx="8" fill="#fff" stroke="#c5d0e0"/>
+  <rect x="168" y="176" width="280" height="144" rx="8" fill="#fff" stroke="#c5d0e0"/>
+  <rect x="48" y="64" width="88" height="8" rx="4" fill="#2f6fed"/>
+  <text x="240" y="330" text-anchor="middle" fill="#4f5d56" font-family="sans-serif" font-size="14">CMS · 홈페이지관리</text>
+</svg>
