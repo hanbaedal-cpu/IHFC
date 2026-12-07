@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 type Facility = {
   name: string;
@@ -17,6 +17,15 @@ export function FacilityGallery({
   labels?: { enlargeSuffix: string; close: string };
 }) {
   const [active, setActive] = useState<Facility | null>(null);
+
+  useEffect(() => {
+    if (!active) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setActive(null);
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [active]);
 
   return (
     <>
@@ -42,16 +51,31 @@ export function FacilityGallery({
       </div>
 
       {active && (
-        <div className="rd-lightbox" role="dialog" aria-modal="true">
+        <div
+          className="rd-lightbox"
+          role="dialog"
+          aria-modal="true"
+          aria-label={active.name}
+          onClick={() => setActive(null)}
+        >
           <button
             type="button"
+            className="rd-lightbox-close"
             aria-label={labels.close}
             onClick={() => setActive(null)}
           >
-            ×
+            <span className="rd-lightbox-close-icon" aria-hidden="true">
+              ×
+            </span>
+            <span className="rd-lightbox-close-text">{labels.close}</span>
           </button>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={active.image} alt={active.name} />
+          <div
+            className="rd-lightbox-panel"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={active.image} alt={active.name} />
+          </div>
         </div>
       )}
     </>
