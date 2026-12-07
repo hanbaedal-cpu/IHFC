@@ -57,6 +57,50 @@ export function CmsFacilityPanel({
         ← 제목·본문 편집으로
       </button>
 
+      <p className="cms-fac-order-lead">
+        미리보기 그리드와 아래 목록에서 <strong>표시 순서</strong>를 바꿀 수
+        있습니다. 순서는 저장 후 공개 시설안내 페이지에 그대로 반영됩니다.
+      </p>
+
+      <div className="cms-fac-order-list" aria-label="카드 표시 순서">
+        <div className="cms-fac-order-list-title">카드 표시 순서</div>
+        {items.map((it, i) => (
+          <div
+            key={`${it.name}-${i}`}
+            className={`cms-fac-order-row${i === index ? " is-active" : ""}`}
+          >
+            <span className="cms-fac-order-num">{i + 1}</span>
+            <button
+              type="button"
+              className="cms-fac-order-label"
+              onClick={() => onSelect(i)}
+            >
+              {it.name || "(이름 없음)"}
+            </button>
+            <div className="cms-fac-order-actions">
+              <button
+                type="button"
+                className="btn btn-ghost btn-sm"
+                disabled={i === 0}
+                aria-label={`${it.name || "카드"} 앞으로`}
+                onClick={() => onMove(i, -1)}
+              >
+                ▲
+              </button>
+              <button
+                type="button"
+                className="btn btn-ghost btn-sm"
+                disabled={i === items.length - 1}
+                aria-label={`${it.name || "카드"} 뒤로`}
+                onClick={() => onMove(i, 1)}
+              >
+                ▼
+              </button>
+            </div>
+          </div>
+        ))}
+      </div>
+
       <div className="field cms-slot-picker">
         <label htmlFor="cms-fac-select">편집할 카드</label>
         <select

@@ -1,5 +1,5 @@
 import { connectDB } from "@/lib/mongodb";
-import { requireAdmin } from "@/lib/auth";
+import { requireSystem } from "@/lib/auth";
 import { VisitLog } from "@/models/VisitLog";
 import { jsonError } from "@/lib/utils";
 
@@ -27,8 +27,8 @@ type UvRow = { _id: string; uv: number };
 
 /** 방문 통계 — 공개(게스트) UV/PV + 직원(관리자) 페이지뷰, 최근 30일 */
 export async function GET() {
-  const admin = await requireAdmin();
-  if (!admin) return jsonError("권한이 없습니다.", 401);
+  const session = await requireSystem();
+  if (!session) return jsonError("권한이 없습니다.", 401);
 
   await connectDB();
   const sinceToday = seoulStart(0);

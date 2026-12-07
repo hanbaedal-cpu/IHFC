@@ -2561,6 +2561,124 @@ th {
   margin-top: 0.75rem;
 }
 
+.cms-fac-order-lead {
+  margin: 0.75rem 0 0;
+  font-size: 0.82rem;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.cms-fac-order-list {
+  margin-top: 0.85rem;
+  padding: 0.65rem 0.75rem;
+  border-radius: 0.65rem;
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.55);
+}
+
+.cms-fac-order-list-title {
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+  color: #8a9e94;
+  margin-bottom: 0.45rem;
+}
+
+.cms-fac-order-row {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 0.35rem 0.5rem;
+  align-items: center;
+  padding: 0.25rem 0;
+  border-top: 1px solid rgba(63, 90, 76, 0.1);
+}
+
+.cms-fac-order-row:first-of-type {
+  border-top: 0;
+}
+
+.cms-fac-order-row.is-active .cms-fac-order-label {
+  font-weight: 600;
+  color: #2f4a3d;
+}
+
+.cms-fac-order-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  background: rgba(63, 90, 76, 0.12);
+  color: #3d5248;
+}
+
+.cms-fac-order-label {
+  text-align: left;
+  border: 0;
+  background: transparent;
+  padding: 0.2rem 0;
+  cursor: pointer;
+  font: inherit;
+  color: #4a5f55;
+}
+
+.cms-fac-order-actions {
+  display: flex;
+  gap: 0.15rem;
+}
+
+.cms-fac-preview-hint {
+  margin: 0.5rem 0 0;
+  color: var(--rd-text-muted);
+  font-size: 0.86rem;
+  line-height: 1.45;
+}
+
+.rd-fac-card {
+  position: relative;
+}
+
+.cms-fac-order-badge {
+  position: absolute;
+  top: 0.45rem;
+  left: 0.45rem;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.65rem;
+  height: 1.65rem;
+  padding: 0 0.35rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #fff;
+  background: rgba(30, 48, 40, 0.78);
+  pointer-events: none;
+}
+
+.cms-fac-card-reorder {
+  position: absolute;
+  top: 0.4rem;
+  right: 0.4rem;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  padding: 0.15rem;
+  border-radius: 0.45rem;
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 1px 6px rgba(12, 28, 22, 0.12);
+}
+
+.cms-fac-card-reorder .btn-sm {
+  min-width: 1.75rem;
+  padding: 0.15rem 0.35rem;
+  line-height: 1.1;
+}
+
 .cms-gallery-modal-backdrop {
   position: fixed;
   inset: 0;

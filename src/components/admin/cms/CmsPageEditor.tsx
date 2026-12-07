@@ -480,8 +480,9 @@ export function CmsPageEditor({ pageKey }: { pageKey: PageKey }) {
                   )}
                   {pageKey === "facilities" && (
                     <>
-                      <p style={{ marginTop: "0.5rem", color: "var(--rd-text-muted)", fontSize: "0.86rem" }}>
-                        {t("ko", "facilities.click")}
+                      <p className="cms-fac-preview-hint">
+                        카드를 클릭해 내용을 편집하고, ▲▼으로{" "}
+                        <strong>공개 페이지 표시 순서</strong>를 바꾼 뒤 저장하세요.
                       </p>
                       <div className="rd-fac-grid">
                         {facilities.map((item, i) => (
@@ -501,6 +502,35 @@ export function CmsPageEditor({ pageKey }: { pageKey: PageKey }) {
                               }
                             }}
                           >
+                            <span className="cms-fac-order-badge" aria-hidden>
+                              {i + 1}
+                            </span>
+                            <div
+                              className="cms-fac-card-reorder"
+                              role="group"
+                              aria-label={`${item.name || "카드"} 순서`}
+                              onClick={(e) => e.stopPropagation()}
+                              onKeyDown={(e) => e.stopPropagation()}
+                            >
+                              <button
+                                type="button"
+                                className="btn btn-ghost btn-sm"
+                                disabled={i === 0}
+                                aria-label="앞으로"
+                                onClick={() => moveFacility(i, -1)}
+                              >
+                                ▲
+                              </button>
+                              <button
+                                type="button"
+                                className="btn btn-ghost btn-sm"
+                                disabled={i === facilities.length - 1}
+                                aria-label="뒤로"
+                                onClick={() => moveFacility(i, 1)}
+                              >
+                                ▼
+                              </button>
+                            </div>
                             <div className="rd-fac-media">
                               {/* eslint-disable-next-line @next/next/no-img-element */}
                               {item.image ? (
