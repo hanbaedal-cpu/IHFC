@@ -69,7 +69,7 @@ export function GalleryImageUpload({
         </button>
       </div>
       <p className="gallery-upload-hint">
-        JPEG · PNG · WebP · GIF, 최대 5MB · MongoDB 저장
+        JPEG · PNG · WebP · GIF · 저장 시 최대 5MB (초과 시 자동 축소) · MongoDB
       </p>
       {error && <p className="msg err gallery-upload-err">{error}</p>}
       {imageUrl ? (

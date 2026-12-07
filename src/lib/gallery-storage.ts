@@ -1,3 +1,4 @@
+import sharp from "sharp";
 import { connectDB } from "@/lib/mongodb";
 import { GalleryAsset } from "@/models/GalleryAsset";
 import { Gallery } from "@/models/Gallery";
@@ -40,6 +41,69 @@ function sniffImageMime(buf: Buffer): string | null {
     return "image/webp";
   }
   return null;
+}
+
+function galleryFileNameWithMime(fileName: string, mimeType: string) {
+  const ext = EXT_BY_MIME[mimeType] || ".jpg";
+  const base =
+    fileName.replace(/\.[^./\\]+$/i, "").trim() || "gallery";
+  return `${base}${ext}`;
+}
+
+/** 5MB 초과 이미지는 해상도·품질을 낮춰 저장 한도 이하로 맞춥니다. */
+async function fitGalleryImageBuffer(
+  input: Buffer,
+  sourceMime: string
+): Promise<{ buffer: Buffer; mimeType: string }> {
+  if (input.length <= MAX_BYTES) {
+    return { buffer: input, mimeType: sourceMime };
+  }
+
+  const animated = sourceMime === "image/gif";
+  const meta = await sharp(input, { animated, failOn: "none" }).metadata();
+  const hasAlpha = sourceMime === "image/png" && meta.hasAlpha === true;
+  const isAnimated = animated && (meta.pages ?? 1) > 1;
+
+  let maxEdge = Math.max(meta.width ?? 4096, meta.height ?? 4096);
+  maxEdge = Math.min(maxEdge, 4096);
+
+  for (let step = 0; step < 32; step++) {
+    const quality = Math.max(32, 92 - step * 2);
+    const edge = Math.max(480, maxEdge - Math.floor(step / 3) * 256);
+
+    const pipeline = sharp(input, { animated, failOn: "none" })
+      .rotate()
+      .resize({
+        width: edge,
+        height: edge,
+        fit: "inside",
+        withoutEnlargement: true,
+      });
+
+    let buffer: Buffer;
+    let mimeType: string;
+
+    if (isAnimated || sourceMime === "image/webp") {
+      buffer = await pipeline.webp({ quality, effort: 4 }).toBuffer();
+      mimeType = "image/webp";
+    } else if (hasAlpha) {
+      buffer = await pipeline
+        .webp({ quality, alphaQuality: quality })
+        .toBuffer();
+      mimeType = "image/webp";
+    } else {
+      buffer = await pipeline.jpeg({ quality, mozjpeg: true }).toBuffer();
+      mimeType = "image/jpeg";
+    }
+
+    if (buffer.length <= MAX_BYTES) {
+      return { buffer, mimeType };
+    }
+  }
+
+  throw new Error(
+    "이미지를 5MB 이하로 줄일 수 없습니다. 해상도를 낮춘 뒤 다시 시도해 주세요."
+  );
 }
 
 export function isGalleryMediaUrl(url: string) {
@@ -86,21 +150,26 @@ export async function deleteGalleryUploadFile(publicUrl: string) {
 export async function saveGalleryUpload(
   file: File
 ): Promise<{ publicUrl: string; fileName: string }> {
-  if (file.size > MAX_BYTES) {
-    throw new Error("파일 크기는 5MB 이하여야 합니다.");
-  }
   if (file.size === 0) {
     throw new Error("빈 파일입니다. 다른 파일을 선택해 주세요.");
   }
 
-  const buffer = Buffer.from(await file.arrayBuffer());
-  const mimeType = sniffImageMime(buffer);
-  if (!mimeType) {
+  const rawBuffer = Buffer.from(await file.arrayBuffer());
+  const sourceMime = sniffImageMime(rawBuffer);
+  if (!sourceMime) {
     throw new Error("JPEG, PNG, WebP, GIF만 업로드할 수 있습니다.");
   }
 
+  const { buffer, mimeType } = await fitGalleryImageBuffer(
+    rawBuffer,
+    sourceMime
+  );
+
   await connectDB();
-  const fileName = file.name || `gallery${EXT_BY_MIME[mimeType]}`;
+  const fileName = galleryFileNameWithMime(
+    file.name || `gallery${EXT_BY_MIME[sourceMime]}`,
+    mimeType
+  );
   const asset = await GalleryAsset.create({
     mimeType,
     originalName: fileName,
