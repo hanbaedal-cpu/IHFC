@@ -418,7 +418,7 @@ export default function LeaderRegisterPage() {
                 <th>소속(상조회사)</th>
                 <th>참고</th>
                 <th>메모</th>
-                <th>상태</th>
+                <th>명단 사용</th>
                 <th>처리</th>
               </tr>
             </thead>

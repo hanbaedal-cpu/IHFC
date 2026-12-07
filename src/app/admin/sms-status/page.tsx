@@ -235,7 +235,7 @@ export default function SmsStatusPage() {
               <th>이름</th>
               <th>연락처</th>
               <th>회사</th>
-              <th>상태</th>
+              <th>수신 상태</th>
               <th>요청일시</th>
               <th>응답/차단일시</th>
             </tr>

@@ -302,7 +302,7 @@ export default function ConsentRequestPage() {
               <th>이름</th>
               <th>연락처</th>
               <th>회사</th>
-              <th>상태</th>
+              <th>수신 동의</th>
               <th>최근 요청</th>
               <th>응답</th>
             </tr>

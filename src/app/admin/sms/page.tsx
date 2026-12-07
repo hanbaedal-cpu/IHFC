@@ -471,7 +471,7 @@ export default function LeaderListPage() {
                 <th>이름</th>
                 <th>연락처</th>
                 <th>소속</th>
-                <th>상태</th>
+                <th>명단 사용</th>
               </tr>
             </thead>
             <tbody>
@@ -540,7 +540,7 @@ export default function LeaderListPage() {
                 <th>일시</th>
                 <th>구분</th>
                 <th>건수</th>
-                <th>상태</th>
+                <th>발송 결과</th>
                 <th>내용</th>
               </tr>
             </thead>
