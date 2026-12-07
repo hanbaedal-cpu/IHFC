@@ -48,12 +48,6 @@ export default async function FacilitiesPage() {
               {page.body || t(locale, "facilities.lead")}
             </p>
             </div>
-            <p
-              className="rd-fac-enlarge-hint"
-              style={{ marginTop: "0.5rem", color: "var(--rd-text-muted)", fontSize: "0.86rem" }}
-            >
-              {t(locale, "facilities.click")}
-            </p>
             <FacilityGallery
               facilities={facilities}
               labels={{

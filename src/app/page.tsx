@@ -371,12 +371,6 @@ export default async function HomePage() {
             <p className="rd-lead" style={{ marginInline: "auto", maxWidth: "40rem" }}>
               {t(locale, "facilities.lead")}
             </p>
-            <p
-              className="rd-fac-enlarge-hint"
-              style={{ marginTop: "0.5rem", color: "var(--rd-text-muted)", fontSize: "0.86rem" }}
-            >
-              {t(locale, "facilities.click")}
-            </p>
             <FacilityGallery
               facilities={facilities}
               labels={{

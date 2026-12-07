@@ -1383,10 +1383,6 @@ html.rd-scroll-lock body {
 }
 
 @media (max-width: 767px) {
-  .rd-fac-enlarge-hint {
-    display: none;
-  }
-
   .rd-fac-media--static img {
     transition: none;
   }
