@@ -14,6 +14,9 @@ import {
   prepareMmsImageFile,
 } from "@/lib/mms-image-compress-client";
 import { SmsPhonePreview } from "@/components/admin/SmsPhonePreview";
+import Pagination from "@/components/admin/Pagination";
+
+const PAGE_SIZE = 10;
 
 type Leader = {
   _id: string;
@@ -53,6 +56,8 @@ export default function LeaderListPage() {
   const [message, setMessage] = useState("");
   const [error, setError] = useState(false);
   const [logs, setLogs] = useState<Log[]>([]);
+  const [page, setPage] = useState(1);
+  const [selectedNo, setSelectedNo] = useState(1);
   const fileRef = useRef<HTMLInputElement>(null);
 
   function notify(msg: string, isError = false) {
@@ -102,6 +107,23 @@ export default function LeaderListPage() {
     [leaders]
   );
   const activeIds = useMemo(() => activeLeaders.map((l) => l._id), [activeLeaders]);
+
+  const totalPages = Math.max(1, Math.ceil(leaders.length / PAGE_SIZE));
+  const safePage = Math.min(page, totalPages);
+  const firstRowNo = (safePage - 1) * PAGE_SIZE + 1;
+  const pageItems = leaders.slice(
+    (safePage - 1) * PAGE_SIZE,
+    safePage * PAGE_SIZE
+  );
+  const selectedRow =
+    selectedNo >= firstRowNo && selectedNo < firstRowNo + pageItems.length
+      ? selectedNo
+      : firstRowNo;
+
+  function goPage(next: number) {
+    setPage(next);
+    setSelectedNo((next - 1) * PAGE_SIZE + 1);
+  }
 
   const bytes = messageByteLength(text);
   const maxBytes = maxBytesFor(kind);
@@ -371,49 +393,74 @@ export default function LeaderListPage() {
         </span>
       </div>
 
-      <div className="table-wrap" style={{ marginBottom: "1rem" }}>
-        <table>
-          <thead>
-            <tr>
-              <th>선택</th>
-              <th>이름</th>
-              <th>연락처</th>
-              <th>소속</th>
-              <th>상태</th>
-            </tr>
-          </thead>
-          <tbody>
-            {leaders.length === 0 ? (
+      <div className="panel" style={{ marginBottom: "1rem" }}>
+        <div className="table-wrap">
+          <table>
+            <thead>
               <tr>
-                <td colSpan={5}>
-                  등록된 상조팀장이 없습니다. 업무관리 → 상조팀장 등록에서 먼저
-                  등록해 주세요.
-                </td>
+                <th>번호</th>
+                <th>선택</th>
+                <th>이름</th>
+                <th>연락처</th>
+                <th>소속</th>
+                <th>상태</th>
               </tr>
-            ) : (
-              leaders.map((item) => {
-                const inactive = item.active === false;
-                return (
-                  <tr key={item._id} style={inactive ? { opacity: 0.5 } : undefined}>
-                    <td>
-                      <input
-                        type="checkbox"
-                        disabled={inactive}
-                        checked={selected.includes(item._id)}
-                        onChange={() => toggle(item._id)}
-                        aria-label={`${item.name} 선택`}
-                      />
-                    </td>
-                    <td>{item.name}</td>
-                    <td>{formatPhone(item.phone)}</td>
-                    <td>{item.company || "-"}</td>
-                    <td>{inactive ? "사용 안 함" : "사용"}</td>
-                  </tr>
-                );
-              })
-            )}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {leaders.length === 0 ? (
+                <tr>
+                  <td colSpan={6}>
+                    등록된 상조팀장이 없습니다. 업무관리 → 상조팀장 등록에서 먼저
+                    등록해 주세요.
+                  </td>
+                </tr>
+              ) : (
+                pageItems.map((item, idx) => {
+                  const rowNo = firstRowNo + idx;
+                  const inactive = item.active === false;
+                  return (
+                    <tr
+                      key={item._id}
+                      style={inactive ? { opacity: 0.5 } : undefined}
+                      className={
+                        rowNo === selectedRow ? "leader-row-selected" : undefined
+                      }
+                      onClick={() => setSelectedNo(rowNo)}
+                    >
+                      <td>{rowNo}</td>
+                      <td>
+                        <input
+                          type="checkbox"
+                          disabled={inactive}
+                          checked={selected.includes(item._id)}
+                          onChange={() => toggle(item._id)}
+                          onClick={(e) => e.stopPropagation()}
+                          aria-label={`${item.name} 선택`}
+                        />
+                      </td>
+                      <td>{item.name}</td>
+                      <td>{formatPhone(item.phone)}</td>
+                      <td>{item.company || "-"}</td>
+                      <td>{inactive ? "사용 안 함" : "사용"}</td>
+                    </tr>
+                  );
+                })
+              )}
+            </tbody>
+          </table>
+        </div>
+        <Pagination
+          page={safePage}
+          totalItems={leaders.length}
+          pageSize={PAGE_SIZE}
+          selected={selectedRow}
+          onPageChange={goPage}
+          onSelect={(rowNo) => {
+            setSelectedNo(rowNo);
+            const nextPage = Math.max(1, Math.ceil(rowNo / PAGE_SIZE));
+            setPage(nextPage);
+          }}
+        />
       </div>
 
       <div className="panel">
