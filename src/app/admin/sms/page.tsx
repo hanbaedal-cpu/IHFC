@@ -5,14 +5,20 @@ import { formatPhone } from "@/lib/utils";
 import { formatKstDateTime } from "@/lib/time";
 import {
   MMS_SUBJECT_MAX_BYTES,
-  maxBytesFor,
-  messageByteLength,
   type SmsKind,
 } from "@/lib/sms-bytes";
 import {
   MMS_IMAGE_TARGET_BYTES,
   prepareMmsImageFile,
 } from "@/lib/mms-image-compress-client";
+import {
+  AD_MARK,
+  AD_OPT_OUT_LINE,
+  advertisingByteInfo,
+  isAdQuietHours,
+  normalizeAdBrand,
+  type AdBrandInfo,
+} from "@/lib/sms-ad";
 import { SmsPhonePreview } from "@/components/admin/SmsPhonePreview";
 import Pagination from "@/components/admin/Pagination";
 
@@ -46,7 +52,7 @@ const STATUS_LABEL: Record<string, string> = {
 export default function LeaderListPage() {
   const [leaders, setLeaders] = useState<Leader[]>([]);
   const [selected, setSelected] = useState<string[]>([]);
-  const [kind, setKind] = useState<SmsKind>("SMS");
+  const [kind, setKind] = useState<SmsKind>("MMS");
   const [text, setText] = useState("");
   const [subject, setSubject] = useState("");
   const [image, setImage] = useState<File | null>(null);
@@ -58,6 +64,8 @@ export default function LeaderListPage() {
   const [logs, setLogs] = useState<Log[]>([]);
   const [page, setPage] = useState(1);
   const [selectedNo, setSelectedNo] = useState(1);
+  const [brand, setBrand] = useState<AdBrandInfo>(() => normalizeAdBrand(null));
+  const [quietHours, setQuietHours] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
 
   function notify(msg: string, isError = false) {
@@ -89,7 +97,30 @@ export default function LeaderListPage() {
         notify("상조팀장 목록을 불러오지 못했습니다.", true);
       }
     })();
+    (async () => {
+      try {
+        const res = await fetch("/api/settings", { cache: "no-store" });
+        const data = await res.json();
+        if (res.ok) {
+          setBrand(
+            normalizeAdBrand({
+              siteName: data?.settings?.siteName,
+              phone: data?.settings?.phone,
+            })
+          );
+        }
+      } catch {
+        /* 기본 상호·전화 사용 */
+      }
+    })();
     loadLogs();
+  }, []);
+
+  useEffect(() => {
+    const tick = () => setQuietHours(isAdQuietHours());
+    tick();
+    const id = window.setInterval(tick, 30_000);
+    return () => window.clearInterval(id);
   }, []);
 
   useEffect(() => {
@@ -125,12 +156,20 @@ export default function LeaderListPage() {
     setSelectedNo((next - 1) * PAGE_SIZE + 1);
   }
 
-  const bytes = messageByteLength(text);
-  const maxBytes = maxBytesFor(kind);
-  const overLimit = bytes > maxBytes;
-  const subjectBytes = messageByteLength(subject);
-  const subjectOver = kind === "MMS" && subjectBytes > MMS_SUBJECT_MAX_BYTES;
-  const canCompose = text.trim().length > 0 && !overLimit && !subjectOver;
+  const adInfo = useMemo(
+    () =>
+      advertisingByteInfo({
+        kind,
+        text,
+        subject,
+        brand,
+      }),
+    [kind, text, subject, brand]
+  );
+  const overLimit = adInfo.textOver;
+  const subjectOver = adInfo.subjectOver;
+  const canCompose =
+    text.trim().length > 0 && !overLimit && !subjectOver && !quietHours;
 
   function toggle(id: string) {
     setSelected((prev) =>
@@ -179,18 +218,27 @@ export default function LeaderListPage() {
       );
       return;
     }
+    if (quietHours) {
+      notify(
+        "광고성 문자는 오후 9시~다음날 오전 8시(수신 시각 기준)에 발송할 수 없습니다.",
+        true
+      );
+      return;
+    }
     if (!canCompose) {
       notify(
         overLimit
-          ? `내용이 ${maxBytes}바이트를 넘었습니다.`
-          : "메시지 내용을 입력해 주세요.",
+          ? `광고 표기·푸터 포함 본문이 ${adInfo.maxText}바이트를 넘었습니다. (현재 ${adInfo.textBytes}바이트) MMS(장문)를 이용해 주세요.`
+          : subjectOver
+            ? `광고 표기 포함 제목이 ${MMS_SUBJECT_MAX_BYTES}바이트를 넘었습니다.`
+            : "메시지 내용을 입력해 주세요.",
         true
       );
       return;
     }
     if (
       !confirm(
-        `${kind}를 ${target === "all" ? "전체" : "선택한"} 상조팀장 ${count}명에게 발송할까요?`
+        `${kind === "SMS" ? "SMS" : "LMS/MMS"} 광고 문자를 ${target === "all" ? "전체" : "선택한"} 상조팀장 ${count}명에게 발송할까요?\n\n최종 본문에 ${AD_MARK}·업체명·연락처·${AD_OPT_OUT_LINE}이 자동 포함됩니다.`
       )
     ) {
       return;
@@ -234,11 +282,18 @@ export default function LeaderListPage() {
     <div>
       <h1>SMS, MMS 발송</h1>
       <p style={{ color: "var(--muted)" }}>
-        상조팀장을 선택해 SMS·MMS를 발송합니다. 솔라피 키가 없으면 모의 발송으로
-        기록됩니다.
+        광고성 문자로 발송됩니다. 발송 시 {AD_MARK}·업체명·연락처·{AD_OPT_OUT_LINE}
+        이 자동 포함됩니다. 솔라피 키가 없으면 모의 발송으로 기록됩니다.
       </p>
 
       <div className="panel">
+        {quietHours ? (
+          <div className="msg err" style={{ marginBottom: "0.85rem" }}>
+            현재는 야간 시간대(21:00~08:00, 수신 시각 기준)라 광고 문자를 발송할 수
+            없습니다.
+          </div>
+        ) : null}
+
         <div className="inline-actions" role="group" aria-label="발송 방식">
           <button
             type="button"
@@ -258,26 +313,35 @@ export default function LeaderListPage() {
             aria-pressed={kind === "MMS"}
             onClick={() => setKind("MMS")}
           >
-            MMS (2,000바이트 · 이미지)
+            LMS/MMS (2,000바이트 · 이미지)
           </button>
         </div>
+        <small style={{ color: "var(--muted)", display: "block", marginTop: "0.45rem" }}>
+          광고 필수 문구 때문에 SMS(90바이트)는 거의 쓸 수 없습니다. 보통 LMS/MMS를
+          사용하세요.
+        </small>
 
         {kind === "MMS" && (
           <div className="field" style={{ marginTop: "0.8rem" }}>
-            <label>제목 (선택, 최대 {MMS_SUBJECT_MAX_BYTES}바이트)</label>
+            <label>
+              제목 (앞에 {AD_MARK} 자동 표기 · 최종 최대 {MMS_SUBJECT_MAX_BYTES}
+              바이트)
+            </label>
             <input
               value={subject}
               onChange={(e) => setSubject(e.target.value)}
+              placeholder="제목 내용 (비우면 (광고)만 제목으로 갑니다)"
               style={subjectOver ? { borderColor: "#c0392b" } : undefined}
             />
             <small style={{ color: subjectOver ? "#c0392b" : "var(--muted)" }}>
-              {subjectBytes} / {MMS_SUBJECT_MAX_BYTES} 바이트
+              최종 제목 {adInfo.subjectBytes} / {MMS_SUBJECT_MAX_BYTES} 바이트 ·{" "}
+              {adInfo.subject || AD_MARK}
             </small>
           </div>
         )}
 
         <div className="field" style={{ marginTop: "0.8rem" }}>
-          <label>메시지 내용</label>
+          <label>메시지 내용 (앞에 {AD_MARK}, 아래에 업체·연락처·수신거부 자동)</label>
           <textarea
             rows={kind === "SMS" ? 4 : 8}
             value={text}
@@ -285,11 +349,11 @@ export default function LeaderListPage() {
             style={overLimit ? { borderColor: "#c0392b" } : undefined}
           />
           <small style={{ color: overLimit ? "#c0392b" : "var(--muted)" }}>
-            {bytes} / {maxBytes} 바이트
+            최종 본문 {adInfo.textBytes} / {adInfo.maxText} 바이트
             {kind === "SMS"
-              ? " (한글 45자 · 영어 90자)"
-              : " (한글 1,000자 · 영어 2,000자)"}
-            {overLimit && " — 글자 수를 줄여 주세요."}
+              ? " (한글 45자 · 영어 90자 한도, 광고 문구 포함)"
+              : " (한글 1,000자 · 영어 2,000자 한도, 광고 문구 포함)"}
+            {overLimit && " — 글자 수를 줄이거나 LMS/MMS로 전환하세요."}
           </small>
         </div>
 
@@ -368,13 +432,13 @@ export default function LeaderListPage() {
         open={previewOpen}
         onClose={() => setPreviewOpen(false)}
         kind={kind}
-        subject={subject}
-        text={text}
+        subject={adInfo.subject}
+        text={adInfo.text}
         imageUrl={kind === "MMS" ? preview : ""}
         overLimit={overLimit}
         subjectOver={subjectOver}
-        bytes={bytes}
-        maxBytes={maxBytes}
+        bytes={adInfo.textBytes}
+        maxBytes={adInfo.maxText}
       />
 
       <div className="inline-actions" style={{ margin: "0.6rem 0" }}>

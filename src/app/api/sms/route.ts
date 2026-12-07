@@ -3,6 +3,7 @@ import { requireAdmin } from "@/lib/auth";
 import { connectDB } from "@/lib/mongodb";
 import { FuneralLeader } from "@/models/FuneralLeader";
 import { SmsLog } from "@/models/SmsLog";
+import { getSiteSettings } from "@/models/SiteSettings";
 import { sendSms } from "@/lib/sms";
 import { jsonError } from "@/lib/utils";
 
@@ -61,11 +62,14 @@ export async function POST(request: Request) {
     }
 
     await connectDB();
-    const query =
-      body.target === "all"
-        ? { active: true }
-        : { _id: { $in: body.leaderIds ?? [] }, active: true };
-    const leaders = await FuneralLeader.find(query).lean();
+    const [leaders, settings] = await Promise.all([
+      FuneralLeader.find(
+        body.target === "all"
+          ? { active: true }
+          : { _id: { $in: body.leaderIds ?? [] }, active: true }
+      ).lean(),
+      getSiteSettings(),
+    ]);
     if (!leaders.length) {
       return jsonError(
         body.target === "all"
@@ -83,6 +87,10 @@ export async function POST(request: Request) {
       image,
       sentBy: admin.username,
       leaderIds: leaders.map((l) => String(l._id)),
+      brand: {
+        siteName: settings.siteName,
+        phone: settings.phone,
+      },
     });
 
     return Response.json({ ok: true, result });

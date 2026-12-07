@@ -14,6 +14,11 @@ import {
   messageByteLength,
   type SmsKind,
 } from "@/lib/sms-bytes";
+import {
+  assertAdSendAllowed,
+  composeAdvertisingMessage,
+  type AdBrandInfo,
+} from "@/lib/sms-ad";
 
 export type SmsImage = { buffer: Buffer; fileName: string };
 
@@ -29,6 +34,10 @@ export type SmsSendInput = {
   image?: SmsImage | null;
   consultationIds?: string[];
   leaderIds?: string[];
+  /** 광고 표기용 업체명·연락처 */
+  brand?: Partial<AdBrandInfo> | null;
+  /** 테스트 등에서 야간 차단 생략 (기본 false) */
+  allowQuietHours?: boolean;
 };
 
 /** 입력 검증 — 위반 시 사용자에게 보여줄 메시지로 throw */
@@ -90,6 +99,8 @@ export async function sendSms({
   image = null,
   consultationIds = [],
   leaderIds = [],
+  brand = null,
+  allowQuietHours = false,
 }: SmsSendInput) {
   const uniqueRecipients = Array.from(
     new Set(to.map(normalizePhone).filter((p) => p.length >= 10))
@@ -98,7 +109,15 @@ export async function sendSms({
   if (!uniqueRecipients.length) {
     throw new Error("유효한 수신번호가 없습니다.");
   }
-  validateSmsInput({ kind, text, subject, image });
+  if (!allowQuietHours) assertAdSendAllowed();
+
+  const composed = composeAdvertisingMessage({ kind, text, subject, brand });
+  validateSmsInput({
+    kind,
+    text: composed.text,
+    subject: composed.subject,
+    image,
+  });
 
   const apiKey = process.env.SOLAPI_API_KEY;
   const apiSecret = process.env.SOLAPI_API_SECRET;
@@ -122,9 +141,11 @@ export async function sendSms({
         uniqueRecipients.map((phone) => ({
           to: phone,
           from: sender,
-          text,
+          text: composed.text,
           type,
-          ...(type !== "SMS" && subject.trim() ? { subject: subject.trim() } : {}),
+          ...(type !== "SMS" && composed.subject
+            ? { subject: composed.subject }
+            : {}),
           ...(imageId ? { imageId } : {}),
         }))
       );
@@ -147,12 +168,12 @@ export async function sendSms({
   await connectDB();
   const log = await SmsLog.create({
     recipients: uniqueRecipients,
-    text,
+    text: composed.text,
     sentBy,
     consultationIds,
     leaderIds,
     kind,
-    subject: subject.trim(),
+    subject: composed.subject,
     hasImage: !!image,
     status,
     providerMessage,
