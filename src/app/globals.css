@@ -4581,6 +4581,7 @@ th {
   display: grid;
   grid-template-columns: minmax(240px, 42%) minmax(0, 1fr);
   gap: 0;
+  align-items: stretch;
   overflow: hidden;
   border-radius: 1rem;
   border: 1px solid rgba(30, 50, 40, 0.1);
@@ -4662,6 +4663,11 @@ th {
 }
 
 .system-doc-block-copy {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-self: stretch;
+  min-height: 100%;
   padding: 1.05rem 1.2rem 1.2rem;
   line-height: 1.62;
   color: #24332c;
@@ -4731,6 +4737,11 @@ th {
 @media (max-width: 900px) {
   .system-doc-block {
     grid-template-columns: 1fr;
+  }
+
+  .system-doc-block-copy {
+    justify-content: flex-start;
+    min-height: 0;
   }
 
   .system-doc-block-visual img {

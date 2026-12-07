@@ -293,62 +293,91 @@ async function renderSectionPage(
     visual.imageCaption
   );
 
-  let y = top + 4;
-  doc.setFontSize(13);
-  doc.setTextColor(24, 55, 45);
-  for (const line of wrapLines(
-    doc,
-    isContinuation ? `${section.heading} (계속)` : section.heading,
-    rightW
-  )) {
-    doc.text(line, rightX, y);
-    y += 6.5;
-  }
-  y += 2;
-
   const paragraphs = section.paragraphs || [];
   const bullets = section.bullets || [];
+  const headingText = isContinuation
+    ? `${section.heading} (계속)`
+    : section.heading;
+  const availableTop = top + 4;
+  const availableBottom = pageH - bottom;
+  const availableH = availableBottom - availableTop;
+
+  type DrawLine = { text: string; size: number; color: [number, number, number]; h: number };
+
+  const linesToDraw: DrawLine[] = [];
+  doc.setFontSize(13);
+  for (const line of wrapLines(doc, headingText, rightW)) {
+    linesToDraw.push({ text: line, size: 13, color: [24, 55, 45], h: 6.5 });
+  }
+  linesToDraw.push({ text: "", size: 9.5, color: [35, 48, 42], h: 2 });
+
   let pIdx = startParagraph;
   let bIdx = startBullet;
+  let measured = linesToDraw.reduce((s, l) => s + l.h, 0);
+  let fitsAll = true;
+
+  const pushWrapped = (
+    wrapped: string[],
+    size: number,
+    color: [number, number, number],
+    lineH: number,
+    gapAfter: number
+  ) => {
+    const need = wrapped.length * lineH + gapAfter;
+    if (measured + need > availableH && linesToDraw.length > 2) {
+      // 제목만 있는 상태에서 한 블록이 페이지를 넘기면 줄 단위로라도 채움
+      if (pIdx === startParagraph && bIdx === startBullet) {
+        for (const line of wrapped) {
+          if (measured + lineH > availableH) {
+            fitsAll = false;
+            return false;
+          }
+          linesToDraw.push({ text: line, size, color, h: lineH });
+          measured += lineH;
+        }
+        fitsAll = false;
+        return true;
+      }
+      fitsAll = false;
+      return false;
+    }
+    for (const line of wrapped) {
+      linesToDraw.push({ text: line, size, color, h: lineH });
+      measured += lineH;
+    }
+    linesToDraw.push({ text: "", size, color, h: gapAfter });
+    measured += gapAfter;
+    return true;
+  };
 
   doc.setFontSize(9.5);
-  doc.setTextColor(35, 48, 42);
-
   while (pIdx < paragraphs.length) {
-    const lines = wrapLines(doc, paragraphs[pIdx], rightW);
-    const need = lines.length * 5.1 + 2.2;
-    if (y + need > pageH - bottom && (pIdx > startParagraph || bIdx > startBullet || lines.length > 3)) {
-      return { nextParagraph: pIdx, nextBullet: 0, done: false };
-    }
-    for (const line of lines) {
-      if (y > pageH - bottom) {
-        return { nextParagraph: pIdx, nextBullet: 0, done: false };
-      }
-      doc.text(line, rightX, y);
-      y += 5.1;
-    }
-    y += 2.2;
+    const wrapped = wrapLines(doc, paragraphs[pIdx], rightW);
+    if (!pushWrapped(wrapped, 9.5, [35, 48, 42], 5.1, 2.2)) break;
     pIdx += 1;
   }
-
-  while (bIdx < bullets.length) {
-    const bulletLines = wrapLines(doc, `• ${bullets[bIdx]}`, rightW - 1);
-    const need = bulletLines.length * 5 + 1.2;
-    if (y + need > pageH - bottom && (pIdx > 0 || bIdx > startBullet)) {
-      return { nextParagraph: paragraphs.length, nextBullet: bIdx, done: false };
-    }
-    for (const line of bulletLines) {
-      if (y > pageH - bottom) {
-        return { nextParagraph: paragraphs.length, nextBullet: bIdx, done: false };
-      }
-      doc.text(line, rightX, y);
-      y += 5;
-    }
-    y += 1.2;
+  while (fitsAll && bIdx < bullets.length) {
+    const wrapped = wrapLines(doc, `• ${bullets[bIdx]}`, rightW - 1);
+    if (!pushWrapped(wrapped, 9.5, [35, 48, 42], 5, 1.2)) break;
     bIdx += 1;
   }
 
-  return { nextParagraph: paragraphs.length, nextBullet: bullets.length, done: true };
+  const done = pIdx >= paragraphs.length && bIdx >= bullets.length;
+  const center = !isContinuation && done && measured < availableH - 8;
+  let y = availableTop + (center ? (availableH - measured) / 2 : 0);
+
+  for (const line of linesToDraw) {
+    if (!line.text) {
+      y += line.h;
+      continue;
+    }
+    doc.setFontSize(line.size);
+    doc.setTextColor(...line.color);
+    doc.text(line.text, rightX, y);
+    y += line.h;
+  }
+
+  return { nextParagraph: pIdx, nextBullet: bIdx, done };
 }
 
 async function buildManualPdf(
