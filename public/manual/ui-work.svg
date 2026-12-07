@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="420" viewBox="0 0 640 420">
+  <rect width="640" height="420" rx="18" fill="#fff7ed"/>
+  <rect x="18" y="18" width="604" height="52" rx="12" fill="#c2410c"/>
+  <text x="320" y="50" text-anchor="middle" fill="#fff" font-family="sans-serif" font-size="16" font-weight="700">업무관리 · 상담 신청 리스트</text>
+  <rect x="18" y="90" width="604" height="44" rx="10" fill="#ffedd5"/>
+  <rect x="34" y="102" width="70" height="20" rx="6" fill="#fdba74"/>
+  <rect x="116" y="102" width="90" height="20" rx="6" fill="#fed7aa"/>
+  <rect x="218" y="102" width="70" height="20" rx="6" fill="#fdba74"/>
+  <rect x="18" y="150" width="604" height="252" rx="12" fill="#fff" stroke="#fdba74"/>
+  <rect x="34" y="170" width="572" height="36" rx="8" fill="#fff7ed"/>
+  <rect x="34" y="218" width="572" height="36" rx="8" fill="#ffedd5"/>
+  <rect x="34" y="266" width="572" height="36" rx="8" fill="#fff7ed"/>
+  <rect x="34" y="314" width="572" height="36" rx="8" fill="#ffedd5"/>
+  <rect x="480" y="176" width="70" height="24" rx="8" fill="#ea580c"/>
+  <rect x="480" y="224" width="70" height="24" rx="8" fill="#9a3412"/>
+  <rect x="480" y="272" width="70" height="24" rx="8" fill="#c2410c"/>
+</svg>

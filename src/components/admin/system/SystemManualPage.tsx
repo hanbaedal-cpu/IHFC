@@ -1,6 +1,10 @@
-import { SystemDocLayout } from "@/components/admin/system/SystemDocLayout";
+import {
+  SystemDocLayout,
+  SystemDocSection,
+} from "@/components/admin/system/SystemDocLayout";
 import {
   getSystemManualDoc,
+  resolveSectionVisual,
   systemManualPdfHref,
 } from "@/lib/system-manuals";
 import { notFound } from "next/navigation";
@@ -13,25 +17,32 @@ export function SystemManualPage({ slug }: { slug: string }) {
     <SystemDocLayout
       title={doc.title}
       lead={doc.lead}
-      imageSrc={doc.imageSrc}
-      imageAlt={doc.title}
+      accent={doc.accent}
       pdfHref={systemManualPdfHref(doc)}
     >
-      {doc.sections.map((section) => (
-        <section key={section.heading}>
-          <h2>{section.heading}</h2>
-          {(section.paragraphs || []).map((p) => (
-            <p key={p}>{p}</p>
-          ))}
-          {section.bullets?.length ? (
-            <ul>
-              {section.bullets.map((b) => (
-                <li key={b}>{b}</li>
-              ))}
-            </ul>
-          ) : null}
-        </section>
-      ))}
+      {doc.sections.map((section, index) => {
+        const visual = resolveSectionVisual(doc, section, index);
+        return (
+          <SystemDocSection
+            key={section.heading}
+            heading={section.heading}
+            imageSrc={visual.imageSrc}
+            imageCaption={visual.imageCaption}
+            tone={visual.tone}
+          >
+            {(section.paragraphs || []).map((p) => (
+              <p key={p}>{p}</p>
+            ))}
+            {section.bullets?.length ? (
+              <ul>
+                {section.bullets.map((b) => (
+                  <li key={b}>{b}</li>
+                ))}
+              </ul>
+            ) : null}
+          </SystemDocSection>
+        );
+      })}
     </SystemDocLayout>
   );
 }

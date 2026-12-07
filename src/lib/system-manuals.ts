@@ -1,7 +1,13 @@
+export type ManualTone = "sage" | "sky" | "sand" | "rose" | "lilac" | "mint" | "ink";
+
 export type ManualSection = {
   heading: string;
   paragraphs?: string[];
   bullets?: string[];
+  /** 좌측 화면 이미지 (없으면 문서 기본/순환 이미지 사용) */
+  imageSrc?: string;
+  imageCaption?: string;
+  tone?: ManualTone;
 };
 
 export type SystemManualDoc = {
@@ -11,8 +17,36 @@ export type SystemManualDoc = {
   imageSrc: string;
   pdfFile: string;
   category: "manual" | "tech";
+  /** 섹션별 좌측 화면 후보 (순환) */
+  sectionImages?: string[];
+  accent?: ManualTone;
   sections: ManualSection[];
 };
+
+const TONES: ManualTone[] = [
+  "sage",
+  "sky",
+  "sand",
+  "rose",
+  "lilac",
+  "mint",
+  "ink",
+];
+
+export function resolveSectionVisual(
+  doc: SystemManualDoc,
+  section: ManualSection,
+  index: number
+) {
+  const pool = doc.sectionImages?.length
+    ? doc.sectionImages
+    : [doc.imageSrc];
+  return {
+    imageSrc: section.imageSrc || pool[index % pool.length] || doc.imageSrc,
+    imageCaption: section.imageCaption || section.heading,
+    tone: section.tone || TONES[index % TONES.length],
+  };
+}
 
 /**
  * 시스템관리 사용설명서·테크니컬 문서 원문
@@ -25,9 +59,21 @@ export const SYSTEM_MANUAL_DOCS: SystemManualDoc[] = [
     title: "홈페이지 사용설명서",
     lead:
       "방문객·유가족이 보는 공개 사이트(ichfuneral.com)의 화면 구성과 이용 방법을 상세히 안내합니다.",
-    imageSrc: "/manual/homepage.svg",
+    imageSrc: "/manual/shots/home.png",
     pdfFile: "homepage-manual.pdf",
     category: "manual",
+    accent: "sage",
+    sectionImages: [
+      "/manual/shots/home.png",
+      "/manual/shots/facilities.png",
+      "/manual/shots/status.png",
+      "/manual/shots/guide.png",
+      "/manual/shots/home.png",
+      "/manual/shots/status.png",
+      "/manual/shots/facilities.png",
+      "/manual/shots/guide.png",
+      "/manual/shots/home.png",
+    ],
     sections: [
       {
         heading: "1. 문서 목적과 대상",
@@ -128,9 +174,19 @@ export const SYSTEM_MANUAL_DOCS: SystemManualDoc[] = [
     title: "홈페이지관리 사용설명서",
     lead:
       "CMS와 부가 설정으로 공개 페이지 문구·이미지·시설 카드·팝업·갤러리 등을 운영하는 방법을 안내합니다.",
-    imageSrc: "/manual/site-manage.svg",
+    imageSrc: "/manual/shots/cms-home.png",
     pdfFile: "site-manage-manual.pdf",
     category: "manual",
+    accent: "sky",
+    sectionImages: [
+      "/manual/shots/cms-home.png",
+      "/manual/shots/home.png",
+      "/manual/shots/facilities.png",
+      "/manual/shots/cms-home.png",
+      "/manual/shots/guide.png",
+      "/manual/ui-cms.svg",
+      "/manual/shots/cms-home.png",
+    ],
     sections: [
       {
         heading: "1. 대상 권한 · 진입",
@@ -205,9 +261,17 @@ export const SYSTEM_MANUAL_DOCS: SystemManualDoc[] = [
     title: "업무관리 사용설명서",
     lead:
       "상담 접수, 상조팀장, 갤러리 등 일상 운영 업무 화면의 사용 방법을 안내합니다.",
-    imageSrc: "/manual/work-manage.svg",
+    imageSrc: "/manual/shots/consultations.png",
     pdfFile: "work-manage-manual.pdf",
     category: "manual",
+    accent: "rose",
+    sectionImages: [
+      "/manual/shots/consultations.png",
+      "/manual/shots/consultations.png",
+      "/manual/ui-work.svg",
+      "/manual/shots/facilities.png",
+      "/manual/shots/consultations.png",
+    ],
     sections: [
       {
         heading: "1. 대상 · 메뉴 구성",
@@ -274,9 +338,18 @@ export const SYSTEM_MANUAL_DOCS: SystemManualDoc[] = [
     title: "경영관리 사용설명서",
     lead:
       "빈소 일정·상주/빈소 현황·정산 등 경영 데이터 화면의 이용 방법을 안내합니다.",
-    imageSrc: "/manual/mgmt-manage.svg",
+    imageSrc: "/manual/shots/rooms.png",
     pdfFile: "mgmt-manage-manual.pdf",
     category: "manual",
+    accent: "lilac",
+    sectionImages: [
+      "/manual/shots/rooms.png",
+      "/manual/shots/rooms.png",
+      "/manual/shots/status.png",
+      "/manual/shots/rooms.png",
+      "/manual/ui-mgmt.svg",
+      "/manual/ui-tech.svg",
+    ],
     sections: [
       {
         heading: "1. 대상 권한",
@@ -337,9 +410,18 @@ export const SYSTEM_MANUAL_DOCS: SystemManualDoc[] = [
     title: "시스템 구조",
     lead:
       "IHFC 웹서비스의 계층·역할·주요 경로·데이터 흐름을 기술적으로 정리합니다.",
-    imageSrc: "/manual/architecture.svg",
+    imageSrc: "/manual/shots/cms-home.png",
     pdfFile: "architecture.pdf",
     category: "tech",
+    accent: "ink",
+    sectionImages: [
+      "/manual/ui-tech.svg",
+      "/manual/ui-tech.svg",
+      "/manual/shots/home.png",
+      "/manual/shots/cms-home.png",
+      "/manual/shots/rooms.png",
+      "/manual/ui-tech.svg",
+    ],
     sections: [
       {
         heading: "1. 한눈에 보는 구조",
@@ -403,9 +485,20 @@ export const SYSTEM_MANUAL_DOCS: SystemManualDoc[] = [
     title: "테크니컬 매뉴얼",
     lead:
       "설치·환경변수·인증·미들웨어·주요 API·운영 시 주의사항을 개발·운영자 기준으로 정리합니다.",
-    imageSrc: "/manual/technical.svg",
+    imageSrc: "/manual/ui-tech.svg",
     pdfFile: "technical-manual.pdf",
     category: "tech",
+    accent: "sky",
+    sectionImages: [
+      "/manual/ui-tech.svg",
+      "/manual/shots/cms-home.png",
+      "/manual/shots/consultations.png",
+      "/manual/ui-tech.svg",
+      "/manual/shots/rooms.png",
+      "/manual/shots/facilities.png",
+      "/manual/ui-tech.svg",
+      "/manual/ui-tech.svg",
+    ],
     sections: [
       {
         heading: "1. 로컬 실행",
@@ -469,7 +562,7 @@ export const SYSTEM_MANUAL_DOCS: SystemManualDoc[] = [
         heading: "6. 이미지 · PDF 운영",
         bullets: [
           "갤러리: sharp로 5MB 이하 맞춤, 클라이언트 사전 압축 가능",
-          "시스템 설명서 PDF: public/manual/pdf/*.pdf",
+          "시스템 설명서 PDF: public/manual/pdf/*.pdf (A4 가로, 좌측 화면·우측 설명)",
           "재생성: npx tsx scripts/generate-system-manuals.ts (한국어 폰트 자동 다운로드)",
         ],
       },
@@ -499,9 +592,19 @@ export const SYSTEM_MANUAL_DOCS: SystemManualDoc[] = [
     title: "몽고디비 콜렉션의 구조",
     lead:
       "Mongoose 모델 기준으로 주요 컬렉션의 용도·관계·운영 시 주의점을 정리합니다.",
-    imageSrc: "/manual/mongodb.svg",
+    imageSrc: "/manual/ui-tech.svg",
     pdfFile: "mongodb-collections.pdf",
     category: "tech",
+    accent: "mint",
+    sectionImages: [
+      "/manual/ui-tech.svg",
+      "/manual/shots/cms-home.png",
+      "/manual/shots/consultations.png",
+      "/manual/shots/status.png",
+      "/manual/shots/rooms.png",
+      "/manual/ui-tech.svg",
+      "/manual/ui-tech.svg",
+    ],
     sections: [
       {
         heading: "1. 개요",
