@@ -1,4 +1,5 @@
 import sharp from "sharp";
+import { GALLERY_UPLOAD_MAX_BYTES } from "@/lib/gallery-upload-limit";
 import { connectDB } from "@/lib/mongodb";
 import { GalleryAsset } from "@/models/GalleryAsset";
 import { Gallery } from "@/models/Gallery";
@@ -8,8 +9,7 @@ import { SiteSettings } from "@/models/SiteSettings";
 import { StaticBundle } from "@/models/StaticBundle";
 
 const MEDIA_PREFIX = "/api/gallery/media/";
-/** Render 등 배포 환경 요청 본문 여유를 고려 */
-const MAX_BYTES = 5 * 1024 * 1024;
+const MAX_BYTES = GALLERY_UPLOAD_MAX_BYTES;
 
 const EXT_BY_MIME: Record<string, string> = {
   "image/jpeg": ".jpg",
@@ -50,7 +50,41 @@ function galleryFileNameWithMime(fileName: string, mimeType: string) {
   return `${base}${ext}`;
 }
 
-/** 5MB 초과 이미지는 해상도·품질을 낮춰 저장 한도 이하로 맞춥니다. */
+type GalleryEncodeMode = "jpeg" | "webp" | "webp-animated";
+
+async function encodeGalleryRaster(
+  input: Buffer,
+  opts: {
+    animated: boolean;
+    mode: GalleryEncodeMode;
+    edge: number;
+    quality: number;
+  }
+): Promise<Buffer> {
+  const pipeline = sharp(input, {
+    animated: opts.animated,
+    failOn: "none",
+  })
+    .rotate()
+    .resize({
+      width: opts.edge,
+      height: opts.edge,
+      fit: "inside",
+      withoutEnlargement: true,
+    });
+
+  if (opts.mode === "jpeg") {
+    return pipeline.jpeg({ quality: opts.quality, mozjpeg: true }).toBuffer();
+  }
+  if (opts.mode === "webp-animated") {
+    return pipeline.webp({ quality: opts.quality, effort: 2 }).toBuffer();
+  }
+  return pipeline
+    .webp({ quality: opts.quality, alphaQuality: opts.quality, effort: 2 })
+    .toBuffer();
+}
+
+/** 5MB 초과 이미지는 해상도·품질을 낮춰 저장 한도 이하로 맞춥니다. (GIF 등 서버 폴백) */
 async function fitGalleryImageBuffer(
   input: Buffer,
   sourceMime: string
@@ -64,40 +98,46 @@ async function fitGalleryImageBuffer(
   const hasAlpha = sourceMime === "image/png" && meta.hasAlpha === true;
   const isAnimated = animated && (meta.pages ?? 1) > 1;
 
-  let maxEdge = Math.max(meta.width ?? 4096, meta.height ?? 4096);
-  maxEdge = Math.min(maxEdge, 4096);
+  const longEdge = Math.max(meta.width ?? 1, meta.height ?? 1);
+  const mode: GalleryEncodeMode = isAnimated
+    ? "webp-animated"
+    : hasAlpha || sourceMime === "image/webp"
+      ? "webp"
+      : "jpeg";
+  const mimeType =
+    mode === "jpeg" ? "image/jpeg" : "image/webp";
 
-  for (let step = 0; step < 32; step++) {
-    const quality = Math.max(32, 92 - step * 2);
-    const edge = Math.max(480, maxEdge - Math.floor(step / 3) * 256);
+  let baseEdge = Math.min(
+    4096,
+    Math.max(
+      480,
+      Math.floor(longEdge * Math.sqrt((MAX_BYTES * 0.9) / input.length))
+    )
+  );
 
-    const pipeline = sharp(input, { animated, failOn: "none" })
-      .rotate()
-      .resize({
-        width: edge,
-        height: edge,
-        fit: "inside",
-        withoutEnlargement: true,
+  for (let edgePass = 0; edgePass < 5; edgePass++) {
+    const edge = Math.max(480, baseEdge - edgePass * 200);
+    let lo = 42;
+    let hi = 90;
+    let best: Buffer | null = null;
+
+    while (lo <= hi) {
+      const quality = (lo + hi) >> 1;
+      const buffer = await encodeGalleryRaster(input, {
+        animated,
+        mode,
+        edge,
+        quality,
       });
-
-    let buffer: Buffer;
-    let mimeType: string;
-
-    if (isAnimated || sourceMime === "image/webp") {
-      buffer = await pipeline.webp({ quality, effort: 4 }).toBuffer();
-      mimeType = "image/webp";
-    } else if (hasAlpha) {
-      buffer = await pipeline
-        .webp({ quality, alphaQuality: quality })
-        .toBuffer();
-      mimeType = "image/webp";
-    } else {
-      buffer = await pipeline.jpeg({ quality, mozjpeg: true }).toBuffer();
-      mimeType = "image/jpeg";
+      if (buffer.length <= MAX_BYTES) {
+        best = buffer;
+        lo = quality + 1;
+      } else {
+        hi = quality - 1;
+      }
     }
-
-    if (buffer.length <= MAX_BYTES) {
-      return { buffer, mimeType };
+    if (best) {
+      return { buffer: best, mimeType };
     }
   }
 

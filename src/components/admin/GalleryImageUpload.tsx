@@ -1,6 +1,8 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { compressGalleryImageFile } from "@/lib/gallery-image-compress-client";
+import { GALLERY_UPLOAD_MAX_BYTES } from "@/lib/gallery-upload-limit";
 
 type Props = {
   imageUrl: string;
@@ -14,18 +16,24 @@ export function GalleryImageUpload({
   disabled,
 }: Props) {
   const inputRef = useRef<HTMLInputElement>(null);
-  const [uploading, setUploading] = useState(false);
+  const [busyLabel, setBusyLabel] = useState("");
   const [error, setError] = useState("");
+  const uploading = busyLabel.length > 0;
 
   async function onFileChange(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
     e.target.value = "";
     if (!file) return;
     setError("");
-    setUploading(true);
     try {
+      let prepared = file;
+      if (file.size > GALLERY_UPLOAD_MAX_BYTES) {
+        setBusyLabel("용량 조정 중…");
+        prepared = await compressGalleryImageFile(file);
+      }
+      setBusyLabel("업로드 중…");
       const body = new FormData();
-      body.append("file", file);
+      body.append("file", prepared);
       const res = await fetch("/api/gallery/upload", {
         method: "POST",
         body,
@@ -43,7 +51,7 @@ export function GalleryImageUpload({
     } catch {
       setError("업로드 중 오류가 발생했습니다.");
     } finally {
-      setUploading(false);
+      setBusyLabel("");
     }
   }
 
@@ -65,11 +73,11 @@ export function GalleryImageUpload({
           disabled={disabled || uploading}
           onClick={() => inputRef.current?.click()}
         >
-          {uploading ? "업로드 중…" : "파일 선택 · 업로드"}
+          {busyLabel || "파일 선택 · 업로드"}
         </button>
       </div>
       <p className="gallery-upload-hint">
-        JPEG · PNG · WebP · GIF · 저장 시 최대 5MB (초과 시 자동 축소) · MongoDB
+        JPEG · PNG · WebP · GIF · 저장 시 최대 5MB (초과 시 브라우저에서 먼저 축소) · MongoDB
       </p>
       {error && <p className="msg err gallery-upload-err">{error}</p>}
       {imageUrl ? (
