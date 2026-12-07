@@ -23,6 +23,7 @@ export const SYSTEM_TECH_LINKS: SystemMenuLink[] = [
 
 export const SYSTEM_UTIL_LINKS: SystemMenuLink[] = [
   { href: "/admin/system/visits", label: "방문 통계" },
+  { href: "/admin/system/kakao", label: "카카오톡 보내기" },
   { href: "/admin/system/solapi", label: "솔라피·카카오톡 연동" },
 ];
 

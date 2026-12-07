@@ -78,7 +78,7 @@ export default function SystemSolapiPage() {
 
       <h2 style={{ marginTop: "1.4rem" }}>업무 화면 바로가기</h2>
       <div className="inline-actions" style={{ flexWrap: "wrap", gap: "0.5rem" }}>
-        <Link className="btn btn-primary" href="/admin/kakao">
+        <Link className="btn btn-primary" href="/admin/system/kakao">
           카카오톡 보내기
         </Link>
         <Link className="btn btn-ghost" href="/admin/sms">
