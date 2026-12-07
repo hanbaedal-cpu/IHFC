@@ -74,8 +74,26 @@ export async function fetchSolapiBlockedPhones(): Promise<{
  * - 목록에 있으면 차단 ON
  * - 이전에 차단이었는데 목록에 없으면 OFF
  */
+function friendlySolapiBlockError(error: unknown) {
+  const raw = error instanceof Error ? error.message : String(error || "");
+  if (/block:read/i.test(raw) || /권한이 없습니다/i.test(raw)) {
+    return (
+      "솔라피 API Key에「수신거부·차단 조회(block:read)」권한이 없습니다. " +
+      "솔라피 콘솔 → 개발 → API Key에서 해당 권한이 포함된 키를 새로 만든 뒤 " +
+      "서버 환경변수 SOLAPI_API_KEY / SOLAPI_API_SECRET을 교체해 주세요."
+    );
+  }
+  return raw || "수신차단 동기화에 실패했습니다.";
+}
+
 export async function syncSolapiBlocksToLeaders() {
-  const { mockMode, entries } = await fetchSolapiBlockedPhones();
+  let fetched: Awaited<ReturnType<typeof fetchSolapiBlockedPhones>>;
+  try {
+    fetched = await fetchSolapiBlockedPhones();
+  } catch (error) {
+    throw new Error(friendlySolapiBlockError(error));
+  }
+  const { mockMode, entries } = fetched;
   await connectDB();
 
   if (mockMode) {
