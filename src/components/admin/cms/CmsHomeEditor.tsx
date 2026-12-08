@@ -112,6 +112,13 @@ export function CmsHomeEditor() {
   const [settings, setSettings] = useState<Settings>(empty);
   const [activeSlotId, setActiveSlotId] = useState("heroTitle");
   const [message, setMessage] = useState("");
+  const [messageError, setMessageError] = useState(false);
+  const [pendingSave, setPendingSave] = useState(false);
+
+  function notify(text: string, isError = false) {
+    setMessage(text);
+    setMessageError(isError);
+  }
   const [loading, setLoading] = useState(false);
   const [facilities, setFacilities] = useState<FacilityCard[]>([]);
   const [facIndex, setFacIndex] = useState(0);
@@ -312,53 +319,61 @@ export function CmsHomeEditor() {
 
   async function save() {
     setLoading(true);
-    setMessage("");
-    const res = await fetch("/api/settings", {
-      method: "PUT",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        phone: settings.phone,
-        heroEyebrow: settings.heroEyebrow,
-        heroTitle: settings.heroTitle,
-        heroSubtitle: settings.heroSubtitle,
-        consultLabel: settings.consultLabel,
-        consultTitle: settings.consultTitle,
-        consultLead: settings.consultLead,
-        consultName: settings.consultName,
-        consultPhone: settings.consultPhone,
-        consultSubmit: settings.consultSubmit,
-        heroImageUrl: settings.heroImageUrl,
-        aboutTitle: settings.aboutTitle,
-        aboutBody: settings.aboutBody,
-        aboutImageUrl: settings.aboutImageUrl,
-        locationMapUrl: settings.locationMapUrl,
-        ...Object.fromEntries(
-          LOCATION_FIELD_DEFS.map((def) => [def.id, settings[def.id] ?? ""])
-        ),
-        fontFamily: settings.fontFamily,
-        fontSize: settings.fontSize,
-        textColor: settings.textColor,
-        backgroundColor: settings.backgroundColor,
-        emphasis: settings.emphasis,
-        heroMaskColor: settings.heroMaskColor,
-        heroMaskOpacity: settings.heroMaskOpacity,
-        heroMaskEnd: settings.heroMaskEnd,
-        fontSizePercent: settings.fontSizePercent,
-        slotStyles: settings.slotStyles,
-      }),
-    });
-    let ok = res.ok;
-    if (ok) {
+    notify("");
+    try {
+      const res = await fetch("/api/settings", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          phone: settings.phone,
+          heroEyebrow: settings.heroEyebrow,
+          heroTitle: settings.heroTitle,
+          heroSubtitle: settings.heroSubtitle,
+          consultLabel: settings.consultLabel,
+          consultTitle: settings.consultTitle,
+          consultLead: settings.consultLead,
+          consultName: settings.consultName,
+          consultPhone: settings.consultPhone,
+          consultSubmit: settings.consultSubmit,
+          heroImageUrl: settings.heroImageUrl,
+          aboutTitle: settings.aboutTitle,
+          aboutBody: settings.aboutBody,
+          aboutImageUrl: settings.aboutImageUrl,
+          locationMapUrl: settings.locationMapUrl,
+          ...Object.fromEntries(
+            LOCATION_FIELD_DEFS.map((def) => [def.id, settings[def.id] ?? ""])
+          ),
+          fontFamily: settings.fontFamily,
+          fontSize: settings.fontSize,
+          textColor: settings.textColor,
+          backgroundColor: settings.backgroundColor,
+          emphasis: settings.emphasis,
+          heroMaskColor: settings.heroMaskColor,
+          heroMaskOpacity: settings.heroMaskOpacity,
+          heroMaskEnd: settings.heroMaskEnd,
+          fontSizePercent: settings.fontSizePercent,
+          slotStyles: settings.slotStyles,
+        }),
+      });
+      if (!res.ok) {
+        const err = await res.json().catch(() => null);
+        notify(
+          err?.error ||
+            (res.status === 401
+              ? "로그인이 만료되었습니다. 다시 로그인해 주세요."
+              : "저장에 실패했습니다."),
+          true
+        );
+        return;
+      }
       const facRes = await fetch("/api/facilities", {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ items: facilities }),
       });
-      ok = facRes.ok;
       if (!facRes.ok) {
         const err = await facRes.json().catch(() => null);
-        setLoading(false);
-        setMessage(err?.error || "시설 카드 저장 실패 (이름은 필수입니다)");
+        notify(err?.error || "시설 카드 저장 실패 (이름은 필수입니다)", true);
         return;
       }
       const guideRes = await fetch("/api/guide-steps", {
@@ -368,13 +383,19 @@ export function CmsHomeEditor() {
       });
       if (!guideRes.ok) {
         const err = await guideRes.json().catch(() => null);
-        setLoading(false);
-        setMessage(err?.error || "이용안내 저장 실패 (단계 제목은 필수입니다)");
+        notify(
+          err?.error || "이용안내 저장 실패 (단계 제목은 필수입니다)",
+          true
+        );
         return;
       }
+      setPendingSave(false);
+      notify("저장되었습니다.");
+    } catch {
+      notify("저장 중 오류가 발생했습니다. 네트워크를 확인해 주세요.", true);
+    } finally {
+      setLoading(false);
     }
-    setLoading(false);
-    setMessage(ok ? "저장되었습니다." : "저장에 실패했습니다.");
   }
 
   const phone = settings.phone || "032-500-0444";
@@ -1008,13 +1029,17 @@ export function CmsHomeEditor() {
           textValue={fieldText(activeSlotId)}
           onTextChange={(v) => setFieldText(activeSlotId, v)}
           imageUrl={activeSlotId === "aboutImage" ? settings.aboutImageUrl : settings.heroImageUrl}
-          onImageUrlChange={(url) =>
+          onImageUrlChange={(url) => {
             setSettings((s) =>
               activeSlotId === "aboutImage"
                 ? { ...s, aboutImageUrl: url }
                 : { ...s, heroImageUrl: url }
-            )
-          }
+            );
+            setPendingSave(true);
+            notify(
+              "이미지가 선택되었습니다. 아래 「저장」을 눌러야 반영됩니다."
+            );
+          }}
           blockStyle={blockStyle}
           onBlockStyleChange={(next) =>
             setSettings((s) => ({
@@ -1032,6 +1057,8 @@ export function CmsHomeEditor() {
           onSave={save}
           saving={loading}
           message={message}
+          messageError={messageError}
+          pendingSave={pendingSave}
         />
         )
       }

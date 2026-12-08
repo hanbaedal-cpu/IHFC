@@ -30,6 +30,9 @@ type Props = {
   onSave: () => void;
   saving?: boolean;
   message?: string;
+  messageError?: boolean;
+  /** 이미지 등 선택 후 아직 저장 전 */
+  pendingSave?: boolean;
   extraActions?: React.ReactNode;
 };
 
@@ -49,6 +52,8 @@ export function CmsSlotPanel({
   onSave,
   saving,
   message,
+  messageError,
+  pendingSave,
   extraActions,
 }: Props) {
   const [galleryOpen, setGalleryOpen] = useState(false);
@@ -92,13 +97,22 @@ export function CmsSlotPanel({
     active?.kind === "image";
 
   return (
-    <aside className="cms-slot-panel" aria-label="슬롯 편집">
+    <aside id="cms-slot-panel" className="cms-slot-panel" aria-label="슬롯 편집">
       <div className="cms-slot-panel-head">
         <h2>슬롯 편집</h2>
         <code className="cms-slot-path">{pathLabel}</code>
       </div>
 
-      {message && <div className="msg ok cms-slot-msg">{message}</div>}
+      {message && (
+        <div className={`msg ${messageError ? "err" : "ok"} cms-slot-msg`}>
+          {message}
+        </div>
+      )}
+      {!message && pendingSave && (
+        <div className="msg ok cms-slot-msg">
+          변경 사항이 있습니다. 「저장」을 눌러 반영하세요.
+        </div>
+      )}
 
       {showImage && (
         <div className="cms-slot-block">
@@ -111,7 +125,7 @@ export function CmsSlotPanel({
           </button>
           <p className="cms-slot-hint">
             홈페이지관리에서는 갤러리 이미지만 사용합니다. 새 이미지는 업무관리 →
-            갤러리에서 먼저 등록하세요.
+            갤러리에서 먼저 등록하세요. 선택 후 반드시 「저장」을 누르세요.
           </p>
           <p className="cms-slot-img-path" title={imageUrl}>
             {imageUrl || "(기본 이미지)"}
@@ -355,14 +369,19 @@ export function CmsSlotPanel({
 
       {extraActions}
 
-      <button
-        type="button"
-        className="btn btn-primary cms-slot-save"
-        disabled={saving}
-        onClick={onSave}
-      >
-        {saving ? "저장 중…" : "저장"}
-      </button>
+      <div className="cms-slot-save-bar">
+        {pendingSave ? (
+          <p className="cms-slot-save-hint">저장하지 않으면 반영되지 않습니다.</p>
+        ) : null}
+        <button
+          type="button"
+          className="btn btn-primary cms-slot-save"
+          disabled={saving}
+          onClick={onSave}
+        >
+          {saving ? "저장 중…" : pendingSave ? "저장 (변경 있음)" : "저장"}
+        </button>
+      </div>
     </aside>
   );
 }

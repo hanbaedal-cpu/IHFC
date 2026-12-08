@@ -62,7 +62,14 @@ export function CmsPageEditor({ pageKey }: { pageKey: PageKey }) {
   const [visual, setVisual] = useState<VisualStyle>({ ...DEFAULT_VISUAL_STYLE });
   const [activeSlotId, setActiveSlotId] = useState("title");
   const [message, setMessage] = useState("");
+  const [messageError, setMessageError] = useState(false);
+  const [pendingSave, setPendingSave] = useState(false);
   const [loading, setLoading] = useState(false);
+
+  function notify(text: string, isError = false) {
+    setMessage(text);
+    setMessageError(isError);
+  }
   const [facilities, setFacilities] = useState<FacilityCard[]>([]);
   const [facIndex, setFacIndex] = useState(0);
   const facilityMode = pageKey === "facilities" && activeSlotId.startsWith("facility:");
@@ -241,8 +248,9 @@ export function CmsPageEditor({ pageKey }: { pageKey: PageKey }) {
   }
 
   useEffect(() => {
-    setMessage("");
-    setActiveSlotId("title");
+    notify("");
+    setPendingSave(false);
+    setActiveSlotId(pageKey === "about" ? "pageImage" : "title");
     load(pageKey);
     if (pageKey === "facilities") loadFacilities();
     if (pageKey === "guide") loadGuideSteps();
@@ -262,50 +270,66 @@ export function CmsPageEditor({ pageKey }: { pageKey: PageKey }) {
 
   async function save() {
     setLoading(true);
-    setMessage("");
-    const res = await fetch("/api/pages", {
-      method: "PUT",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        key: pageKey,
-        title: form.title,
-        subtitle: form.subtitle,
-        body: form.body,
-        fontSizePercent: form.fontSizePercent,
-        slotStyles: form.slotStyles,
-        ...visual,
-      }),
-    });
-    let ok = res.ok;
-    if (ok && pageKey === "facilities") {
-      const facRes = await fetch("/api/facilities", {
+    notify("");
+    try {
+      const res = await fetch("/api/pages", {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ items: facilities }),
+        body: JSON.stringify({
+          key: pageKey,
+          title: form.title,
+          subtitle: form.subtitle,
+          body: form.body,
+          fontSizePercent: form.fontSizePercent,
+          slotStyles: form.slotStyles,
+          ...visual,
+        }),
       });
-      ok = facRes.ok;
-      if (!facRes.ok) {
-        const err = await facRes.json().catch(() => null);
-        setLoading(false);
-        setMessage(err?.error || "시설 카드 저장 실패 (이름은 필수입니다)");
+      if (!res.ok) {
+        const err = await res.json().catch(() => null);
+        notify(
+          err?.error ||
+            (res.status === 401
+              ? "로그인이 만료되었습니다. 다시 로그인해 주세요."
+              : "저장에 실패했습니다."),
+          true
+        );
         return;
       }
-    }
-    if (ok && pageKey === "guide") {
-      const guideRes = await fetch("/api/guide-steps", {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ items: guideSteps }),
-      });
-      if (!guideRes.ok) {
-        const err = await guideRes.json().catch(() => null);
-        setLoading(false);
-        setMessage(err?.error || "이용안내 저장 실패 (단계 제목은 필수입니다)");
-        return;
+      if (pageKey === "facilities") {
+        const facRes = await fetch("/api/facilities", {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ items: facilities }),
+        });
+        if (!facRes.ok) {
+          const err = await facRes.json().catch(() => null);
+          notify(err?.error || "시설 카드 저장 실패 (이름은 필수입니다)", true);
+          return;
+        }
       }
+      if (pageKey === "guide") {
+        const guideRes = await fetch("/api/guide-steps", {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ items: guideSteps }),
+        });
+        if (!guideRes.ok) {
+          const err = await guideRes.json().catch(() => null);
+          notify(
+            err?.error || "이용안내 저장 실패 (단계 제목은 필수입니다)",
+            true
+          );
+          return;
+        }
+      }
+      setPendingSave(false);
+      notify("저장되었습니다.");
+    } catch {
+      notify("저장 중 오류가 발생했습니다. 네트워크를 확인해 주세요.", true);
+    } finally {
+      setLoading(false);
     }
-    setLoading(false);
-    setMessage(ok ? "저장되었습니다." : "저장 실패");
   }
 
   async function resetPage() {
@@ -322,7 +346,19 @@ export function CmsPageEditor({ pageKey }: { pageKey: PageKey }) {
       setActiveSlotId("title");
     }
     await load(pageKey);
-    setMessage("기본값으로 초기화되었습니다.");
+    setPendingSave(false);
+    notify("기본값으로 초기화되었습니다.");
+  }
+
+  function selectSlotAndScroll(id: string) {
+    setActiveSlotId(id);
+    if (typeof window !== "undefined" && window.matchMedia("(max-width: 1100px)").matches) {
+      window.requestAnimationFrame(() => {
+        document
+          .getElementById("cms-slot-panel")
+          ?.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+    }
   }
 
   const extra = (
@@ -350,7 +386,7 @@ export function CmsPageEditor({ pageKey }: { pageKey: PageKey }) {
                   <CmsEditableSlot
                     slotId="pageImage"
                     selected={activeSlotId === "pageImage"}
-                    onSelect={setActiveSlotId}
+                    onSelect={selectSlotAndScroll}
                     className="rd-about-photo"
                   >
                     {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -591,7 +627,7 @@ export function CmsPageEditor({ pageKey }: { pageKey: PageKey }) {
           pathLabel={slotPath(pageKey, activeSlotId)}
           slots={slots}
           activeSlotId={activeSlotId}
-          onSelectSlot={setActiveSlotId}
+          onSelectSlot={selectSlotAndScroll}
           slotStyles={form.slotStyles}
           onSlotStylesChange={(slotStyles) =>
             setForm((f) => ({ ...f, slotStyles }))
@@ -599,7 +635,13 @@ export function CmsPageEditor({ pageKey }: { pageKey: PageKey }) {
           textValue={fieldText(activeSlotId)}
           onTextChange={(v) => setFieldText(activeSlotId, v)}
           imageUrl={visual.imageUrl}
-          onImageUrlChange={(url) => setVisual((v) => ({ ...v, imageUrl: url }))}
+          onImageUrlChange={(url) => {
+            setVisual((v) => ({ ...v, imageUrl: url }));
+            setPendingSave(true);
+            notify(
+              "이미지가 선택되었습니다. 아래 「저장」을 눌러야 반영됩니다."
+            );
+          }}
           blockStyle={blockStyle}
           onBlockStyleChange={(next) => {
             setVisual((v) => ({
@@ -617,6 +659,8 @@ export function CmsPageEditor({ pageKey }: { pageKey: PageKey }) {
           onSave={save}
           saving={loading}
           message={message}
+          messageError={messageError}
+          pendingSave={pendingSave}
           extraActions={extra}
         />
         )

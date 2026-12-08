@@ -3522,9 +3522,26 @@ th {
   color: var(--muted);
 }
 
+.cms-slot-save-bar {
+  margin-top: 1rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid rgba(26, 67, 53, 0.1);
+}
+
+.cms-slot-save {
+  width: 100%;
+}
+
+.cms-slot-save-hint {
+  margin: 0 0 0.45rem;
+  font-size: 0.82rem;
+  color: #9a3412;
+}
+
 @media (max-width: 1100px) {
   .cms-workbench-stage {
     grid-template-columns: 1fr;
+    padding-bottom: 4.75rem;
   }
 
   .cms-slot-panel {
@@ -3532,10 +3549,29 @@ th {
     max-height: none;
     border-left: none;
     border-top: 1px solid rgba(26, 67, 53, 0.12);
+    padding-bottom: 1.25rem;
   }
 
   .cms-workbench-canvas {
-    max-height: none;
+    max-height: min(52vh, 28rem);
+  }
+
+  /* 모바일: 저장 버튼을 화면 하단에 고정해 놓치지 않게 함 */
+  .cms-slot-save-bar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 95;
+    margin: 0;
+    padding: 0.65rem 0.85rem calc(0.65rem + env(safe-area-inset-bottom, 0px));
+    border-top: 1px solid rgba(26, 67, 53, 0.14);
+    background: rgba(255, 255, 255, 0.97);
+    box-shadow: 0 -6px 20px rgba(20, 40, 30, 0.08);
+  }
+
+  .cms-slot-save-hint {
+    text-align: center;
   }
 }
 
