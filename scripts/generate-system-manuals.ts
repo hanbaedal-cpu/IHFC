@@ -11,6 +11,57 @@ import {
   resolveSectionVisual,
   type SystemManualDoc,
 } from "../src/lib/system-manuals";
+import { SITE_PAGE_MENU, SITE_MANAGE_EXTRA_LINKS } from "../src/lib/site-menu";
+import { WORK_MANAGE_LINKS } from "../src/lib/work-menu";
+import { MGMT_MANAGE_LINKS } from "../src/lib/mgmt-menu";
+import { SYSTEM_UTIL_LINKS } from "../src/lib/system-menu";
+
+/** 교육 자료 1:1 — 소메뉴 라벨이 설명서 섹션 제목에 순서대로 포함되는지 검사 */
+function assertManualMenuOrder() {
+  const checks: { slug: string; labels: string[] }[] = [
+    {
+      slug: "homepage",
+      labels: SITE_PAGE_MENU.map((m) => m.label),
+    },
+    {
+      slug: "site-manage",
+      labels: [
+        ...SITE_PAGE_MENU.map((m) => m.label),
+        ...SITE_MANAGE_EXTRA_LINKS.map((m) => m.label),
+      ],
+    },
+    {
+      slug: "work-manage",
+      labels: WORK_MANAGE_LINKS.map((m) => m.label),
+    },
+    {
+      slug: "mgmt-manage",
+      labels: MGMT_MANAGE_LINKS.map((m) => m.label),
+    },
+    {
+      slug: "system-ops",
+      labels: SYSTEM_UTIL_LINKS.map((m) => m.label),
+    },
+  ];
+
+  for (const check of checks) {
+    const doc = SYSTEM_MANUAL_DOCS.find((d) => d.slug === check.slug);
+    if (!doc) throw new Error(`설명서 없음: ${check.slug}`);
+    const headings = doc.sections.map((s) => s.heading);
+    let from = 0;
+    for (const label of check.labels) {
+      const idx = headings.findIndex((h, i) => i >= from && h.includes(label));
+      if (idx < 0) {
+        throw new Error(
+          `[1:1 실패] ${check.slug}: 메뉴 「${label}」에 대응하는 섹션이 없거나 순서가 어긋남\n` +
+            `섹션: ${headings.join(" | ")}`
+        );
+      }
+      from = idx + 1;
+    }
+    console.log(`menu-order OK: ${check.slug} (${check.labels.length})`);
+  }
+}
 
 const ROOT = join(__dirname, "..");
 const FONT_DIR = join(ROOT, "assets", "fonts");
@@ -305,11 +356,19 @@ async function renderSectionPage(
   type DrawLine = { text: string; size: number; color: [number, number, number]; h: number };
 
   const linesToDraw: DrawLine[] = [];
-  doc.setFontSize(13);
+  // 화면 매뉴얼과 동일: 본문 12pt, 제목 13.5pt, 문단 사이 빈줄
+  const bodySize = 12;
+  const headingSize = 13.5;
+  doc.setFontSize(headingSize);
   for (const line of wrapLines(doc, headingText, rightW)) {
-    linesToDraw.push({ text: line, size: 13, color: [24, 55, 45], h: 6.5 });
+    linesToDraw.push({
+      text: line,
+      size: headingSize,
+      color: [24, 55, 45],
+      h: 7,
+    });
   }
-  linesToDraw.push({ text: "", size: 9.5, color: [35, 48, 42], h: 2 });
+  linesToDraw.push({ text: "", size: bodySize, color: [35, 48, 42], h: 3.5 });
 
   let pIdx = startParagraph;
   let bIdx = startBullet;
@@ -350,15 +409,15 @@ async function renderSectionPage(
     return true;
   };
 
-  doc.setFontSize(9.5);
+  doc.setFontSize(bodySize);
   while (pIdx < paragraphs.length) {
     const wrapped = wrapLines(doc, paragraphs[pIdx], rightW);
-    if (!pushWrapped(wrapped, 9.5, [35, 48, 42], 5.1, 2.2)) break;
+    if (!pushWrapped(wrapped, bodySize, [35, 48, 42], 5.8, 4.2)) break;
     pIdx += 1;
   }
   while (fitsAll && bIdx < bullets.length) {
     const wrapped = wrapLines(doc, `• ${bullets[bIdx]}`, rightW - 1);
-    if (!pushWrapped(wrapped, 9.5, [35, 48, 42], 5, 1.2)) break;
+    if (!pushWrapped(wrapped, bodySize, [35, 48, 42], 5.6, 2.4)) break;
     bIdx += 1;
   }
 
@@ -422,6 +481,8 @@ async function buildManualPdf(
 }
 
 async function main() {
+  assertManualMenuOrder();
+
   const fontPath = await ensureFont();
   const fontBin = readFileSync(fontPath);
   const fontB64 = fontBin.toString("base64");

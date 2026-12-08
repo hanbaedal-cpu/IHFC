@@ -65,12 +65,12 @@ export const SYSTEM_MANUAL_DOCS: SystemManualDoc[] = [
     accent: "sage",
     sectionImages: [
       "/manual/shots/home.png",
-      "/manual/shots/facilities.png",
-      "/manual/shots/status.png",
-      "/manual/shots/guide.png",
       "/manual/shots/home.png",
-      "/manual/shots/status.png",
+      "/manual/shots/home.png",
+      "/manual/shots/home.png",
       "/manual/shots/facilities.png",
+      "/manual/shots/guide.png",
+      "/manual/shots/status.png",
       "/manual/shots/guide.png",
       "/manual/shots/home.png",
     ],
@@ -83,80 +83,94 @@ export const SYSTEM_MANUAL_DOCS: SystemManualDoc[] = [
         ],
       },
       {
-        heading: "2. 사이트 개요",
+        heading: "2. 사이트 개요 · 상단 메뉴 순서",
         paragraphs: [
           "근로복지공단 인천병원 장례식장 공식 웹사이트입니다. PC·태블릿·스마트폰 브라우저에서 이용할 수 있습니다.",
-          "상단에는 공지 띠와 내비게이션이 고정되어, 스크롤해도 메뉴·전화·언어 전환에 바로 접근할 수 있습니다.",
+          "상단 메뉴·소메뉴는 아래 화면 순서와 같습니다. (로고 클릭 = 메인홈)",
         ],
         bullets: [
-          "주요 목적: 장례식장 소개, 시설 안내, 이용 절차, 실시간 빈소현황, 오시는 길, 24시간 상담 접수",
-          "다국어: 한국어 · 영어 · 중국어 (우측 상단 언어 전환)",
-          "긴급 연락: 「24시간 상담」 버튼(전화 연결). 관리 계정(basic)으로 로그인한 상태에서는 이 버튼이 숨겨질 수 있습니다.",
+          "메인홈 (/)",
+          "장례식장안내 (/about)",
+          "시설안내 (/facilities)",
+          "이용안내 (/guide)",
+          "빈소현황 (/status)",
+          "오시는길 (/location)",
+          "다국어: 한국어 · 영어 · 중국어 / 긴급 연락: 「24시간 상담」 전화",
         ],
       },
       {
-        heading: "3. 상단 메뉴 (공개)",
-        bullets: [
-          "장례식장 안내(/about): 식장 소개, 운영 안내, 주요 이미지",
-          "시설안내(/facilities): 빈소·입관실·안치실·샤워실·휴게실·조리실 등 카드형 안내",
-          "이용안내(/guide): 임종~발인 단계별 절차",
-          "빈소현황(/status): 현재 안내 중인 빈소·고인·발인 정보",
-          "오시는 길(/location): 주소, 전화, 지도",
-          "사이트맵(/sitemap): 전체 메뉴 구조 (로그인 역할에 따라 관리 메뉴도 표시)",
-        ],
-      },
-      {
-        heading: "4. 홈(메인) 화면 구성",
+        heading: "3. 메인홈",
+        imageSrc: "/manual/shots/home.png",
+        imageCaption: "메인홈 · 히어로·상담",
         paragraphs: [
-          "히어로 영역에는 브랜드·핵심 안내 문구·빈소현황 바로가기·상담 포인트가 배치됩니다.",
-          "이어서 빠른 상담 신청, 장례식장 소개, 시설 미리보기, 이용안내, 빈소현황 요약, 오시는 길·푸터로 이어집니다.",
+          "첫 화면은 히어로(좌측 안내·CTA)와 빠른 상담 신청(우측)이 한 구성으로 보입니다.",
+          "아래로 스크롤하면 장례식장안내·시설·이용·빈소현황·오시는길 요약이 이어지며, 각 상세는 상단 소메뉴에서 열 수 있습니다.",
         ],
         bullets: [
-          "히어로 CTA: 빈소 현황 확인",
-          "포인트 문구 예: 24시간 연중무휴, 고인 이송 지원, 전문 장례지도사 상담",
-          "하단 SNS·주소·전화는 사이트 설정값을 따릅니다.",
+          "히어로 CTA: 빈소 현황 확인 · 상담 전화",
+          "포인트: 24시간 연중무휴, 고인 이송 지원, 전문 장례지도사 상담",
+          "상담 신청: 이름·연락처·개인정보 동의 후 접수 → 업무관리 「상담 신청 리스트」에서 처리",
         ],
       },
       {
-        heading: "5. 빠른 상담 신청",
+        heading: "4. 장례식장안내",
+        imageSrc: "/manual/shots/home.png",
+        imageCaption: "장례식장안내",
         paragraphs: [
-          "이름과 연락처를 입력하고, 개인정보 수집·이용에 동의한 뒤 「상담 신청하기」를 누르면 접수가 완료됩니다.",
-          "접수 데이터는 관리자 「업무관리 → 상담 신청 리스트」에서 확인·처리합니다. 화면 안내에 따라 성공/실패 메시지가 표시됩니다.",
+          "식장 소개, 대표 사진, 운영 안내 문구를 확인합니다. (/about)",
         ],
         bullets: [
-          "필수: 이름, 연락처, 개인정보 동의",
-          "선택: 메모(입력란이 있는 경우)",
-          "긴급 시: 「24시간 상담」 전화로 직접 연락을 권장합니다.",
+          "대표 이미지와 제목·본문",
+          "24시간·빈소 수 등 요약 지표가 함께 보일 수 있습니다.",
         ],
       },
       {
-        heading: "6. 빈소현황 보는 법",
+        heading: "5. 시설안내",
+        imageSrc: "/manual/shots/facilities.png",
+        imageCaption: "시설안내",
         paragraphs: [
-          "빈소명, 고인명, 고인사진, 발인일시 등을 표(또는 모바일 요약 표)로 확인합니다. 「상세」를 누르면 유가족·장지·입관 등 추가 정보가 모달로 열립니다.",
+          "빈소·입관실·안치실·샤워실·휴게실·조리실 등 시설을 카드로 안내합니다. (/facilities)",
         ],
         bullets: [
-          "PC: 넓은 표 + 상세 모달",
-          "모바일: 빈소/고인명 · 사진 · 발인 · 상세 위주의 컴팩트 표",
-          "안내는 수시로 갱신되므로, 방문·조문 전에는 전화로 재확인하세요.",
-          "표시 순서는 운영 정책(예: 101→102→201→202→무빈소→가족장)을 따릅니다.",
+          "PC: 사진 클릭 시 확대(기준 900×600). 「닫기」·배경·Esc로 닫기",
+          "모바일: 확대 없이 카드 목록만 표시",
         ],
       },
       {
-        heading: "7. 시설안내 사진",
+        heading: "6. 이용안내",
+        imageSrc: "/manual/shots/guide.png",
+        imageCaption: "이용안내",
         paragraphs: [
-          "각 시설 카드의 사진·면적·설명을 확인할 수 있습니다.",
+          "임종~발인까지 단계별 체크리스트형 안내를 제공합니다. (/guide)",
         ],
         bullets: [
-          "PC: 사진 클릭 시 확대(기준 가로 900px × 세로 600px, 창이 작으면 비율 유지 축소). 「닫기」·배경 클릭·Esc로 닫기",
-          "모바일: 확대 기능 없음(카드 목록만 표시)",
-          "카드에 보이는 구도는 목록과 확대가 같은 방식(상단 기준 cover)으로 맞춰져 있습니다.",
+          "사전 상담 · 임종 후 이동 · 빈소 이용 · 발인 등 단계 카드",
+          "하단 24시간 상담 전화 안내",
         ],
       },
       {
-        heading: "8. 이용안내 · 오시는 길",
+        heading: "7. 빈소현황",
+        imageSrc: "/manual/shots/status.png",
+        imageCaption: "빈소현황",
         paragraphs: [
-          "이용안내는 단계(사전 상담, 임종 후 이동, 빈소 이용, 발인 등)별로 체크리스트형 안내를 제공합니다. 하단에 24시간 상담 전화 안내가 있습니다.",
-          "오시는 길은 주소·전화·지도(임베드)를 제공합니다. 내비 앱은 지도 화면의 안내에 따라 이용하세요.",
+          "현재 안내 중인 빈소·고인·발인 정보를 표로 확인합니다. (/status)",
+        ],
+        bullets: [
+          "PC: 넓은 표 + 「상세」 모달 / 모바일: 요약 표",
+          "표시 순서 예: 101→102→201→202→무빈소→가족장",
+          "방문·조문 전 전화로 재확인을 권장합니다.",
+        ],
+      },
+      {
+        heading: "8. 오시는길",
+        imageSrc: "/manual/shots/guide.png",
+        imageCaption: "오시는길",
+        paragraphs: [
+          "주소·전화·지도·대중교통·주차 안내를 제공합니다. (/location)",
+        ],
+        bullets: [
+          "지도 이미지 또는 Google 지도 임베드",
+          "주소 복사 · 전화 연결 버튼",
         ],
       },
       {
@@ -173,7 +187,7 @@ export const SYSTEM_MANUAL_DOCS: SystemManualDoc[] = [
     slug: "site-manage",
     title: "홈페이지관리 사용설명서",
     lead:
-      "메인홈 → 장례식장안내 → 시설안내 → 이용안내 → 빈소현황 → 오시는길 순으로 CMS·슬롯 편집을 안내합니다.",
+      "소메뉴 순서(메인홈 → 장례식장안내 → 시설안내 → 이용안내 → 빈소현황 → 오시는길 → SNS → 팝업)로 CMS 편집을 안내합니다.",
     imageSrc: "/manual/shots/cms-home.png",
     pdfFile: "site-manage-manual.pdf",
     category: "manual",
@@ -188,6 +202,7 @@ export const SYSTEM_MANUAL_DOCS: SystemManualDoc[] = [
       "/manual/shots/status.png",
       "/manual/shots/guide.png",
       "/manual/shots/gallery.png",
+      "/manual/shots/gallery.png",
       "/manual/shots/cms-slot-edit.png",
     ],
     sections: [
@@ -197,11 +212,12 @@ export const SYSTEM_MANUAL_DOCS: SystemManualDoc[] = [
         imageCaption: "홈페이지관리 · 메인홈 CMS",
         paragraphs: [
           "홈페이지관리는 admin · staff · ceo · basic · supervisor 역할에서 사용할 수 있습니다.",
-          "로그인 후 상단 「홈페이지관리」에서 아래 순서로 편집합니다. 주소 예: /admin/cms?slug=home",
+          "로그인 후 「홈페이지관리」 소메뉴 순서대로 편집합니다. 주소 예: /admin/cms?slug=home",
         ],
         bullets: [
           "메인홈 → 장례식장안내 → 시설안내 → 이용안내 → 빈소현황 → 오시는길",
-          "부가: SNS 관리, 팝업 관리 (이미지 저장소는 업무관리 「갤러리」)",
+          "부가: SNS 관리 → 팝업 관리",
+          "이미지 저장소는 업무관리 「갤러리」",
         ],
       },
       {
@@ -209,7 +225,7 @@ export const SYSTEM_MANUAL_DOCS: SystemManualDoc[] = [
         imageSrc: "/manual/shots/cms-slot-edit.png",
         imageCaption: "슬롯 편집 실제 화면",
         paragraphs: [
-          "미리보기에서 문구·이미지 영역을 클릭하면 우측(또는 하단)에 「슬롯 편집」 패널이 열립니다. 패널 상단에 경로(예: home.aboutBody)가 표시되어 어떤 슬롯인지 확인할 수 있습니다.",
+          "미리보기에서 문구·이미지 영역을 클릭하면 우측(또는 하단)에 「슬롯 편집」 패널이 열립니다. 패널 상단에 경로(예: home.heroTitle, about.body)가 표시됩니다.",
         ],
         bullets: [
           "편집 슬롯: 드롭다운으로 같은 페이지의 다른 슬롯으로 전환 (제목·본문·이미지·스타일 등)",
@@ -228,16 +244,15 @@ export const SYSTEM_MANUAL_DOCS: SystemManualDoc[] = [
         imageSrc: "/manual/shots/cms-home.png",
         imageCaption: "메인홈 CMS 미리보기",
         paragraphs: [
-          "공개 첫 화면의 히어로·상담 카드·장례식장안내 미리보기 영역을 편집합니다. /admin/cms?slug=home",
+          "메인홈 편집은 첨부·공개 첫 화면과 같은 「히어로 + 빠른 상담」만 다룹니다. /admin/cms?slug=home",
+          "장례식장안내·시설·이용·빈소현황·오시는길은 아래 각 소메뉴에서 따로 편집합니다.",
         ],
         bullets: [
-          "배경 이미지(heroImage): 히어로 배경 사진 — 갤러리에서 선택",
-          "히어로 그라데이션(heroMask): 배경 위 어두운/컬러 마스크 스타일",
+          "배경 이미지(heroImage) · 히어로 그라데이션(heroMask)",
           "서브문구(heroEyebrow) · 제목(heroTitle) · 설명(heroSubtitle)",
           "상담 전화(phone), 상담 라벨·제목·설명, 이름/연락처 안내, 신청 버튼 문구",
-          "상담 카드 배경·스타일(consultCard), 히어로 텍스트 스타일(heroCopy)",
-          "장례식장안내 사진·제목·본문(aboutImage / aboutTitle / aboutBody) — 홈에 노출되는 소개 블록",
-          "편집: 해당 문구/이미지를 클릭 → 슬롯 편집 → 저장",
+          "상담 카드 스타일(consultCard) · 히어로 텍스트 스타일(heroCopy)",
+          "편집: 미리보기 클릭 → 슬롯 편집 → 「저장」",
         ],
       },
       {
@@ -245,13 +260,12 @@ export const SYSTEM_MANUAL_DOCS: SystemManualDoc[] = [
         imageSrc: "/manual/shots/home.png",
         imageCaption: "장례식장안내 페이지",
         paragraphs: [
-          "독립 안내 페이지(/about)의 대표 이미지·제목·본문을 편집합니다. /admin/cms?slug=about",
+          "독립 안내 페이지(/about)와 홈 하단 소개 블록에 쓰이는 대표 이미지·제목·본문을 편집합니다. /admin/cms?slug=about",
         ],
         bullets: [
-          "대표 이미지(pageImage): 상단/좌측 대표 사진",
-          "제목(title) · 본문(body): 슬롯 편집에서 폰트·강조·크기·색·배경 조절",
-          "본문 영역 스타일(textBlock): 본문 묶음 배경·여백 등",
-          "저장 후 공개 /about 과 다국어 표시를 확인",
+          "대표 이미지(pageImage)",
+          "제목(title) · 본문(body) · 본문 영역 스타일(textBlock)",
+          "저장 후 공개 /about · 홈 소개 영역 · 다국어 표시 확인",
         ],
       },
       {
@@ -259,15 +273,13 @@ export const SYSTEM_MANUAL_DOCS: SystemManualDoc[] = [
         imageSrc: "/manual/shots/facilities.png",
         imageCaption: "시설안내 · 카드 편집",
         paragraphs: [
-          "시설 카드(빈소·안치실·입관실 등)를 편집합니다. 카드 클릭 시 「시설 카드 편집」이 열리고, 페이지 제목·본문도 슬롯으로 수정할 수 있습니다. /admin/cms?slug=facilities",
+          "시설 카드(빈소·안치실·입관실 등)를 편집합니다. /admin/cms?slug=facilities",
         ],
         bullets: [
-          "페이지 제목·본문: 슬롯 편집(공통 패널)로 문구·스타일 저장",
-          "카드 이미지: 갤러리에서 선택 (먼저 갤러리 업로드 권장)",
-          "구분(면적)·이름·설명 입력",
-          "표시 순서: ▲/▼ 또는 「카드 표시 순서」 — 저장 후 공개 /facilities 반영",
-          "카드 추가(+) · 삭제(최소 1장 유지될 수 있음)",
-          "이름은 필수. 저장 실패 시 검증 메시지 확인",
+          "페이지 제목·본문 슬롯 편집",
+          "카드 이미지: 갤러리에서 선택 (업무관리 「갤러리」에 먼저 업로드 권장)",
+          "구분(면적)·이름·설명 · 순서 ▲/▼ · 추가/삭제",
+          "이름은 필수. 저장 후 공개 /facilities 확인",
         ],
       },
       {
@@ -275,13 +287,11 @@ export const SYSTEM_MANUAL_DOCS: SystemManualDoc[] = [
         imageSrc: "/manual/shots/guide.png",
         imageCaption: "이용안내 · 단계 편집",
         paragraphs: [
-          "임종~발인 단계 카드를 편집합니다. 단계 카드 클릭으로 제목·메타·세부 항목·순서를 바꿉니다. /admin/cms?slug=guide",
+          "임종~발인 단계 카드를 편집합니다. /admin/cms?slug=guide",
         ],
         bullets: [
-          "페이지 제목·본문 슬롯 편집 가능",
-          "단계 카드: 제목·기간(메타)·체크리스트 항목 수정",
-          "순서 변경·단계 추가/삭제 후 반드시 저장",
-          "공개 /guide 하단 상담 안내와 문구가 어긋나지 않는지 확인",
+          "페이지 제목·본문 슬롯",
+          "단계 카드: 제목·기간(메타)·체크리스트 · 순서·추가/삭제 후 저장",
         ],
       },
       {
@@ -289,12 +299,11 @@ export const SYSTEM_MANUAL_DOCS: SystemManualDoc[] = [
         imageSrc: "/manual/shots/status.png",
         imageCaption: "빈소현황 페이지",
         paragraphs: [
-          "공개 빈소현황(/status)의 안내 문구·스타일을 편집합니다. 실제 빈소·고인·발인 데이터는 경영관리·동기화 쪽이며, CMS는 설명 문구 위주입니다. /admin/cms?slug=status",
+          "공개 빈소현황(/status)의 안내 문구·스타일을 편집합니다. 표 데이터는 경영관리·동기화 쪽입니다. /admin/cms?slug=status",
         ],
         bullets: [
           "제목·본문 슬롯으로 안내 문장 수정",
-          "표에 보이는 빈소 목록 자체는 CMS 슬롯이 아님",
-          "저장 후 공개 /status 문구와 실제 표 데이터가 혼동되지 않게 안내",
+          "빈소 목록 자체는 CMS 슬롯이 아님",
         ],
       },
       {
@@ -302,34 +311,47 @@ export const SYSTEM_MANUAL_DOCS: SystemManualDoc[] = [
         imageSrc: "/manual/shots/cms-home.png",
         imageCaption: "오시는길 · CMS 편집",
         paragraphs: [
-          "주소·전화·교통 안내 문구와 관련 슬롯을 편집합니다. /admin/cms?slug=location",
+          "주소·전화·교통 안내·지도 이미지를 편집합니다. /admin/cms?slug=location",
         ],
         bullets: [
-          "제목·본문 슬롯으로 오시는 길 설명 수정",
-          "지도·주소·전화는 사이트 설정·페이지 필드와 연동될 수 있음 → 저장 후 공개 /location 확인",
-          "내비 안내 문구가 바뀌면 현장 안내와 일치하는지 점검",
+          "제목·본문·교통 안내 필드",
+          "지도 이미지(locationMapUrl)가 있으면 공개 화면에 이미지 표시, 없으면 Google 지도",
+          "저장 후 공개 /location 확인",
         ],
       },
       {
-        heading: "9. 부가 설정 (SNS · 팝업 · 갤러리)",
+        heading: "9. SNS 관리",
         imageSrc: "/manual/shots/gallery.png",
-        imageCaption: "갤러리 · 이미지 저장소",
+        imageCaption: "SNS 관리",
+        paragraphs: [
+          "홈페이지관리 부가 메뉴의 첫 번째입니다. (/admin/sns)",
+        ],
         bullets: [
-          "갤러리(업무관리): CMS·시설·팝업이 쓰는 이미지 등록. 5MB 초과 시 자동 축소",
-          "팝업: 공개 진입 시 배너/공지",
-          "SNS: 페이스북·인스타·유튜브·네이버 블로그 링크",
-          "슬롯의 이미지 선택은 갤러리에 먼저 올린 뒤 연결하는 흐름을 권장",
+          "페이스북 · 인스타그램 · 유튜브 · 네이버 블로그 링크",
+          "저장 후 공개 푸터·SNS 아이콘 확인",
         ],
       },
       {
-        heading: "10. 운영 팁 · 주의",
+        heading: "10. 팝업 관리",
+        imageSrc: "/manual/shots/gallery.png",
+        imageCaption: "팝업 관리",
+        paragraphs: [
+          "홈페이지관리 부가 메뉴의 두 번째입니다. (/admin/popups)",
+        ],
+        bullets: [
+          "공개 진입 시 배너/공지 팝업 등록·기간·노출",
+          "이미지는 업무관리 「갤러리」에 올린 뒤 연결 권장",
+        ],
+      },
+      {
+        heading: "11. 운영 팁 · 주의",
         imageSrc: "/manual/shots/cms-slot-edit.png",
         imageCaption: "저장 전 확인",
         bullets: [
-          "슬롯을 바꾼 뒤 반드시 「저장」",
+          "슬롯을 바꾼 뒤 반드시 「저장」(이미지 선택만으로는 반영되지 않음)",
           "시크릿 창·로그아웃 상태로 공개 페이지 재확인",
           "시설 사진은 목록·확대 구도가 같도록 상단이 중요한 컷 권장",
-          "번역·대용량 저장은 한가한 시간에 일괄 처리 권장",
+          "이미지 저장소는 업무관리 「갤러리」",
           "「기본값으로 초기화」는 시드/코드 기준으로 되돌리므로 실행 전 확인",
         ],
       },
@@ -339,7 +361,7 @@ export const SYSTEM_MANUAL_DOCS: SystemManualDoc[] = [
     slug: "work-manage",
     title: "업무관리 사용설명서",
     lead:
-      "상담 접수, 상조팀장 등록·문자, 갤러리 등 일상 운영 업무 화면을 실제 화면과 함께 안내합니다.",
+      "소메뉴 순서(상담 신청 리스트 → 상조팀장 등록 → SMS/MMS → 동의 요청 발송 → 문자 수신 현황 → 갤러리)로 안내합니다.",
     imageSrc: "/manual/shots/consultations.png",
     pdfFile: "work-manage-manual.pdf",
     category: "manual",
@@ -347,11 +369,13 @@ export const SYSTEM_MANUAL_DOCS: SystemManualDoc[] = [
     sectionImages: [
       "/manual/shots/consultations.png",
       "/manual/shots/consultations.png",
+      "/manual/shots/consultations.png",
       "/manual/shots/leaders.png",
       "/manual/shots/sms.png",
+      "/manual/shots/sms.png",
+      "/manual/shots/leaders.png",
       "/manual/shots/gallery.png",
       "/manual/shots/consultations.png",
-      "/manual/shots/gallery.png",
     ],
     sections: [
       {
@@ -359,26 +383,28 @@ export const SYSTEM_MANUAL_DOCS: SystemManualDoc[] = [
         imageSrc: "/manual/shots/consultations.png",
         imageCaption: "업무관리 · 상담 신청 리스트",
         paragraphs: [
-          "본 문서는 현장·사무 담당자가 「업무관리」 메뉴에서 상담·상조팀장·갤러리를 처리하는 방법을 화면 기준으로 안내합니다.",
+          "본 문서는 현장·사무 담당자가 「업무관리」 소메뉴를 화면 순서대로 처리하는 방법을 안내합니다.",
           "홈페이지 문구·시설 카드 편집은 「홈페이지관리 사용설명서」, 빈소·정산은 「경영관리 사용설명서」를 참고하세요.",
         ],
         bullets: [
           "대상 권한: admin · staff · ceo · basic · supervisor",
-          "진입: 상단 「업무관리」 드롭다운",
+          "진입: 좌측(또는 상단) 「업무관리」",
         ],
       },
       {
-        heading: "2. 메뉴 구성",
+        heading: "2. 메뉴 구성 (소메뉴 순서)",
         imageSrc: "/manual/shots/consultations.png",
         imageCaption: "업무관리 메뉴 화면",
+        paragraphs: [
+          "메뉴에 보이는 순서와 설명서 소제목 순서가 같습니다.",
+        ],
         bullets: [
           "상담 신청 리스트 (/admin/consultations)",
           "상조팀장 등록 (/admin/consultations/status)",
           "SMS, MMS 발송 (/admin/sms)",
-          "갤러리 (/admin/gallery) — CMS·팝업 공용 이미지 저장소",
-        ],
-        paragraphs: [
-          "수신 대상은 「상조팀장 등록」에 있는 사용 중 목록이며, 문자 화면에서 선택해 발송합니다.",
+          "동의 요청 발송 (/admin/consent-request)",
+          "문자 수신 현황 (/admin/sms-status)",
+          "갤러리 (/admin/gallery)",
         ],
       },
       {
@@ -386,14 +412,12 @@ export const SYSTEM_MANUAL_DOCS: SystemManualDoc[] = [
         imageSrc: "/manual/shots/consultations.png",
         imageCaption: "상담 신청 리스트",
         paragraphs: [
-          "공개 홈의 「빠른 상담 신청」으로 들어온 요청이 최신순으로 표시됩니다. 이름·연락처·상태·신청일시·처리 버튼을 한 화면에서 확인합니다.",
+          "공개 홈의 「빠른 상담 신청」으로 들어온 요청이 최신순으로 표시됩니다.",
         ],
         bullets: [
           "상태: new(신규) → contacted(연락완료) → closed(종료)",
-          "「연락완료」: 상태를 contacted로 변경",
-          "「종료」: closed로 변경",
-          "「삭제」: 확인 후 영구 삭제에 가깝게 처리되므로 신중히",
-          "처리 후 목록 반영이 안 보이면 새로고침하세요.",
+          "「연락완료」 / 「종료」 / 「삭제」(삭제는 신중히)",
+          "처리 후 목록이 안 바뀌면 새로고침",
         ],
       },
       {
@@ -401,13 +425,12 @@ export const SYSTEM_MANUAL_DOCS: SystemManualDoc[] = [
         imageSrc: "/manual/shots/leaders.png",
         imageCaption: "상조팀장 등록",
         paragraphs: [
-          "상조팀장(장례 관련 담당)을 신규 등록·수정·삭제하고, 「엑셀등록」으로 일괄 반영할 수 있습니다.",
-          "목록에서 이름·상조회사·연락처·참고로 검색하고, 「중복만 보기」로 중복 연락처를 점검할 수 있습니다.",
+          "문자·동의 요청의 수신 대상이 되는 상조팀장을 등록·수정·삭제합니다.",
         ],
         bullets: [
-          "「신규등록」: 이름·연락처 등 필수값 입력 후 저장",
-          "「엑셀등록」: 양식·용량·중복을 확인한 뒤 가져오기",
-          "수정·삭제는 행의 처리 버튼으로 진행",
+          "「신규등록」: 이름·연락처 등 필수값 후 저장",
+          "「엑셀등록」: 양식·용량·중복 확인 후 가져오기",
+          "검색 · 「중복만 보기」 · 행 단위 수정/삭제",
         ],
       },
       {
@@ -415,42 +438,66 @@ export const SYSTEM_MANUAL_DOCS: SystemManualDoc[] = [
         imageSrc: "/manual/shots/sms.png",
         imageCaption: "SMS, MMS 발송",
         paragraphs: [
-          "등록된 상조팀장을 선택해 SMS(90바이트) 또는 MMS(제목·본문·JPG 이미지)를 발송합니다. 솔라피 키가 없으면 모의 발송으로 이력만 남길 수 있습니다.",
+          "등록된 상조팀장 중 광고 수신 동의·미차단 대상을 선택해 SMS/MMS를 발송합니다.",
         ],
         bullets: [
-          "광고성 발송: 제목·본문 맨 앞 (광고)[업체명] 자동, 하단 업체명·연락처·무료수신거부 080-500-4233 자동",
-          "야간(21:00~08:00, 수신 시각 기준) 광고 발송 차단",
-          "「미리보기」로 최종 수신 문구 확인 후 발송",
-          "SMS 90바이트는 광고 문구 포함 시 거의 불가 → LMS/MMS 권장",
-          "MMS: PNG/WebP 등도 JPG로 자동 변환, 200KB 초과 시 약 199KB로 압축",
-          "발송 이력은 SmsLog 등으로 남을 수 있음",
+          "광고 표기: (광고)[업체명] · 하단 업체명·전화·무료수신거부 080-500-4233",
+          "야간(21:00~08:00) 광고 발송 차단",
+          "「미리보기」로 최종 문구 확인 후 발송",
+          "동의하지 않았거나 수신차단된 번호는 발송 대상에서 제외",
         ],
       },
       {
-        heading: "6. 갤러리",
+        heading: "6. 동의 요청 발송",
+        imageSrc: "/manual/shots/sms.png",
+        imageCaption: "동의 요청 발송",
+        paragraphs: [
+          "광고성 문자 수신 동의 링크를 상조팀장에게 보냅니다. (/admin/consent-request)",
+          "동의 요청 문자에도 (광고) 표기·푸터가 붙으며, 야간 시간대에는 발송할 수 없습니다.",
+        ],
+        bullets: [
+          "필터: 미동의(미확인+거부) · 미확인만 · 거부만 등",
+          "선택 발송 또는 필터 대상 일괄 발송",
+          "수신차단 대상은 제외",
+          "수신자가 링크에서 동의/거부 → 「문자 수신 현황」에 반영",
+        ],
+      },
+      {
+        heading: "7. 문자 수신 현황",
+        imageSrc: "/manual/shots/leaders.png",
+        imageCaption: "문자 수신 현황",
+        paragraphs: [
+          "상조팀장별 광고 수신 동의·미확인·거부·수신차단 상태를 조회합니다. (/admin/sms-status)",
+        ],
+        bullets: [
+          "탭/필터: 전체 · 동의 · 미확인 · 거부 · 수신차단",
+          "솔라피 수신거부 목록과 동기화할 수 있음(권한·연동 설정 필요)",
+          "광고 발송 전 동의·차단 상태를 여기서 먼저 확인",
+        ],
+      },
+      {
+        heading: "8. 갤러리",
         imageSrc: "/manual/shots/gallery.png",
         imageCaption: "갤러리",
         paragraphs: [
-          "CMS·시설 카드·팝업에서 쓰는 이미지를 MongoDB에 저장하는 공용 저장소입니다. 「사진 등록」으로 올리고 분류를 지정하면 홈페이지관리에서 선택할 수 있습니다.",
+          "CMS·시설 카드·팝업에서 쓰는 공용 이미지 저장소입니다. (/admin/gallery)",
         ],
         bullets: [
-          "분류 예: 시설, 빈소, 외관·전경, 편의시설 등",
-          "업로드 → URL 자동 입력 → 제목·설명·순서·사용함 체크 후 등록",
-          "5MB 초과 이미지는 자동으로 용량을 줄입니다",
-          "「사용함」 해제 시 선택 목록에서 숨김(연결처에 따라 다름)",
-          "카드에서 수정·다운로드·삭제 가능",
+          "사진 등록 → 분류·제목·순서·사용함 설정",
+          "5MB 초과 시 자동 축소",
+          "카드에서 수정·다운로드·삭제",
         ],
       },
       {
-        heading: "7. 일일 업무 체크리스트 (권장)",
+        heading: "9. 일일 업무 체크리스트 (권장)",
         imageSrc: "/manual/shots/consultations.png",
         imageCaption: "일일 점검 흐름",
         bullets: [
-          "오전: 신규 상담(new) 확인 → 연락완료/종료 처리",
-          "빈소·공지 변경 시: 홈페이지관리 공지·팝업 점검",
-          "사진 교체: 갤러리 업로드 → CMS/시설 카드 연결 → 저장",
-          "문자 발송 전: 수신자·문구·한도 재확인",
-          "퇴근 전: 미처리 상담 잔여 건수 확인",
+          "오전: 신규 상담 확인 → 연락완료/종료",
+          "동의 미확인 건: 동의 요청 발송 → 수신 현황 점검",
+          "광고 문자 전: 수신 현황·미리보기·야간 여부 확인",
+          "사진 교체: 갤러리 업로드 → 홈페이지관리 연결 → 저장",
+          "퇴근 전: 미처리 상담 잔여 확인",
         ],
       },
     ],
@@ -459,7 +506,7 @@ export const SYSTEM_MANUAL_DOCS: SystemManualDoc[] = [
     slug: "mgmt-manage",
     title: "경영관리 사용설명서",
     lead:
-      "빈소 일정표·상주/빈소 현황·정산 조회 등 경영 데이터 화면을 실제 화면과 함께 안내합니다.",
+      "소메뉴 순서(빈소 일정표 → 상주/빈소 현황 → 정산 조회)로 경영 화면을 안내합니다.",
     imageSrc: "/manual/shots/rooms.png",
     pdfFile: "mgmt-manage-manual.pdf",
     category: "manual",
@@ -488,16 +535,16 @@ export const SYSTEM_MANUAL_DOCS: SystemManualDoc[] = [
         ],
       },
       {
-        heading: "2. 메뉴 구성",
+        heading: "2. 메뉴 구성 (소메뉴 순서)",
         imageSrc: "/manual/shots/rooms.png",
         imageCaption: "경영관리 메뉴",
+        paragraphs: [
+          "메뉴에 보이는 순서와 설명서 소제목 순서가 같습니다. 방문 통계·카카오는 시스템관리에 있습니다.",
+        ],
         bullets: [
           "빈소 일정표 (/admin/rooms)",
           "상주/빈소 현황 (/admin/room-status)",
           "정산 조회 (/admin/settlements)",
-        ],
-        paragraphs: [
-          "방문 통계는 시스템관리로 이동했습니다. (/admin/system/visits) 구주소 /admin/visits 는 자동 이동합니다.",
         ],
       },
       {
@@ -567,6 +614,87 @@ export const SYSTEM_MANUAL_DOCS: SystemManualDoc[] = [
     ],
   },
   {
+    slug: "system-ops",
+    title: "시스템관리 운영 설명서",
+    lead:
+      "시스템관리 운영 소메뉴 순서(방문 통계 → 카카오톡 보내기 → 솔라피·카카오톡 연동)로 안내합니다.",
+    imageSrc: "/manual/shots/cms-home.png",
+    pdfFile: "system-ops-manual.pdf",
+    category: "manual",
+    accent: "mint",
+    sectionImages: [
+      "/manual/shots/cms-home.png",
+      "/manual/shots/cms-home.png",
+      "/manual/shots/sms.png",
+      "/manual/ui-tech.svg",
+    ],
+    sections: [
+      {
+        heading: "1. 문서 목적과 대상",
+        paragraphs: [
+          "본 문서는 시스템관리의 「운영」 소메뉴를 화면 순서대로 안내합니다.",
+          "사용설명서(홈·홈페이지관리·업무·경영)와 테크니컬 문서는 같은 시스템관리 메뉴의 위쪽 그룹에 있습니다.",
+        ],
+        bullets: [
+          "대상 권한: ceo · basic · supervisor (canAccessSystem)",
+          "진입: 좌측 「시스템관리」",
+        ],
+      },
+      {
+        heading: "2. 메뉴 구성 (소메뉴 순서)",
+        paragraphs: [
+          "운영 그룹 메뉴 순서와 설명서 소제목 순서가 같습니다.",
+        ],
+        bullets: [
+          "방문 통계 (/admin/system/visits)",
+          "카카오톡 보내기 (/admin/system/kakao)",
+          "솔라피·카카오톡 연동 (/admin/system/solapi)",
+        ],
+      },
+      {
+        heading: "3. 방문 통계",
+        imageSrc: "/manual/shots/cms-home.png",
+        imageCaption: "방문 통계",
+        paragraphs: [
+          "공개 홈페이지 방문(UV/PV)과 직원(관리자) 페이지뷰를 집계합니다. (/admin/system/visits)",
+        ],
+        bullets: [
+          "기간·지표를 확인해 공개 유입과 관리자 사용량을 구분",
+          "구주소 /admin/visits 는 이 화면으로 자동 이동",
+        ],
+      },
+      {
+        heading: "4. 카카오톡 보내기",
+        imageSrc: "/manual/shots/sms.png",
+        imageCaption: "카카오톡 보내기",
+        paragraphs: [
+          "상조팀장 등 수신자를 선택해 솔라피 카카오(알림톡/친구톡)를 발송합니다. (/admin/system/kakao)",
+          "문자 광고와 별도로, 채널·템플릿·발송 권한이 솔라피에 준비되어 있어야 합니다.",
+        ],
+        bullets: [
+          "수신자: 상조팀장 목록에서 선택",
+          "발송 전 솔라피·카카오톡 연동 화면에서 키·채널 상태 확인",
+          "발송 이력은 화면에 남습니다",
+          "구주소 /admin/kakao 는 이 화면으로 자동 이동",
+        ],
+      },
+      {
+        heading: "5. 솔라피·카카오톡 연동",
+        imageSrc: "/manual/ui-tech.svg",
+        imageCaption: "솔라피·카카오톡 연동",
+        paragraphs: [
+          "문자·동의 요청·수신차단 동기화·카카오 발송에 쓰는 솔라피 환경변수 상태를 확인합니다. (/admin/system/solapi)",
+        ],
+        bullets: [
+          "SOLAPI_API_KEY / SOLAPI_API_SECRET / SOLAPI_SENDER",
+          "SOLAPI_KAKAO_PF_ID (카카오 채널, 선택)",
+          "권한 예: message:send-sms · message:send-lms · block:read · 카카오 발송",
+          "환경변수 변경 후 서버 재배포 필요",
+        ],
+      },
+    ],
+  },
+  {
     slug: "architecture",
     title: "시스템 구조",
     lead:
@@ -611,9 +739,9 @@ export const SYSTEM_MANUAL_DOCS: SystemManualDoc[] = [
       {
         heading: "3. 공개 영역 vs 관리 영역",
         bullets: [
-          "공개: /, /about, /facilities, /guide, /status, /location, /sitemap, 로케일 경로",
+          "공개 소메뉴 순서: / → /about → /facilities → /guide → /status → /location (+ /sitemap)",
           "관리: /admin/* (로그인 필요). CMS는 /admin/cms?slug=...",
-          "시스템관리: /admin/system/* (설명서·기술문서·방문통계)",
+          "시스템관리: /admin/system/* (설명서 · 테크니컬 · 방문통계 · 카카오 · 솔라피)",
         ],
       },
       {
@@ -622,7 +750,7 @@ export const SYSTEM_MANUAL_DOCS: SystemManualDoc[] = [
           "admin / staff: 홈페이지관리 · 업무관리",
           "ceo / basic / supervisor: 홈페이지관리 · 업무관리 · 경영관리 · 시스템관리",
           "basic: 공개 헤더의 「24시간 상담」 CTA는 숨김 처리",
-          "계정 시드: 로그인 시 ensureAdminSeed / ensureCeoSeed / ensureBasicSeed / ensureSupervisorSeed",
+          "계정 시드: 로그인 시 ensure*Seed (기존 비밀번호는 기본 유지)",
         ],
       },
       {
@@ -683,7 +811,7 @@ export const SYSTEM_MANUAL_DOCS: SystemManualDoc[] = [
           "SMS·외부 동기화 관련 키(사용 시): Solapi 등",
         ],
         paragraphs: [
-          "비밀번호 시드는 로그인 시 환경값으로 해시가 갱신될 수 있습니다. 운영에서 비밀번호를 바꾸려면 환경변수와 시드 로직을 함께 관리하세요.",
+          "시드 계정은 없을 때만 생성되고, 기존 비밀번호는 기본적으로 덮어쓰지 않습니다. 환경값으로 강제하려면 SEED_FORCE_PASSWORD=1 을 사용하세요.",
         ],
       },
       {
@@ -693,7 +821,7 @@ export const SYSTEM_MANUAL_DOCS: SystemManualDoc[] = [
           "쿠키: ihfc_session, httpOnly, SameSite=lax, 7일",
           "GET /api/auth/me → 헤더 메뉴 노출 판단",
           "POST /api/auth/logout → 쿠키 삭제",
-          "requireAdmin / requireCeo: API 권한 체크",
+          "requireAdmin / requireCeo / requireSystem: API 권한 체크",
         ],
       },
       {
@@ -705,7 +833,7 @@ export const SYSTEM_MANUAL_DOCS: SystemManualDoc[] = [
           "경영 경로: /admin/rooms, /admin/room-status, /admin/settlements → canAccessMgmt",
           "시스템 경로: /admin/system/* → canAccessSystem",
           "admin/staff가 경영·시스템 URL로 직접 접근하면 CMS 홈으로 리다이렉트",
-          "/admin/visits → /admin/system/visits 리다이렉트",
+          "/admin/visits → /admin/system/visits, /admin/kakao → /admin/system/kakao 리다이렉트",
         ],
       },
       {
@@ -713,9 +841,9 @@ export const SYSTEM_MANUAL_DOCS: SystemManualDoc[] = [
         bullets: [
           "/api/pages, /api/facilities, /api/guide-steps, /api/settings — CMS·설정",
           "/api/gallery, /api/gallery/upload, /api/gallery/media/[id] — 이미지",
-          "/api/consultations — 상담",
-          "/api/rooms*, /api/settlements* — 경영·동기화",
-          "/api/visits, /api/visits/summary — 방문 로그·통계",
+          "/api/consultations, /api/ad-consent/* — 상담·동의",
+          "/api/rooms*, /api/settlements* — 경영·동기화 (정산은 requireCeo)",
+          "/api/visits*, /api/kakao — 시스템 (requireSystem)",
           "/api/locale* — 언어",
         ],
       },

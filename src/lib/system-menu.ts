@@ -10,6 +10,10 @@ export const SYSTEM_MANUAL_LINKS: SystemMenuLink[] = [
   },
   { href: "/admin/system/manual/work-manage", label: "업무관리 사용설명서" },
   { href: "/admin/system/manual/mgmt-manage", label: "경영관리 사용설명서" },
+  {
+    href: "/admin/system/manual/system-ops",
+    label: "시스템관리 운영 설명서",
+  },
 ];
 
 export const SYSTEM_TECH_LINKS: SystemMenuLink[] = [
