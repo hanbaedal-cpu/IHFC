@@ -204,26 +204,43 @@ export async function sendSms({
   };
 }
 
-/** 수신자마다 본문이 다른 안내 문자(동의 요청 링크 등) — (광고) 미적용 */
+/** 수신자마다 본문이 다른 문자(동의 요청 링크 등) */
 export async function sendPersonalizedPlainSms(input: {
   messages: { to: string; text: string; leaderId?: string }[];
   sentBy: string;
   kind?: SmsKind;
   subject?: string;
+  brand?: Partial<AdBrandInfo> | null;
+  /** advertising(기본): (광고) 표기·야간 차단 / plain: 본문 그대로 */
+  messageMode?: "advertising" | "plain";
+  allowQuietHours?: boolean;
 }) {
   const kind = input.kind ?? "MMS";
-  const subject = (input.subject || "").trim();
+  const plain = (input.messageMode ?? "advertising") === "plain";
+  if (!plain && !input.allowQuietHours) assertAdSendAllowed();
+
   const sender = process.env.SOLAPI_SENDER || "0325000444";
   const apiKey = process.env.SOLAPI_API_KEY;
   const apiSecret = process.env.SOLAPI_API_SECRET;
   const mockMode = !apiKey || !apiSecret;
 
   const prepared = input.messages
-    .map((m) => ({
-      to: normalizePhone(m.to),
-      text: m.text.trim(),
-      leaderId: m.leaderId,
-    }))
+    .map((m) => {
+      const composed = plain
+        ? { text: m.text.trim(), subject: (input.subject || "").trim() }
+        : composeAdvertisingMessage({
+            kind,
+            text: m.text,
+            subject: input.subject,
+            brand: input.brand,
+          });
+      return {
+        to: normalizePhone(m.to),
+        text: composed.text,
+        subject: composed.subject,
+        leaderId: m.leaderId,
+      };
+    })
     .filter((m) => m.to.length >= 10 && m.text);
 
   if (!prepared.length) {
@@ -231,8 +248,10 @@ export async function sendPersonalizedPlainSms(input: {
   }
 
   for (const m of prepared) {
-    validateSmsInput({ kind, text: m.text, subject, image: null });
+    validateSmsInput({ kind, text: m.text, subject: m.subject, image: null });
   }
+
+  const sharedSubject = prepared[0]?.subject || "";
 
   let status: "sent" | "failed" | "mocked" = "mocked";
   let providerMessage = "모의 발송(SOLAPI 키 미설정)";
@@ -249,7 +268,7 @@ export async function sendPersonalizedPlainSms(input: {
           from: sender,
           text: m.text,
           type,
-          ...(type !== "SMS" && subject ? { subject } : {}),
+          ...(type !== "SMS" && m.subject ? { subject: m.subject } : {}),
         }))
       );
       const failed = res.failedMessageList?.length ?? 0;
@@ -275,7 +294,7 @@ export async function sendPersonalizedPlainSms(input: {
     sentBy: input.sentBy,
     leaderIds: prepared.map((m) => m.leaderId).filter(Boolean),
     kind,
-    subject,
+    subject: sharedSubject,
     hasImage: false,
     status,
     providerMessage,

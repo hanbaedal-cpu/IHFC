@@ -78,13 +78,16 @@ export default function SettlementsPage() {
 
   const queryString = useMemo(() => {
     const params = new URLSearchParams();
-    if (mode === "month" && month) params.set("month", month);
+    if ((mode === "month" || mode === "room") && month) {
+      params.set("month", month);
+    }
     if (mode === "period") {
       if (from) params.set("from", from);
       if (to) params.set("to", to);
     }
-    if (mode === "room" && room) params.set("room", room);
-    if (mode === "month" && room) params.set("room", room);
+    if ((mode === "room" || mode === "month") && room) {
+      params.set("room", room);
+    }
     if (mode === "period" && room) params.set("room", room);
     if (q.trim()) params.set("q", q.trim());
     return params.toString();

@@ -4,6 +4,7 @@ import { connectDB } from "@/lib/mongodb";
 import { FuneralLeader } from "@/models/FuneralLeader";
 import { getSiteSettings } from "@/models/SiteSettings";
 import { sendPersonalizedPlainSms } from "@/lib/sms";
+import { composeAdvertisingMessage } from "@/lib/sms-ad";
 import { jsonError } from "@/lib/utils";
 import {
   buildConsentRequestMessage,
@@ -102,7 +103,14 @@ export async function POST(request: Request) {
       }))
     );
 
-    const sampleKind = consentRequestKind(prepared[0]!.text);
+    // 광고 표기·푸터 반영 후 바이트로 SMS/LMS 결정
+    const composedSample = composeAdvertisingMessage({
+      kind: "MMS",
+      text: prepared[0]!.text,
+      subject: "광고 수신 동의 요청",
+      brand,
+    });
+    const sampleKind = consentRequestKind(composedSample.text);
     const result = await sendPersonalizedPlainSms({
       messages: prepared.map((item) => ({
         to: item.phone,
@@ -112,6 +120,8 @@ export async function POST(request: Request) {
       sentBy: admin.username,
       kind: sampleKind,
       subject: sampleKind === "MMS" ? "광고 수신 동의 요청" : "",
+      brand,
+      messageMode: "advertising",
     });
 
     const failCount =

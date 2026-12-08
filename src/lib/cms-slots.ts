@@ -10,13 +10,10 @@ export type CmsSlotDef = {
   styleKey?: string;
 };
 
-/** 메인홈 CMS: 히어로 + 장례식장안내 영역 편집 (시설·이용안내·오시는길은 전용 패널) */
+/** 메인홈 CMS: 첨부 히어로(좌측 문구·CTA + 우측 상담)만 편집 */
 export const HOME_CMS_SLOTS: CmsSlotDef[] = [
   { id: "heroImage", label: "배경 이미지", kind: "image", field: "heroImageUrl" },
   { id: "heroMask", label: "히어로 그라데이션", kind: "style", styleKey: "heroMask" },
-  { id: "aboutImage", label: "장례식장안내 사진", kind: "image", field: "aboutImageUrl" },
-  { id: "aboutTitle", label: "장례식장안내 제목", kind: "text", field: "aboutTitle", multiline: true },
-  { id: "aboutBody", label: "장례식장안내 본문", kind: "text", field: "aboutBody", multiline: true },
   { id: "heroEyebrow", label: "서브문구", kind: "text", field: "heroEyebrow" },
   { id: "heroTitle", label: "제목", kind: "text", field: "heroTitle", multiline: true },
   {

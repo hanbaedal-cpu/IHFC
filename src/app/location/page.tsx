@@ -227,14 +227,24 @@ export default async function LocationPage() {
               </div>
 
               <div className="loc-map">
-                <iframe
-                  className="loc-map-frame"
-                  title={`${displaySiteName} ${t(locale, "location.map")}`}
-                  src={googleMapEmbed}
-                  loading="lazy"
-                  referrerPolicy="no-referrer-when-downgrade"
-                  allowFullScreen
-                />
+                {typeof settingsRaw.locationMapUrl === "string" &&
+                settingsRaw.locationMapUrl.trim() ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    className="loc-map-frame"
+                    src={settingsRaw.locationMapUrl.trim()}
+                    alt={`${displaySiteName} ${t(locale, "location.map")}`}
+                  />
+                ) : (
+                  <iframe
+                    className="loc-map-frame"
+                    title={`${displaySiteName} ${t(locale, "location.map")}`}
+                    src={googleMapEmbed}
+                    loading="lazy"
+                    referrerPolicy="no-referrer-when-downgrade"
+                    allowFullScreen
+                  />
+                )}
               </div>
             </div>
 

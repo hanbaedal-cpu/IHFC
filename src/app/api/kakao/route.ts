@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { requireAdmin } from "@/lib/auth";
+import { requireSystem } from "@/lib/auth";
 import { connectDB } from "@/lib/mongodb";
 import { FuneralLeader } from "@/models/FuneralLeader";
 import { KakaoLog } from "@/models/KakaoLog";
@@ -28,7 +28,7 @@ const sendSchema = z.object({
 
 /** 로그 + 채널/템플릿 메타 */
 export async function GET() {
-  const admin = await requireAdmin();
+  const admin = await requireSystem();
   if (!admin) return jsonError("권한이 없습니다.", 401);
 
   await connectDB();
@@ -80,7 +80,7 @@ export async function GET() {
 }
 
 export async function DELETE(request: Request) {
-  const admin = await requireAdmin();
+  const admin = await requireSystem();
   if (!admin) return jsonError("권한이 없습니다.", 401);
   const id = new URL(request.url).searchParams.get("id");
   await connectDB();
@@ -90,7 +90,7 @@ export async function DELETE(request: Request) {
 }
 
 export async function POST(request: Request) {
-  const admin = await requireAdmin();
+  const admin = await requireSystem();
   if (!admin) return jsonError("권한이 없습니다.", 401);
 
   try {

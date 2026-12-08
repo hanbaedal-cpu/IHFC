@@ -1,10 +1,14 @@
 ﻿import Link from "next/link";
 import { connectDB } from "@/lib/mongodb";
 import { getSiteSettings } from "@/models/SiteSettings";
-import { docToPlain, loadSiteSettingsForLocale } from "@/lib/i18n/load-content";
+import {
+  docToPlain,
+  loadPageContentForLocale,
+  loadSiteSettingsForLocale,
+} from "@/lib/i18n/load-content";
 import { formatKstDate } from "@/lib/time";
 import { loadPublicViewerRooms } from "@/lib/public-rooms";
-import { ABOUT_IMAGE, HERO_IMAGE } from "@/lib/site-content";
+import { HERO_IMAGE } from "@/lib/site-content";
 import {
   getFacilitiesForLocale,
   getGuideStepsForLocale,
@@ -25,6 +29,9 @@ import {
 import { pickLocalizedField } from "@/lib/i18n/locale-fields";
 import { publicUiLabels } from "@/lib/i18n/public-labels";
 import {
+  pageSlotInlineStyle,
+  pageTextBlockStyle,
+  resolvePageImageUrl,
   settingsHeroCopyStyle,
   settingsSlotInlineStyle,
 } from "@/lib/page-visual";
@@ -74,15 +81,19 @@ export default async function HomePage() {
   await connectDB();
   // 홈 빈소현황은 MongoDB(+짧은 캐시)만 조회. funein→DB는 1분 스케줄러.
   const locale = await getLocale();
-  const [settingsRaw, settings, viewerRooms, facilities, guideSteps] =
+  const [settingsRaw, settings, aboutPage, viewerRooms, facilities, guideSteps] =
     await Promise.all([
       getSiteSettings(),
       loadSiteSettingsForLocale(locale),
+      loadPageContentForLocale("about", locale),
       loadPublicViewerRooms(locale),
       getFacilitiesForLocale(locale),
       getGuideStepsForLocale(locale),
     ]);
   const settingsPlain = docToPlain(settingsRaw);
+  const aboutPlain = docToPlain(aboutPage);
+  const aboutRecord = aboutPlain as unknown as Record<string, unknown>;
+  const settingsRecord = settingsPlain as Record<string, unknown>;
 
   const phone = settings.phone || "032-500-0444";
   const hospitalPhone = settings.hospitalPhone || "032-500-0114";
@@ -93,11 +104,21 @@ export default async function HomePage() {
   const heroImg =
     (typeof settingsRaw.heroImageUrl === "string" && settingsRaw.heroImageUrl) ||
     HERO_IMAGE;
-  const aboutImg =
-    (typeof settingsRaw.aboutImageUrl === "string" && settingsRaw.aboutImageUrl) ||
-    ABOUT_IMAGE;
+  const aboutImg = resolvePageImageUrl(aboutRecord, "about", settingsRecord);
+  const aboutTitle =
+    aboutPage.title ||
+    pickLocalizedField(settingsPlain, "aboutTitle", locale) ||
+    "공공의료기관의 신뢰로 정직하고 투명하게 모십니다";
+  const aboutBody =
+    aboutPage.body ||
+    pickLocalizedField(settingsPlain, "aboutBody", locale) ||
+    "근로복지공단 인천병원 장례식장은 합리적인 요금과 투명한 운영을 원칙으로 합니다. 유가족께서 오직 고인을 추모하는 일에만 마음을 쓰실 수 있도록 모든 절차를 세심하게 돕겠습니다.";
+  const aboutTextStyle = pageTextBlockStyle(aboutRecord);
+  const mapImageUrl =
+    typeof settingsRaw.locationMapUrl === "string"
+      ? settingsRaw.locationMapUrl.trim()
+      : "";
   const loc = (field: string) => pickLocalizedField(settingsRecord, field, locale);
-  const settingsRecord = settingsPlain;
   const heroCopyStyle = settingsHeroCopyStyle(settingsRecord);
   const heroEyebrowStyle = settingsSlotInlineStyle(settingsRecord, "heroEyebrow");
   const heroTitleStyle = settingsSlotInlineStyle(settingsRecord, "heroTitle");
@@ -332,19 +353,19 @@ export default async function HomePage() {
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={aboutImg} alt={`${t(locale, "defaults.siteName")}`} />
             </div>
-            <div>
+            <div style={aboutTextStyle}>
               <p className="rd-label">{t(locale, "about.label")}</p>
               <h2
                 className="rd-title"
-                style={settingsSlotInlineStyle(settingsRecord, "aboutTitle")}
+                style={pageSlotInlineStyle(aboutRecord, "title")}
               >
-                {pickLocalizedField(settingsPlain, "aboutTitle", locale)}
+                {aboutTitle}
               </h2>
               <p
                 className="rd-lead"
-                style={settingsSlotInlineStyle(settingsRecord, "aboutBody")}
+                style={pageSlotInlineStyle(aboutRecord, "body")}
               >
-                {pickLocalizedField(settingsPlain, "aboutBody", locale)}
+                {aboutBody}
               </p>
               <div className="rd-about-stats">
                 <div className="rd-about-stat">
@@ -494,14 +515,23 @@ export default async function HomePage() {
                 </div>
               </div>
               <div className="loc-map">
-                <iframe
-                  className="loc-map-frame"
-                  title={`${t(locale, "defaults.siteName")} ${t(locale, "location.map")}`}
-                  src={googleMapEmbed}
-                  loading="lazy"
-                  referrerPolicy="no-referrer-when-downgrade"
-                  allowFullScreen
-                />
+                {mapImageUrl ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    className="loc-map-frame"
+                    src={mapImageUrl}
+                    alt={`${t(locale, "defaults.siteName")} ${t(locale, "location.map")}`}
+                  />
+                ) : (
+                  <iframe
+                    className="loc-map-frame"
+                    title={`${t(locale, "defaults.siteName")} ${t(locale, "location.map")}`}
+                    src={googleMapEmbed}
+                    loading="lazy"
+                    referrerPolicy="no-referrer-when-downgrade"
+                    allowFullScreen
+                  />
+                )}
               </div>
             </div>
 

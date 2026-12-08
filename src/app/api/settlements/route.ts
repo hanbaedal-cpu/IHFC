@@ -1,5 +1,5 @@
 import { connectDB } from "@/lib/mongodb";
-import { requireAdmin } from "@/lib/auth";
+import { requireCeo } from "@/lib/auth";
 import { Settlement } from "@/models/Settlement";
 import { serializeSettlement } from "@/lib/funein-settlement-sync";
 import { jsonError } from "@/lib/utils";
@@ -35,7 +35,7 @@ function monthBounds(yearMonth: string) {
 }
 
 export async function GET(request: Request) {
-  const session = await requireAdmin();
+  const session = await requireCeo();
   if (!session) return jsonError("권한이 없습니다.", 401);
 
   try {

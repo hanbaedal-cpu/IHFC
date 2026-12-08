@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { requireAdmin } from "@/lib/auth";
+import { requireCeo } from "@/lib/auth";
 import { upsertFuneinSettlementItems } from "@/lib/funein-settlement-sync";
 import { jsonError } from "@/lib/utils";
 
@@ -25,7 +25,7 @@ const bodySchema = z.object({
 
 /** 브라우저/수동으로 수집한 funein 정산 JSON을 DB에 저장 */
 export async function POST(request: Request) {
-  const session = await requireAdmin();
+  const session = await requireCeo();
   if (!session) return jsonError("권한이 없습니다.", 401);
 
   try {
