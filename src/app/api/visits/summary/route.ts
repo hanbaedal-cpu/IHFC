@@ -31,7 +31,13 @@ type UvRow = { _id: string; uv: number };
 function classifyStaffBucket(role: string, username: string): "admin" | "ceo" | "supervisor" {
   const r = (role || "").toLowerCase();
   const u = (username || "").toLowerCase();
-  if (r === "supervisor" || (!r && u === "supervisor")) return "supervisor";
+  if (
+    r === "supervisor" ||
+    r === "basic" ||
+    (!r && (u === "supervisor" || u === "basic"))
+  ) {
+    return "supervisor";
+  }
   if (r === "ceo" || (!r && u === "ceo")) return "ceo";
   return "admin";
 }
