@@ -3094,11 +3094,45 @@ th {
   color: #1e3a5f;
 }
 
+.visit-trend-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  margin-bottom: 0.75rem;
+}
+
 .visit-trend-title {
-  margin: 0 0 0.75rem;
+  margin: 0;
   font-size: 1rem;
   font-weight: 700;
   color: #1e3a5f;
+}
+
+.visit-trend-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem 0.9rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.84rem;
+  color: #4f5750;
+}
+
+.visit-trend-legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.visit-trend-legend .legend-dot {
+  display: inline-block;
+  width: 0.72rem;
+  height: 0.72rem;
+  border-radius: 3px;
 }
 
 .visit-trend-row {
@@ -3115,7 +3149,8 @@ th {
 }
 
 .visit-trend-bar {
-  position: relative;
+  display: flex;
+  align-items: stretch;
   flex: 1 1 auto;
   height: 0.7rem;
   background: #eae8e0;
@@ -3124,16 +3159,25 @@ th {
 }
 
 .visit-trend-bar span {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 0;
+  display: block;
+  height: 100%;
+  flex-shrink: 0;
 }
 
+.seg-guest,
 .visit-trend-bar .seg-uv {
-  background: #33536e;
+  background: #1e3a5f;
 }
 
+.seg-admin {
+  background: #eab308;
+}
+
+.seg-ceo {
+  background: #38bdf8;
+}
+
+.seg-supervisor,
 .visit-trend-bar .seg-staff {
   background: #d33a2c;
 }

@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { connectDB } from "@/lib/mongodb";
-import { requireSystem } from "@/lib/auth";
+import { getSession, requireSystem } from "@/lib/auth";
 import { VisitLog } from "@/models/VisitLog";
 import { jsonError } from "@/lib/utils";
 
@@ -12,15 +12,17 @@ export async function POST(request: Request) {
         visitorId: z.string().max(64).optional(),
       })
       .parse(await request.json());
-    const admin = await requireSystem();
-    const visitorType = admin ? "admin" : "guest";
+    const session = await getSession();
+    const visitorType = session ? "admin" : "guest";
+    const visitorRole = session?.role || "guest";
 
     await connectDB();
     await VisitLog.create({
       path: body.path,
       visitorType,
+      visitorRole,
       visitorId: body.visitorId || "",
-      username: admin?.username || "",
+      username: session?.username || "",
       userAgent: request.headers.get("user-agent") || "",
     });
     return Response.json({ ok: true });

@@ -22,8 +22,19 @@ function seoulStart(daysAgo: number) {
   return new Date(Date.UTC(y, m - 1, d) - daysAgo * 86_400_000 - 9 * 3_600_000);
 }
 
-type CountRow = { _id: { day: string; type: string }; count: number };
+type CountRow = {
+  _id: { day: string; type: string; role: string; username: string };
+  count: number;
+};
 type UvRow = { _id: string; uv: number };
+
+function classifyStaffBucket(role: string, username: string): "admin" | "ceo" | "supervisor" {
+  const r = (role || "").toLowerCase();
+  const u = (username || "").toLowerCase();
+  if (r === "supervisor" || (!r && u === "supervisor")) return "supervisor";
+  if (r === "ceo" || (!r && u === "ceo")) return "ceo";
+  return "admin";
+}
 
 /** 방문 통계 — 공개(게스트) UV/PV + 직원(관리자) 페이지뷰, 최근 30일 */
 export async function GET() {
@@ -81,6 +92,8 @@ export async function GET() {
               },
             },
             type: "$visitorType",
+            role: { $ifNull: ["$visitorRole", ""] },
+            username: { $ifNull: ["$username", ""] },
           },
           count: { $sum: 1 },
         },
@@ -113,9 +126,23 @@ export async function GET() {
   ]);
 
   const pvMap = new Map<string, number>();
-  const staffMap = new Map<string, number>();
+  const adminMap = new Map<string, number>();
+  const ceoMap = new Map<string, number>();
+  const supervisorMap = new Map<string, number>();
   for (const row of countRows) {
-    (row._id.type === "admin" ? staffMap : pvMap).set(row._id.day, row.count);
+    const day = row._id.day;
+    if (row._id.type === "admin") {
+      const bucket = classifyStaffBucket(row._id.role, row._id.username);
+      const target =
+        bucket === "supervisor"
+          ? supervisorMap
+          : bucket === "ceo"
+            ? ceoMap
+            : adminMap;
+      target.set(day, (target.get(day) || 0) + row.count);
+    } else {
+      pvMap.set(day, (pvMap.get(day) || 0) + row.count);
+    }
   }
   const uvMap = new Map(uvRows.map((row) => [row._id, row.uv]));
 
@@ -125,15 +152,24 @@ export async function GET() {
     uv: number;
     pv: number;
     staffPv: number;
+    adminPv: number;
+    ceoPv: number;
+    supervisorPv: number;
   }[] = [];
   for (let i = 29; i >= 0; i--) {
     const date = seoulDateKey(seoulStart(i));
+    const adminPv = adminMap.get(date) || 0;
+    const ceoPv = ceoMap.get(date) || 0;
+    const supervisorPv = supervisorMap.get(date) || 0;
     daily.push({
       date,
       label: date.slice(5),
       uv: uvMap.get(date) || 0,
       pv: pvMap.get(date) || 0,
-      staffPv: staffMap.get(date) || 0,
+      staffPv: adminPv + ceoPv + supervisorPv,
+      adminPv,
+      ceoPv,
+      supervisorPv,
     });
   }
 

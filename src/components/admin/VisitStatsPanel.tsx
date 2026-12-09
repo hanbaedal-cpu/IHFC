@@ -2,7 +2,16 @@
 
 import { useEffect, useState } from "react";
 
-type Day = { date: string; label: string; uv: number; pv: number; staffPv: number };
+type Day = {
+  date: string;
+  label: string;
+  uv: number;
+  pv: number;
+  staffPv: number;
+  adminPv?: number;
+  ceoPv?: number;
+  supervisorPv?: number;
+};
 type Summary = {
   totals: {
     todayUV: number;
@@ -33,7 +42,16 @@ export function VisitStatsPanel() {
       .catch(() => setError("방문 통계를 불러오지 못했습니다."));
   }, []);
 
-  const maxPv = Math.max(1, ...(data?.daily.map((d) => d.pv) ?? [1]));
+  const maxTotal = Math.max(
+    1,
+    ...(data?.daily.map(
+      (d) =>
+        d.uv +
+        (d.adminPv ?? 0) +
+        (d.ceoPv ?? 0) +
+        (d.supervisorPv ?? 0)
+    ) ?? [1])
+  );
 
   const cards = data
     ? [
@@ -64,30 +82,72 @@ export function VisitStatsPanel() {
           </div>
 
           <section>
-            <h3 className="visit-trend-title">최근 30일 추이</h3>
+            <div className="visit-trend-head">
+              <h3 className="visit-trend-title">최근 30일 추이</h3>
+              <ul className="visit-trend-legend" aria-label="방문자 구분 범례">
+                <li>
+                  <span className="legend-dot seg-guest" aria-hidden="true" />
+                  공개(게스트)
+                </li>
+                <li>
+                  <span className="legend-dot seg-admin" aria-hidden="true" />
+                  관리자·업체
+                </li>
+                <li>
+                  <span className="legend-dot seg-ceo" aria-hidden="true" />
+                  경영자
+                </li>
+                <li>
+                  <span className="legend-dot seg-supervisor" aria-hidden="true" />
+                  슈퍼바이저
+                </li>
+              </ul>
+            </div>
             <div className="visit-trend">
-              {data.daily.map((day) => (
-                <div key={day.date} className="visit-trend-row">
-                  <span className="visit-trend-date">{day.label}</span>
-                  <div className="visit-trend-bar">
-                    <span
-                      className="seg-uv"
-                      style={{ width: `${(day.uv / maxPv) * 100}%` }}
-                    />
-                    <span
-                      className="seg-staff"
-                      style={{
-                        width: `${(day.staffPv / maxPv) * 100}%`,
-                        marginLeft: `${(day.uv / maxPv) * 100}%`,
-                      }}
-                    />
+              {data.daily.map((day) => {
+                const adminPv = day.adminPv ?? 0;
+                const ceoPv = day.ceoPv ?? 0;
+                const supervisorPv = day.supervisorPv ?? 0;
+                return (
+                  <div key={day.date} className="visit-trend-row">
+                    <span className="visit-trend-date">{day.label}</span>
+                    <div className="visit-trend-bar">
+                      {day.uv > 0 && (
+                        <span
+                          className="seg-guest"
+                          style={{ width: `${(day.uv / maxTotal) * 100}%` }}
+                          title={`공개(게스트) UV ${day.uv.toLocaleString()}`}
+                        />
+                      )}
+                      {adminPv > 0 && (
+                        <span
+                          className="seg-admin"
+                          style={{ width: `${(adminPv / maxTotal) * 100}%` }}
+                          title={`관리자·업체 ${adminPv.toLocaleString()}`}
+                        />
+                      )}
+                      {ceoPv > 0 && (
+                        <span
+                          className="seg-ceo"
+                          style={{ width: `${(ceoPv / maxTotal) * 100}%` }}
+                          title={`경영자 ${ceoPv.toLocaleString()}`}
+                        />
+                      )}
+                      {supervisorPv > 0 && (
+                        <span
+                          className="seg-supervisor"
+                          style={{ width: `${(supervisorPv / maxTotal) * 100}%` }}
+                          title={`슈퍼바이저 ${supervisorPv.toLocaleString()}`}
+                        />
+                      )}
+                    </div>
+                    <span className="visit-trend-nums">
+                      {day.uv.toLocaleString()} · {day.pv.toLocaleString()}/
+                      {day.staffPv.toLocaleString()}
+                    </span>
                   </div>
-                  <span className="visit-trend-nums">
-                    {day.uv.toLocaleString()} · {day.pv.toLocaleString()}/
-                    {day.staffPv.toLocaleString()}
-                  </span>
-                </div>
-              ))}
+                );
+              })}
             </div>
           </section>
         </>

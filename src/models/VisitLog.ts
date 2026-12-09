@@ -8,6 +8,8 @@ const VisitLogSchema = new Schema(
       enum: ["guest", "admin"],
       default: "guest",
     },
+    /** 역할 구분 (guest | admin | staff | basic | ceo | supervisor) */
+    visitorRole: { type: String, default: "" },
     username: { type: String, default: "" },
     userAgent: { type: String, default: "" },
     /** 방문자 식별 쿠키 값 (UV 집계용) */
