@@ -59,7 +59,14 @@ export function CmsLocationEditor() {
   }>({ fontSizePercent: 100, visual: { ...DEFAULT_VISUAL_STYLE } });
   const [active, setActive] = useState<string>("locTitle");
   const [message, setMessage] = useState("");
+  const [messageError, setMessageError] = useState(false);
+  const [pendingSave, setPendingSave] = useState(false);
   const [saving, setSaving] = useState(false);
+
+  function notify(text: string, isError = false) {
+    setMessage(text);
+    setMessageError(isError);
+  }
 
   useEffect(() => {
     Promise.all([
@@ -149,7 +156,7 @@ export function CmsLocationEditor() {
 
   async function save() {
     setSaving(true);
-    setMessage("");
+    notify("");
     const settingsRes = await fetch("/api/settings", {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
@@ -157,7 +164,7 @@ export function CmsLocationEditor() {
     });
     if (!settingsRes.ok) {
       setSaving(false);
-      setMessage("저장 실패");
+      notify("저장에 실패했습니다.", true);
       return;
     }
     // 전용 페이지(제목·본문·스타일)도 같은 값으로 맞춰 둔다
@@ -175,7 +182,12 @@ export function CmsLocationEditor() {
       }),
     });
     setSaving(false);
-    setMessage(pageRes.ok ? "저장되었습니다." : "저장 실패");
+    if (pageRes.ok) {
+      setPendingSave(false);
+      notify("저장되었습니다.");
+    } else {
+      notify("저장에 실패했습니다.", true);
+    }
   }
 
   async function resetAll() {
@@ -303,13 +315,22 @@ export function CmsLocationEditor() {
                     }
                   }}
                 >
-                  <iframe
-                    className="loc-map-frame"
-                    title="근로복지공단 인천병원 지도"
-                    src={googleMapsUrls("ko").embed}
-                    loading="lazy"
-                    referrerPolicy="no-referrer-when-downgrade"
-                  />
+                  {mapUrl.trim() ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      className="loc-map-frame"
+                      src={mapUrl.trim()}
+                      alt="오시는길 지도 이미지 미리보기"
+                    />
+                  ) : (
+                    <iframe
+                      className="loc-map-frame"
+                      title="근로복지공단 인천병원 지도"
+                      src={googleMapsUrls("ko").embed}
+                      loading="lazy"
+                      referrerPolicy="no-referrer-when-downgrade"
+                    />
+                  )}
                 </div>
               </div>
 
@@ -365,7 +386,11 @@ export function CmsLocationEditor() {
           textValue={textValue()}
           onTextChange={setText}
           imageUrl={mapUrl}
-          onImageUrlChange={setMapUrl}
+          onImageUrlChange={(url) => {
+            setMapUrl(url);
+            setPendingSave(true);
+            notify("지도 이미지가 선택되었습니다. 아래 「저장」을 눌러야 반영됩니다.");
+          }}
           blockStyle={blockStyle}
           onBlockStyleChange={(next) =>
             setPageMeta((m) => ({
@@ -382,6 +407,8 @@ export function CmsLocationEditor() {
           onSave={save}
           saving={saving}
           message={message}
+          messageError={messageError}
+          pendingSave={pendingSave}
           extraActions={
             <div className="cms-slot-extra">
               <button type="button" className="btn btn-ghost" onClick={resetAll}>

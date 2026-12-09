@@ -17,6 +17,7 @@ export default function AdminSnsPage() {
     naverBlogUrl: "",
   });
   const [message, setMessage] = useState("");
+  const [error, setError] = useState(false);
 
   useEffect(() => {
     fetch("/api/settings")
@@ -33,12 +34,33 @@ export default function AdminSnsPage() {
 
   async function save(e: React.FormEvent) {
     e.preventDefault();
+    const normalized: Form = { ...form };
+    for (const key of Object.keys(normalized) as (keyof Form)[]) {
+      const v = normalized[key].trim();
+      if (!v) {
+        normalized[key] = "";
+        continue;
+      }
+      if (!/^https?:\/\//i.test(v)) {
+        setError(true);
+        setMessage("SNS URL은 http:// 또는 https:// 로 시작해야 합니다.");
+        return;
+      }
+      normalized[key] = v;
+    }
     const res = await fetch("/api/settings", {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(form),
+      body: JSON.stringify(normalized),
     });
-    setMessage(res.ok ? "SNS URL이 저장되었습니다." : "저장 실패");
+    if (res.ok) {
+      setForm(normalized);
+      setError(false);
+      setMessage("SNS URL이 저장되었습니다.");
+    } else {
+      setError(true);
+      setMessage("저장에 실패했습니다.");
+    }
   }
 
   return (
@@ -48,7 +70,7 @@ export default function AdminSnsPage() {
         우측 고정 SNS 아이콘에 연결할 URL을 등록합니다. (Create/Update)
       </p>
       <form className="panel" onSubmit={save}>
-        {message && <div className="msg ok">{message}</div>}
+        {message && <div className={`msg ${error ? "err" : "ok"}`}>{message}</div>}
         {(
           [
             ["facebookUrl", "Facebook URL"],

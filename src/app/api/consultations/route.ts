@@ -23,10 +23,14 @@ export async function GET() {
 export async function POST(request: Request) {
   try {
     const body = createSchema.parse(await request.json());
+    const phone = normalizePhone(body.phone);
+    if (phone.length < 9 || phone.length > 11) {
+      return jsonError("올바른 연락처(숫자 9~11자리)를 입력해 주세요.");
+    }
     await connectDB();
     const item = await Consultation.create({
       name: body.name.trim(),
-      phone: normalizePhone(body.phone),
+      phone,
       privacyAgreed: true,
       memo: body.memo?.trim() || "",
     });

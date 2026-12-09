@@ -28,12 +28,27 @@ export default function ConsultationsPage() {
   }, []);
 
   async function updateStatus(id: string, status: Item["status"]) {
-    await fetch("/api/consultations", {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ id, status }),
-    });
-    load();
+    setMessage("");
+    try {
+      const res = await fetch("/api/consultations", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id, status }),
+      });
+      const data = await res.json().catch(() => null);
+      if (!res.ok) {
+        setMessage(data?.error || "상태 변경에 실패했습니다.");
+        return;
+      }
+      setMessage(
+        status === "closed"
+          ? "상담을 종료 처리했습니다."
+          : "연락완료로 변경했습니다."
+      );
+      await load();
+    } catch {
+      setMessage("상태 변경 중 오류가 발생했습니다.");
+    }
   }
 
   async function removeItem(item: Item) {
@@ -101,10 +116,7 @@ export default function ConsultationsPage() {
                     <button
                       className="btn btn-ghost"
                       type="button"
-                      onClick={() => {
-                        updateStatus(item._id, "closed");
-                        setMessage("상담을 종료 처리했습니다.");
-                      }}
+                      onClick={() => updateStatus(item._id, "closed")}
                     >
                       종료
                     </button>

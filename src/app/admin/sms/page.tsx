@@ -30,7 +30,20 @@ type Leader = {
   phone: string;
   company?: string;
   active?: boolean;
+  adConsent?: boolean | null;
+  smsBlocked?: boolean;
 };
+
+function receiveLabel(l: Leader) {
+  if (l.smsBlocked) return "수신차단";
+  if (l.adConsent === true) return "동의";
+  if (l.adConsent === false) return "거부";
+  return "미확인";
+}
+
+function canSendTo(l: Leader) {
+  return l.active !== false && l.adConsent === true && !l.smsBlocked;
+}
 
 type Log = {
   _id: string;
@@ -134,7 +147,7 @@ export default function LeaderListPage() {
   }, [image]);
 
   const activeLeaders = useMemo(
-    () => leaders.filter((l) => l.active !== false),
+    () => leaders.filter(canSendTo),
     [leaders]
   );
   const activeIds = useMemo(() => activeLeaders.map((l) => l._id), [activeLeaders]);
@@ -327,8 +340,7 @@ export default function LeaderListPage() {
         {kind === "MMS" && (
           <div className="field" style={{ marginTop: "0.8rem" }}>
             <label>
-              제목 (앞에 {adPrefix(brand)} 자동 · 최종 최대{" "}
-              {MMS_SUBJECT_MAX_BYTES}바이트)
+              제목 (앞에 (광고) 자동 · 최종 최대 {MMS_SUBJECT_MAX_BYTES}바이트)
             </label>
             <input
               value={subject}
@@ -457,7 +469,7 @@ export default function LeaderListPage() {
           선택 해제
         </button>
         <span style={{ color: "var(--muted)", alignSelf: "center" }}>
-          선택 {selected.length}명 / 사용 중 {activeIds.length}명
+          선택 {selected.length}명 / 발송 가능 {activeIds.length}명 (동의·미차단)
         </span>
       </div>
 
@@ -472,12 +484,13 @@ export default function LeaderListPage() {
                 <th>연락처</th>
                 <th>소속</th>
                 <th>명단 사용</th>
+                <th>수신 동의</th>
               </tr>
             </thead>
             <tbody>
               {leaders.length === 0 ? (
                 <tr>
-                  <td colSpan={6}>
+                  <td colSpan={7}>
                     등록된 상조팀장이 없습니다. 업무관리 → 상조팀장 등록에서 먼저
                     등록해 주세요.
                   </td>
@@ -486,10 +499,11 @@ export default function LeaderListPage() {
                 pageItems.map((item, idx) => {
                   const rowNo = firstRowNo + idx;
                   const inactive = item.active === false;
+                  const disabled = !canSendTo(item);
                   return (
                     <tr
                       key={item._id}
-                      style={inactive ? { opacity: 0.5 } : undefined}
+                      style={disabled ? { opacity: 0.55 } : undefined}
                       className={
                         rowNo === selectedRow ? "leader-row-selected" : undefined
                       }
@@ -499,7 +513,7 @@ export default function LeaderListPage() {
                       <td>
                         <input
                           type="checkbox"
-                          disabled={inactive}
+                          disabled={disabled}
                           checked={selected.includes(item._id)}
                           onChange={() => toggle(item._id)}
                           onClick={(e) => e.stopPropagation()}
@@ -510,6 +524,7 @@ export default function LeaderListPage() {
                       <td>{formatPhone(item.phone)}</td>
                       <td>{item.company || "-"}</td>
                       <td>{inactive ? "사용 안 함" : "사용"}</td>
+                      <td>{receiveLabel(item)}</td>
                     </tr>
                   );
                 })

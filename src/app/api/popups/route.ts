@@ -5,11 +5,23 @@ import { Popup } from "@/models/Popup";
 import { jsonError } from "@/lib/utils";
 import { parseKstDatetimeLocal } from "@/lib/time";
 
+const safeLinkUrl = z
+  .string()
+  .optional()
+  .refine(
+    (v) => {
+      const s = (v || "").trim();
+      if (!s) return true;
+      return (s.startsWith("/") && !s.startsWith("//")) || /^https?:\/\//i.test(s);
+    },
+    { message: "링크 URL은 / 또는 https:// 로 시작해야 합니다." }
+  );
+
 const schema = z.object({
   title: z.string().min(1),
   body: z.string().optional(),
   imageUrl: z.string().optional(),
-  linkUrl: z.string().optional(),
+  linkUrl: safeLinkUrl,
   linkLabel: z.string().optional(),
   active: z.boolean().optional(),
   startAt: z.string().optional().nullable(),

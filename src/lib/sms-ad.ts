@@ -70,7 +70,7 @@ export function ensureAdFooter(text: string, brand: AdBrandInfo) {
 /**
  * 발송·미리보기용 최종 문구 (첨부 수신 예시 형식).
  * - SMS: 본문 맨 앞 (광고)[업체명] + 하단 업체명·연락처·수신거부
- * - LMS/MMS: 제목·본문 맨 앞 모두 (광고)[업체명], 본문 하단에 푸터
+ * - LMS/MMS: 제목 맨 앞 (광고) (40바이트 한도 확보), 본문 맨 앞 (광고)[업체명] + 하단 푸터
  * - [Web발신] 은 통신사/단말이 붙이는 표기라 서버에서 넣지 않음
  */
 export function composeAdvertisingMessage(input: {
@@ -84,7 +84,8 @@ export function composeAdvertisingMessage(input: {
   let text = (input.text || "").trim();
 
   if (input.kind === "MMS") {
-    subject = withLeadingAdMark(subject, brand);
+    const cleanSubject = stripLeadingAdMark(subject);
+    subject = cleanSubject ? `${AD_MARK}${cleanSubject}` : AD_MARK;
   } else {
     subject = "";
   }

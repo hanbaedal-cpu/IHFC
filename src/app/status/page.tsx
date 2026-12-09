@@ -59,7 +59,7 @@ export default async function StatusPage() {
                 siteName={settings.siteName}
               />
               <p className="rd-status-note">
-                ⓘ {page.body || t(locale, "status.note")}
+                ⓘ {t(locale, "status.note")}
               </p>
             </div>
           </section>

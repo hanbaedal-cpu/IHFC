@@ -129,7 +129,7 @@ export function ConsultationForm({
             aria-label={labels.nameLabel || labels.name || "이름"}
             placeholder={labels.name || "이름"}
             required
-            maxLength={8}
+            maxLength={50}
             type="text"
             style={styles?.name}
           />

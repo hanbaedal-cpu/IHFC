@@ -250,7 +250,7 @@ export default function AdminPopupsPage() {
             <label>링크 URL</label>
             <input
               value={form.linkUrl}
-              placeholder="/support/notices/…"
+              placeholder="/about 또는 https://..."
               onChange={(e) => setForm((f) => ({ ...f, linkUrl: e.target.value }))}
             />
           </div>
